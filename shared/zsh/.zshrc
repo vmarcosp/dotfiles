@@ -24,6 +24,12 @@ export LANG=en_US.UTF-8
 export EDITOR="nvim"
 export PATH="$HOME/.local/bin:$HOME/bin:$DOTFILES/shared/bin:$DOTFILES/$(host_name)/bin:$DOTFILES/shared/better-tmux/node_modules/.bin:$PATH"
 
+# koi and yokai land here (install.sh runs the release installers with PATH edits off).
+case ":$PATH:" in
+  *":$HOME/.cargo/bin:"*) ;;
+  *) export PATH="$PATH:$HOME/.cargo/bin" ;;
+esac
+
 # A Cursor tool shell sets NO_COLOR=1 and FORCE_COLOR=0. If that shell
 # starts tmux, the server keeps both flags and this CLI draws with no style.
 if [[ -n ${CURSOR_AGENT:-} || -n ${__CURSOR_SANDBOX_ENV_RESTORE:-} ]]; then

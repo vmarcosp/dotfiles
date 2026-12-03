@@ -102,89 +102,59 @@ install_better_tmux() {
   fi
 }
 
-build_yokai_linux_artifact_macos() {
-  local repo="$1" builder patched status
-  builder="$repo/scripts/build-linux-artifacts.sh"
+# Koi is one release: the koi CLI, the yokai driver, and the junji and yokai
+# skills, all at one version. https://github.com/getkoi/koi/releases
+# The 1.0 line is a prerelease, so GitHub's "latest" URL cannot find it. This
+# pin only seeds a fresh install; `koi update` then follows newer prereleases.
+KOI_VERSION="${KOI_VERSION:-1.0.0-alpha.2}"
 
-  # Koi main currently omits VM sizing in this build helper. Apple container
-  # defaults to 1 GB, which is too small for Yokai's release build.
-  if grep -q -- '--memory ' "$builder"; then
-    KOI_LINUX_BUILD_BACKEND=container bash "$builder" "$repo"
-    return
+# Agents whose skill folder resolves into shared/agents/skills through the links
+# made by link_shared (~/.claude/skills, ~/.cursor/skills, ~/.agents/skills).
+# OpenCode and Gemini CLI read those same folders, so listing them would only
+# create duplicate copies outside the repo.
+KOI_SKILL_AGENTS=(claude cursor codex)
+
+install_koi() {
+  local fresh="" agent
+  local -a setup_args=(--yes)
+
+  # The release installers put koi and yokai in ~/.cargo/bin and would append
+  # to ~/.zshrc, which is a symlink into this repo. Skip that: shared/zsh/.zshrc
+  # already puts ~/.cargo/bin on PATH.
+  export KOI_NO_MODIFY_PATH=1 YOKAI_NO_MODIFY_PATH=1
+  export PATH="$HOME/.cargo/bin:$PATH"
+
+  # Older setups built Koi from source with cargo. Drop those copies so the
+  # release installer owns the binaries and `koi update` can move them.
+  if command -v cargo >/dev/null; then
+    for package in koi komori orihon yokai; do
+      cargo uninstall "$package" >/dev/null 2>&1 || true
+    done
   fi
 
-  patched="$(mktemp "${TMPDIR:-/tmp}/koi-linux-artifacts.XXXXXX")"
-  awk '{
-    print
-    if ($0 ~ /container run -d --name "\$name"/)
-      print "    --memory 8g --cpus 4 \\"
-  }' "$builder" > "$patched"
-
-  if KOI_LINUX_BUILD_BACKEND=container bash "$patched" "$repo"; then
-    rm -f "$patched"
-  else
-    status=$?
-    rm -f "$patched"
-    return "$status"
-  fi
-}
-
-install_yokai() {
-  local data repo revision installed="" arch linux_bin
-  data="${KOI_DATA_DIR:-$HOME/.local/share/koi}"
-  repo="$data/source"
-
-  if ! command -v cargo >/dev/null; then
-    log "Installing Rust toolchain for Yokai"
-    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs |
-      sh -s -- -y --profile minimal
-    export PATH="$HOME/.cargo/bin:$PATH"
+  if ! command -v koi >/dev/null; then
+    fresh=1
+    log "Installing koi v$KOI_VERSION"
+    curl --proto '=https' --tlsv1.2 -LsSf \
+      "https://github.com/getkoi/koi/releases/download/v${KOI_VERSION}/koi-installer.sh" |
+      sh
+    hash -r
   fi
 
-  mkdir -p "$data"
-  if [ ! -e "$repo" ]; then
-    log "Cloning getkoi/koi"
-    git clone --depth=1 https://github.com/getkoi/koi.git "$repo"
-  elif [ -d "$repo/.git" ]; then
-    log "Updating getkoi/koi"
-    git -C "$repo" pull --ff-only
-  else
-    warn "$repo exists but is not a git checkout; skip Yokai update"
-    return 0
+  # Moves koi and yokai to the newest release together, then re-copies any
+  # skill whose version differs.
+  log "Updating koi"
+  koi update || warn "koi update failed; run it by hand"
+
+  # Skills are tracked in this repo, so a pull already brings them. Setup runs
+  # for a fresh install, or when yokai is missing.
+  if [ -n "$fresh" ] || ! command -v yokai >/dev/null; then
+    for agent in "${KOI_SKILL_AGENTS[@]}"; do
+      setup_args+=(--agent "$agent")
+    done
+    log "Running koi setup"
+    koi setup "${setup_args[@]}" || warn "koi setup failed; run it by hand"
   fi
-
-  # These executables belonged to the old monorepo. Current Koi ships only Yokai.
-  for package in koi komori orihon; do
-    cargo uninstall "$package" >/dev/null 2>&1 || true
-  done
-
-  revision="$(git -C "$repo" rev-parse HEAD)"
-  [ -f "$data/.installed-revision" ] &&
-    IFS= read -r installed < "$data/.installed-revision"
-  case "$(uname -m)" in
-    arm64|aarch64) arch=aarch64 ;;
-    x86_64|amd64) arch=x86_64 ;;
-    *) arch="$(uname -m)" ;;
-  esac
-  linux_bin="$data/bin/yokai-linux-$arch"
-
-  if command -v yokai >/dev/null &&
-    [ "$installed" = "$revision" ] &&
-    [ -x "$linux_bin" ]; then
-    log "Yokai already matches getkoi/koi@$revision"
-    return 0
-  fi
-
-  log "Installing Yokai from getkoi/koi@$revision"
-  if is_macos && command -v container >/dev/null; then
-    # Avoid the interactive first-start prompt in Koi's artifact builder.
-    container system kernel set --recommended
-    cargo install --path "$repo/crates/yokai" --force
-    build_yokai_linux_artifact_macos "$repo"
-  else
-    bash "$repo/install.sh"
-  fi
-  printf '%s\n' "$revision" > "$data/.installed-revision"
 }
 
 link_shared() {
@@ -541,7 +511,7 @@ esac
 
 install_better_tmux
 
-install_yokai
+install_koi
 
 log "Done. Machine=$(machine_name)"
 if command -v td >/dev/null; then

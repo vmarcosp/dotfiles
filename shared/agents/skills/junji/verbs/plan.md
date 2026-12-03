@@ -1,10 +1,12 @@
-# Verb: `plan` — turn the source into PLAN.md and define the bar
+# Verb: `plan` — turn the source into the project plan and define the bar
 
 The thinking verb. Takes a source doc or rough idea and produces the strategy after a reasoning + grilling
-pass. **Load-bearing decisions happen here.** Writes `.koi/run/PLAN.md` and fills `.koi/run/CONTEXT.md`.
+pass. **Load-bearing decisions happen here.** Writes the selected project plan and fills `.koi/run/CONTEXT.md`.
 
-Chat like `references/chat.md`. Write `PLAN.md` as **explanation** and `CONTEXT.md` as **reference**
+Chat like `references/chat.md`. Write the project plan as **explanation** and `CONTEXT.md` as **reference**
 (fact-only locks) per `references/docs.md`.
+
+**Plan format.** On creation, `/junji plan` writes `PLAN.md`. With `--html`, use the installed `getkoi/html-artifact` skill to generate `PLAN.html` at step 6. If it is missing, report the dependency and its install command (`npx skills add getkoi/html-artifact --skill html-artifact`). Preserve the plan template’s sections, decisions, wording, order and repository links. Include a diagram when it clarifies the planned flow or a dependency. From the project root, pipe the skill’s content JSON into `node <junji-skill>/scripts/create-html-plan.cjs <html-artifact-skill>`. It calls the installed generator and writes the finished page directly to the run directory. Keep only the resulting HTML there. Once a plan exists, use its format on later calls and edit the article in place. Surface a conflicting explicit format request before writing. Answers in chat update the saved plan.
 
 1. **Gather the source.** Read the RFC/ADR/PRD/idea the user points at; skim the target codebase enough to
    name what's changing and what it depends on. If `.koi/run/researches/` exists, **read every research
@@ -30,7 +32,7 @@ Chat like `references/chat.md`. Write `PLAN.md` as **explanation** and `CONTEXT.
    (`specs/`, `docs/`, `rfcs/`, `adr/`, authoring skills). Propose to the user; if none, narrative default.
    Record in `.koi/run/CONTEXT.md › Deliverable spec model` **as data**: section outline inlined, native
    location, filename convention: so headless `consolidate` is deterministic.
-6. **Write `.koi/run/PLAN.md`** from `templates/PLAN.template.md` as **explanation**: problem/request,
+6. **Write the selected plan** from `templates/PLAN.template.md` as **explanation**: problem/request,
    chosen approach, reasoning & alternatives, key decisions **with rationale**, success criteria. Do not
    put execution recipes here.
 7. **Promote into `.koi/run/CONTEXT.md`.** Read the file immediately before each edit and replace a
@@ -87,6 +89,6 @@ Chat like `references/chat.md`. Write `PLAN.md` as **explanation** and `CONTEXT.
    ```
    If the bar changes, record the actual required commands. Yokai must reconcile its executable gate
    through human review before unattended execution; Junji does not edit its configuration or receipt.
-8. **Advance the pointer & stop.** Set `.koi/run/BACKLOG.md › Next action` to `/junji refine`. First line:
+8. **Advance the pointer & stop.** Set the board’s `nextAction` (legacy `BACKLOG.md › Next action`) to `/junji refine`. First line:
    `Next action: /junji refine`. Then the runnable verification commands. **Do not
    decompose into phases: that's `refine`.**

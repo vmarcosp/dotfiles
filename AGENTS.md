@@ -118,3 +118,4 @@ git pull && ./install.sh
 
 - macOS: Homebrew lists in `macos/packages.sh` (casks, nvm)
 - Omarchy (both machines): `omarchy pkg add` from `OMARCHY_PACKAGES` in `omarchy/packages.sh`; AUR extras via `omarchy pkg aur add` (`OMARCHY_AUR_PACKAGES`, currently Todoist AppImage and Spotifast). Todoist CLI (`td`) is `npm i -g @doist/todoist-cli` through mise Node. Neovim, tmux, Ghostty, lazygit, jq, mise ship with Omarchy. Do not install `omarchy-zsh` (it would fight this `.zshrc`). Do not install nvm here (mise).
+- Koi (`koi`, `yokai`, and the `junji` and `yokai` skills) is one release at one version. `install_koi` in `install.sh` installs it into `~/.cargo/bin` with the release installer and runs `koi update`. The pin `KOI_VERSION` only seeds a fresh install. The skills land in `shared/agents/skills/`, so a new release shows up as a git diff to commit. Do not manage them with `npx skills` (no `.skill-lock.json` entries).

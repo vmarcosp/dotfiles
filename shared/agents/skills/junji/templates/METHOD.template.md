@@ -1,7 +1,7 @@
 # Method
 
 **How-to: the recipe for "do the next task."** Stable: copied verbatim by `begin`, never edited per
-phase. Project facts live in `.koi/run/CONTEXT.md`; position lives in `.koi/run/BACKLOG.md`.
+phase. Project facts live in `.koi/run/CONTEXT.md`; position lives in the active board under `.koi/run/`.
 
 > The filesystem is the durable memory. The context window is a disposable cache.
 > Write every decision, plan, and learning to `.koi/run/` *before* the window ends.
@@ -9,13 +9,19 @@ phase. Project facts live in `.koi/run/CONTEXT.md`; position lives in `.koi/run/
 > `CONTEXT.md`, `BACKLOG.md`, or `sensors/` at the repo root.
 
 This file governs the **execution** loop. Getting here is `begin` (scaffold) → `plan` (write
-`.koi/run/PLAN.md`, define the verification bar) → `refine` (decompose `.koi/run/PLAN.md` into the phase list
+the project plan and define the verification bar) → `refine` (decompose the plan into the phase list
 below); from then on every "do the next task" runs `next`. After every phase is `[done]`, a human may
 `/junji iterate` to grill more work onto the backlog, then `next` again.
 
+## Working files for this run
+
+Use `BOARD.json` when present. References below to backlog headings mean cards in its ordered `tasks` array. The heading ID, title, status, optional gate, and body correspond to `id`, `title`, `status`, `gated`, and `description`. The next-action pointer is `nextAction`. Read and update carry-forward text in `NOTES.md`. Preserve all unrelated fields including `yokai`. Legacy runs use `BACKLOG.md` with its embedded notes. Use the existing `PLAN.md` or `PLAN.html`.
+
+On JSON boards, use `koi board status` to inspect and `koi board move` once per completed workflow step (the `koi` CLI; both read `.koi/run/BOARD.json` from the repo root). A pending phase with an existing phase plan enters building directly. From sealing, pass `--outcome` with the verified summary. A gated move requires prior authorization and `--allow-gated`. Inspect status before retrying an interrupted call. When Yokai already recorded a step, resume from the recorded status. If `koi` is not on PATH, stop and ask the user to install it (`koi-installer.sh` from the getkoi/koi release, then `koi setup`; the junji skill shows the exact command). Edit the same fields following the steps below only if the user explicitly declines, or in an unattended driver turn that cannot ask.
+
 ## On "do the next task" (= `/junji next`)
 
-1. **Load state.** Read `.koi/run/CONTEXT.md` (including **Skills**), `.koi/run/BACKLOG.md` (status + "Carry-forward decisions"), and
+1. **Load state.** Read `.koi/run/CONTEXT.md` (including **Skills**), the active board and its carry-forward notes, and
    this file (`.koi/run/METHOD.md`). If `.koi/run/DESIGN.md` exists (or `CONTEXT.md › Design contract`
    names it), read it: binding for human-facing output. Pick **first_runnable**: the first
    `[planning]` / `[building]` / `[sealing]`, else the first `[todo]`. Two in-flight tags → stop.
@@ -26,15 +32,15 @@ below); from then on every "do the next task" runs `next`. After every phase is 
 3. **Write the phase plan.** If status is `[building]` or `[sealing]`, or exactly one matching
    `.koi/run/phases/phase-NN-*.md` already exists for this phase, **reuse it**: do not rewrite
    (`iterate` writes these; the driver skips Plan when they exist). Otherwise set `[planning]`
-   (keep `[gated]`, `[plain]` / `[swarm]`, and any existing tier tag) and
+   (keep `[gated]` and any existing tier tag; drop `[plain]` / `[swarm]`) and
    create it from the phase-plan template. NN is the heading number, zero-padded: `P0` →
    `phase-00-<slug>.md`, not `phase-01`. Fill the **Explicitly out** list — it is what
    prevents scope creep. **Approach** is a numbered recipe. If the phase ships UI and `DESIGN.md` exists,
    cite it under constraints. If a Must row lists **plan**, follow those `SKILL.md` files while writing
    the phase plan. Never write under repo-root `phases/`. The plan's `Status:` line points at
    the BACKLOG heading; do not mirror tags there.
-4. **Implement.** If status is `[sealing]`, skip to step 6. Otherwise set `[building]` (keep `[gated]`,
-   `[plain]` / `[swarm]`, and any existing tier tag; never leave a
+4. **Implement.** If status is `[sealing]`, skip to step 6. Otherwise set `[building]` (keep `[gated]`
+   and any existing tier tag; drop `[plain]` / `[swarm]`; never leave a
    reused plan as `[planning]`). On the fixed branch (see `.koi/run/CONTEXT.md › Standing overrides`), scoped
    strictly to this phase. Obey `.koi/run/DESIGN.md` for human-facing surfaces when present. Follow
    `CONTEXT.md › Skills` Must rows for **next** / **coder** whose *when* matches this phase (read those
@@ -45,7 +51,7 @@ below); from then on every "do the next task" runs `next`. After every phase is 
    that bar; scripts are optional for manual Junji. Every command must exit 0. Never weaken the bar
    to pass: fix the root cause or halt. Preserve failing checks and leave the phase `[building]`.
 6. **Compact the backlog.** Set `[sealing]`, then mark the phase `[done]` with a 1-2 line summary
-   (keep `[gated]`, `[plain]` / `[swarm]`, and any existing tier tag). Move anything later phases depend on into
+   (each rewrite keeps `[gated]` and any existing tier tag, and drops `[plain]` / `[swarm]`). Move anything later phases depend on into
    "Carry-forward decisions". Trim the finished phase; keep the next
    detailed. Add an **Outcome** section to the phase plan. Update `Next action` (`/junji next` while
    `[todo]` or in-flight phases remain, else `/junji consolidate`). (When run unattended, make
@@ -115,10 +121,10 @@ Run `yokai` to configure reusable settings, review and smoke-test its executable
 review phase assessments before choosing whether to start. Headless execution requires this preparation in advance. No raw-goal intake is implied.
 
 Yokai keeps runtime settings and compact gate fingerprints in `.koi/yokai.yml`. Reviewed per-phase
-tier/strategy assessments and effort differences belong in `.koi/run/yokai.yml`. New or changed phase
+tier assessments and effort differences belong in `.koi/run/yokai.yml`. New or changed phase
 scope can be assessed through the helper or explicit CLI. Human-approved YAML needs no second CLI
 approval or fingerprint. Never put runtime choices in method Markdown. Junji alone does not require this mapping; ordinary headings remain unchanged
-except for progress. Preserve legacy annotations when present. Approving configuration, assessments or sensors
+except for progress. Preserve a legacy tier tag when present; a status rewrite drops leftover `[plain]` / `[swarm]`. Approving configuration, assessments or sensors
 does not approve `[gated]` phases. Never let automation override standing directives.
 
 Consolidation removes all of `.koi/run/`, including overrides, sessions, recovery and budget accounting.

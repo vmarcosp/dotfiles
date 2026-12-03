@@ -215,6 +215,6 @@ flowchart TB
 
 ---
 
-*Sources: `skills/junji/SKILL.md`, [the Junji guide](https://github.com/getkoi/site/blob/main/src/content/docs/junji/guide.mdx),
+*Sources: `skills/junji/SKILL.md`, [the Junji guide](https://github.com/getkoi/koi/blob/main/site/src/content/docs/junji/guide.mdx),
 `skills/junji/references/autonomous-driver.md`, and Addy Osmani's "Loop
 engineering" (addyosmani.com/blog/loop-engineering).*

@@ -1,21 +1,26 @@
 # Document types
 
-How junji writes working-folder markdown. Types are **fixed by the method**, not chosen per
+How Junji writes working-folder documents. Types are **fixed by the method**, not chosen per
 project. Grilling settles content; this file settles shape. No outline-approval step. Junji does
-not generate tutorials. The `brief` verb is not a document type: it writes no file.
+not generate tutorials. The `brief` verb is not a document type: it writes no file. `goal` writes no file either.
 
 Always-on table lives in `SKILL.md › Documents`. Templates carry a one-line purpose; this file is
 the writing SSOT.
+
+For all file references, use the run-file mapping in SKILL.md. PLAN can be HTML or Markdown; JSON board cards carry the phase bodies, and NOTES.md holds the original carry-forward text.
 
 ## Types
 
 | File | Type | Reader | Purpose |
 |---|---|---|---|
-| `PLAN.md` | explanation | human | Why this approach. Argument + rejected alternatives. |
+| `PLAN.md` or `PLAN.html` | explanation | human | Why this approach. Argument + rejected alternatives. |
 | `CONTEXT.md` | reference | fresh window | Binding facts a window obeys. No rationale. Includes Skills. |
-| `BACKLOG.md` | reference | fresh window | Position: Next action, phase list, carry-forward. |
+| `BOARD.json` | reference | fresh window | Next action and ordered phase cards. |
+| `NOTES.md` | reference | fresh window | Carry-forward decisions. |
+| `BACKLOG.md` (legacy) | reference | fresh window | Next action, phase list and carry-forward in one document. |
 | `DESIGN.md` | reference | window shipping UI | Binding visual / experiential tokens and rules. |
 | research / design notes | reference | `plan` / `grill` / `design` / `iterate` | Cited findings. Claims only. |
+| review note | reference | human / `refine` / next `review` round | One PR review round: base, diff, findings with `file:line` and severity, verdict, what was scheduled. |
 | `METHOD.md` | how-to | `next` window | Recipe for one phase. Byte-copied by `begin`; never rewritten per project. |
 | phase plan | how-to | Build loop / `iterate` | Contract for one slice: in/out, numbered approach, gate. |
 | consolidate deliverable | host outline | later human | Follow CONTEXT › Deliverable spec model verbatim. Narrative default: explanation + locked facts, not a changelog. |
@@ -29,7 +34,7 @@ the writing SSOT.
 3. **PLAN vs CONTEXT.** Rationale lives in PLAN. CONTEXT locked decisions are **fact-only**: the
    decision, not why. CONTEXT wins for execution; PLAN wins for the why.
 4. **Notes are claims.** Research and design notes: what the source says, with a citation. No
-   "so we should…".
+   "so we should…". A review note's finding names its fix in one clause; the fix itself is a phase.
 5. **Phase plan is a contract.** Goal, Explicitly out, checklists stay. Approach is a **numbered
    recipe**, not an essay, not a tutorial.
 6. **Consolidate is documentation.** Map Outcomes + locked decisions into the host outline. Drop

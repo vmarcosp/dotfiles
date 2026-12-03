@@ -9,16 +9,17 @@ per `references/docs.md`. Crystallize locks like `verbs/grill.md`.
 
 **Guard.** Stop unless all of these hold: name the miss and the verb to run instead:
 
-- `.koi/run/PLAN.md` exists (else `/junji plan`).
-- `.koi/run/BACKLOG.md` has **at least one** phase heading (else `/junji refine`).
+- `.koi/run/PLAN.md` or `PLAN.html` exists (else `/junji plan`).
+- The active board (`BOARD.json` cards, else legacy `BACKLOG.md` headings) has **at least one** phase
+  (else `/junji refine`).
 - **Every** phase is `[done]`: no `[todo]`, no in-flight tag (`[planning]` / `[building]` / `[sealing]`)
   (else `/junji next` / yokai). Serial: illegal while any phase is not done.
 - The user named a request. Missing → ask what to iterate, one line, stop.
 
 `iterate` never occupies Next action.
 
-1. **Gather.** Read `.koi/run/CONTEXT.md` (including **Skills**), `.koi/run/PLAN.md`, `.koi/run/BACKLOG.md` (Carry-forward +
-   compacted phases). If `.koi/run/researches/` exists, **read every research note**. If
+1. **Gather.** Read `.koi/run/CONTEXT.md` (including **Skills**), the project plan, and the active board with its carry-forward
+   (`BOARD.json` + `NOTES.md`, or legacy `BACKLOG.md`). If `.koi/run/researches/` exists, **read every research note**. If
    `.koi/run/DESIGN.md` exists (or `CONTEXT.md › Design contract` names it), **read it**. Skim the
    implemented code enough to name what the request would change.
 1b. **Activate design when needed.** Same as **`verbs/plan.md` step 1b**: human-facing surface and no
@@ -40,8 +41,8 @@ per `references/docs.md`. Crystallize locks like `verbs/grill.md`.
      preserve any annotations on existing phases without copying them onto new headings.
    - Write `.koi/run/phases/phase-NN-<slug>.md` from `templates/phase-plan.template.md`: full how-to
      contract (**Explicitly out**, numbered Approach). Pad NN to match siblings (usually two digits;
-     yokai match is padding-robust). Never write under repo-root `phases/`. Do not mirror strategy or
-     tier on the phase-plan `Status:` line.
+     yokai match is padding-robust). Never write under repo-root `phases/`. Do not mirror a tier tag
+     on the phase-plan `Status:` line.
    Re-read new headings for dependency order and human gates. Write **no product code**.
 6. **Commit.** Conventional commit of the working-folder artifacts (PLAN / CONTEXT / BACKLOG / new phase
    files, DESIGN if touched). Honor Standing overrides (e.g. commit locally, never push). No product tree.

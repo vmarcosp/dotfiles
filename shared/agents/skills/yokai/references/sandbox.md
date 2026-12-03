@@ -7,7 +7,8 @@ install path.
 
 ### Match the launcher, not the base-image habit
 
-Yokai copies Linux `yokai` into a fixed in-VM directory, then `chmod +x` via
+Yokai copies Linux `yokai` (the release's static musl build for its own version, downloaded on
+first launch; ADR-0064) into a fixed in-VM directory, then `chmod +x` via
 `exec` as the image’s **default USER**. That user must be allowed to write that directory.
 
 | Backend | Install dir for harness ELFs | Default USER the recipe should leave |

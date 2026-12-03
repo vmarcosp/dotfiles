@@ -15,23 +15,31 @@ conversation. (TUI/ACP reattach of an interrupted mid-turn is ACP `session/resum
 **Onboarding.** Run interactive `yokai` on a prepared project. Missing reusable settings are saved in
 `.koi/yokai.yml`; reviewed phase assessments and effort differences live in `.koi/run/yokai.yml`. The configured agent proposes
 an executable gate from CONTEXT and project checks, then a human reviews commands, temporary smoke results and final saving. Compact fingerprints live
-in durable settings. Per-phase tier/strategy/reason is reviewed separately through `yokai`,
+in durable settings. Per-phase tier and reason are reviewed separately through `yokai`,
 through the helper or preparation wizard, then saved in effort YAML. Complete choices need no second
 approval or fingerprint. Missing or incomplete assessments stop headless execution. Changed bars
 or scripts require reconciliation. Headless startup only reports what is missing and writes no setup.
 Neither onboarding nor execution needs the installed Junji skill: copied METHOD and CONTEXT are binding.
+A turn advances a JSON board card with `koi board move` (the `koi` CLI, installed next to `yokai`);
+an unattended turn without `koi` on PATH (for example inside a sandbox) edits the same card fields.
 A failed valid check is kept and reported; it is never replaced with an easier bar.
 
 **Precondition.** The driver presumes the project is already **planned**: a human (or an earlier step) ran
 `begin` → `plan` → `refine` (and later `/junji iterate` if they wanted more work after the backlog emptied),
 so `.koi/run/` exists with a populated phase list. The driver only loops `next`: it never creates the project strategy or backlog, grills,
-iterates, or briefs. When no `[todo]` remain it surfaces consolidate (destructive); the human may `/junji iterate` instead.
+iterates, reviews, or briefs. When no `[todo]` remain it surfaces consolidate (destructive); the human may `/junji iterate` instead.
+A **fix phase** that `/junji review` appended is an ordinary phase to the driver.
+
+**`/junji goal` is not this loop.** It is an on-demand verb in one window: it asks the harness for a
+long-running goal that repeats `/junji next --subagent`, then waits for each child's Report. It does
+not spawn a fresh process per phase, does not recover, and has no cost ceiling. It still surfaces
+`/junji consolidate` and does not auto-run it. Yokai does not grow a `goal` flag.
 
 ## The loop
 
 This is a minimal custom-driver example. The shipped Yokai driver uses ACP and enables recovery by default, as described below.
 
-1. Parse `.koi/run/BACKLOG.md`; find first_runnable (`[planning]`/`[building]`/`[sealing]`, else first `[todo]`). None left → go to step 4.
+1. Parse the active board (`.koi/run/BOARD.json` cards, else legacy `.koi/run/BACKLOG.md` headings); find first_runnable (`[planning]`/`[building]`/`[sealing]`, else first `[todo]`). None left → go to step 4.
 2. If it's `[gated]`, **halt for a human**: never auto-run an irreversible/terminal phase *unless a human
    explicitly pre-authorized it*, such as `yokai --allow-gated`. Bare Yokai halts at human gates.
    Standing directives remain binding even with that flag.
@@ -45,7 +53,7 @@ This is a minimal custom-driver example. The shipped Yokai driver uses ACP and e
    ```
 
    Then **verify the contract held**:
-   - the phase is now `[done]` in `.koi/run/BACKLOG.md`,
+   - the phase is now done in the active board (`"status": "done"` or a `[done]` heading),
    - a new commit exists (`git HEAD` advanced),
    - the verification bar from `.koi/run/CONTEXT.md` re-runs green (via every `.koi/sensors/*.sh`).
 
@@ -93,8 +101,7 @@ envelope) unchanged:
 
 With `token_savings: true`, yokai reuses two conversations per phase: Plan, coder and Seal
 (including corrections and bookkeeping repair), and judge (including repeated review
-and diagnosis). Review is required; `[swarm]` phases run serially,
-and agent delegation is prohibited. Reattachment failures or context exhaustion may
+and diagnosis). Review is required, and agent delegation is prohibited. Reattachment failures or context exhaustion may
 require replacements, so two is not a hard cap. Normal mode still uses fresh sessions.
 
 1. **Plan**: an agent turn does steps 1-3 only: load state, research, write
@@ -112,22 +119,6 @@ require replacements, so two is not a hard cap. Normal mode still uses fresh ses
 Yokai runs over the shared tori Connector. The driver wires the phase
 plan in as its spec and the verification bar in as its authoritative sensors. See
 [`crates/yokai/CONTEXT.md`](https://github.com/getkoi/koi/blob/main/crates/yokai/CONTEXT.md).
-
-## Swarm (optional yokai knob)
-
-Yokai fans out **inside one Build act** only when `swarm.enabled` is on **and** the reviewed phase mapping
-selects `phases.PN.strategy: swarm` in the effort file. A split turn writes work items,
-concurrent worker turns write isolated scratches under `.koi/run/swarm/`, and a merge turn is the only
-product-tree writer. One work item skips the fan-out and uses today's single coder (or single judge).
-Cap `max_workers` (default 8) is both item count and concurrency; over the cap, bad JSON, or any worker
-error is a Build miss. Each later Build iteration splits the remaining work again. Phases assessed as `plain` stay a single coder even when swarm is enabled. This is not a junji verb. **next** in an
-interactive window stays one serial phase. `yokai` controls whether the project permits swarms.
-
-```yaml
-swarm:
-  enabled: true
-  max_workers: 8
-```
 
 ## Recovery (default on)
 

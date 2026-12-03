@@ -5,26 +5,24 @@ Create the working folder and record observable facts from the repository. Leave
 You can run `begin` when `.koi/run/` is missing, contains a legacy setup stub, or already holds project state. Preserve existing backlogs and decisions as described below.
 
 Chat like `references/chat.md`. Write CONTEXT as **reference** per `references/docs.md`. Do not author
-METHOD.md or BACKLOG.md: copy them.
+the board, notes, or method templates by hand: copy them.
 
 1. **Ensure `.koi/run/`.** Create `.koi/` and `.koi/run/` if absent. No executable installation,
    runtime settings, or sensor scripts are required. Leave all driver-owned files and existing
    sensors alone, including legacy configuration awaiting migration. Never regenerate an active effort.
 2. **Copy, do not read, do not rewrite.** From this skill's `templates/` (sibling of `verbs/`), copy
    into `.koi/run/` (never the repo root or `.koi/` root). Use a filesystem copy (`cp`). Do **not**
-   Read `METHOD.template.md` or `BACKLOG.template.md` into this context. Do not substitute a project
+   Read the method, board, or notes templates into this context. Do not substitute a project
    name. Do not edit the copies.
    - If `.koi/run/METHOD.md` is absent: `METHOD.template.md` → `.koi/run/METHOD.md`.
-   - If `.koi/run/BACKLOG.md` is absent: `BACKLOG.template.md` → `.koi/run/BACKLOG.md`. **Never
-     overwrite** a BACKLOG that already exists (it may hold a live phase list). The template is
-     begin-ready: `Next action: /junji plan`, empty Tasks.
+   - For a new run, copy `BOARD.template.json` to `BOARD.json` and `NOTES.template.md` to `NOTES.md` in the run folder. Copy only missing files. An existing `BACKLOG.md` selects the legacy layout: preserve it, including its notes. If both board formats exist, report the conflict.
    - If `.koi/run/CONTEXT.md` is missing, or is an untouched legacy `koi init` stub (the title line is
      exactly `# junji — not scaffolded yet` and the file has no project customizations): replace the
      whole file by copying `CONTEXT.template.md` → `.koi/run/CONTEXT.md` (`cp`). That stub is not the
      skeleton. If CONTEXT is already a real skeleton, do **not** recopy it and do **not** search for
      the stub title.
    - Create `.koi/run/phases/` if absent.
-   (`.koi/run/PLAN.md` is written by `plan`, not here.)
+   (The `plan` verb creates the project plan.)
 3. **Survey the repo and fill only the *observable* `.koi/run/CONTEXT.md` sections**: facts you can read
    off the codebase without choosing a strategy. Read `.koi/run/CONTEXT.md` immediately before each
    edit. Replace a span copied from that read, including whitespace and indentation. The `context-file`

@@ -2,13 +2,13 @@
 name: yokai
 description: >-
   Prepare Yokai execution: create or repair repository-backed sensor checks, assess
-  phase weight and execution mode in YAML, or prepare sandbox images. Use for
+  phase model tiers on board cards or in legacy YAML, or prepare sandbox images. Use for
   /yokai sensors, /yokai assess, /yokai sandbox, or requests to improve checks or
-  assign model tiers and plain/swarm strategy. Does not plan or execute Junji phases.
+  assign model tiers. Does not plan or execute Junji phases.
 license: MIT
 metadata:
   author: matheusps
-  version: "0.6.0"
+  version: "1.0.0-alpha.2" # x-release-please-version
 ---
 
 # Yokai — execution preparation
@@ -21,8 +21,7 @@ choices. Read only the reference for the requested operation:
   temporary scripts, then review the results before saving. Keep failed product
   checks intact. Report missing coverage instead of inventing assertions.
 - **assess**: [Phase assessment](references/assessment.md). Assess each unfinished
-  BACKLOG phase; propose tier, strategy and reason under `phases` in
-  `.koi/run/yokai.yml`. Preserve other settings and reviewed choices. Never write
+  phase. Save approved tier and reason under its card’s `yokai` object. Markdown runs retain the `phases` mapping in effort YAML. Preserve other settings and reviewed choices. Never write
   these choices into PLAN, phase-plan Markdown or backlog headings.
 - **sandbox**: [Sandbox recipes](references/sandbox.md). Match the execution
   environment to the selected backend and the actual sensor prerequisites.
@@ -33,8 +32,8 @@ It can save runtime preferences before a Junji plan exists. Bare `yokai` prepare
 and starts when ready; explicit setup waits for Start run or Save and exit.
 `yokai guidance sensors|assess|sandbox` prints the corresponding policy without setup.
 
-Show proposed changes before saving. A human-approved assessment saves `tier`,
-`strategy` and `reason` directly; Yokai accepts that mapping without another approval
+Show proposed changes before saving. A human-approved assessment saves `tier`
+and `reason` directly; Yokai accepts that mapping without another approval
 or fingerprints. Do not create `reviewed_sha256` fields. After command review and selected-environment smoke checks, save the complete
 gate and shared version-2 `gate_review` metadata in `.koi/yokai.yml`, following the sensor
 reference. Ask for Approve and test: approval to save is conditional on every check passing; any
