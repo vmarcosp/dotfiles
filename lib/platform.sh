@@ -164,6 +164,7 @@ resolve_dotfiles() {
   fi
   local candidate
   for candidate in \
+    "${HOME}/Work/dev/dotfiles" \
     "${HOME}/Work/dotfiles" \
     "${HOME}/projects/dotfiles" \
     "${HOME}/dotfiles"; do

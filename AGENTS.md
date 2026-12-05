@@ -81,7 +81,7 @@ Current per-machine differences:
 | Monitors (`hypr/monitors.lua`) | `HDMI-A-1` 1080p at 240 Hz, scale 1, `GDK_SCALE=1` | `eDP-1` scale 2, `GDK_SCALE=2` |
 | Input (`hypr/input.lua`) | Beken ABNT2 board (TTY `br-abnt2`) | Apple internal trackpad sensitivity |
 | Look and feel (`hypr/looknfeel.lua`) | Tearing + direct scanout for games | Omarchy defaults |
-| Autostart / window rules | qBittorrent, CS2 rules | — |
+| Autostart / window rules | qBittorrent, CS2 rules, login layout (Chrome 1, Ghostty 2, Todoist 3, Discord 4, Hermes 5, Spotify 9) | Login layout (Chrome 1, Ghostty 2, Todoist 3, Obsidian 4) |
 | Ghostty | `omarchy/ghostty/pc.conf` | `omarchy/ghostty/macbook.conf` |
 
 ## Where to put a change
