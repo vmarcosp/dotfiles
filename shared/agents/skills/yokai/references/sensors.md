@@ -23,6 +23,14 @@ check as separate work. Do not invent grep/regex checks, inline test programs,
 always-pass scripts, or new acceptance criteria just to finish setup. Required
 coverage gaps block saving a complete gate. Existing tests that fail are not gaps.
 
+## Secret scanner (optional)
+
+If the repository already configures a secret scanner (a gitleaks config, a pre-commit hook, a CI
+job), propose it as a sensor scoped to the phase's changes: tracked changes against HEAD plus new
+untracked files, with values redacted in its output (for gitleaks, `git --pre-commit --redact`
+plus `dir --redact` on only the files `git ls-files -o --exclude-standard` lists, skipped when
+that list is empty). Never scan the whole tree or the history. Otherwise recommend one in the report; its absence is not a coverage gap.
+
 ## Script contract
 
 One concern per visible `.sh` file in `.koi/sensors/`, usually `NN-concern.sh`.

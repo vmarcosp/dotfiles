@@ -60,6 +60,11 @@ On JSON boards, use `koi board status` to inspect and `koi board move` once per 
    phase PR if that is the project's flow. Before staging: put regenerable noise (deps, build outs,
    test/tool caches: e.g. `node_modules/`, `dist/`, `target/`, coverage) in `.gitignore` and do not
    commit it as part of the phase deliverable.
+   After staging, check ONLY the staged changes for credentials (`gitleaks git --pre-commit --staged
+   --redact --no-banner -v` when `gitleaks` is on PATH, else read `git diff --cached`); never scan the
+   whole tree or the history. A file that should not be versioned (`.env`, a key file) → unstage it and
+   add it to `.gitignore`. A secret value in the code → do not commit: replace it with a reference to
+   configuration (name the variable, never the value), re-run step 5, then commit.
 
 > **Driver split (optional).** An autonomous driver may run these steps as three acts across separate fresh
 > windows: *Plan* (1-3), *Build* (4-5, possibly a self-correction loop against the gate), *Seal*

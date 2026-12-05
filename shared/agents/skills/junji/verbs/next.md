@@ -69,6 +69,11 @@ below in this window.
 7. **Commit.** Conventional commit, honoring Standing overrides (e.g. "commit locally, never push").
    Open/update the phase PR if that's the project's flow. Before staging: put regenerable noise (deps,
    build outs, test/tool caches) in `.gitignore` and do not commit it as part of the phase deliverable.
+   After staging, check ONLY the staged changes for credentials (`gitleaks git --pre-commit --staged
+   --redact --no-banner -v` when `gitleaks` is on PATH, else read `git diff --cached`); never scan the
+   whole tree or the history. A file that should not be versioned (`.env`, a key file) → unstage it and
+   add it to `.gitignore`. A secret value in the code → do not commit: replace it with a reference to
+   configuration (name the variable, never the value), re-run step 5, then commit.
 
 Report per METHOD › Report: `Phase N of M — title`, then `Next action`, then the win (gate result +
 one-line summary now in BACKLOG). When Next action is consolidate, also name `/junji iterate <request>`.

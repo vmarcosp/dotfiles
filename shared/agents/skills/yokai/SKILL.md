@@ -2,16 +2,18 @@
 name: yokai
 description: >-
   Prepare Yokai execution: create or repair repository-backed sensor checks, assess
-  phase model tiers on board cards or in legacy YAML, or prepare sandbox images. Use for
-  /yokai sensors, /yokai assess, /yokai sandbox, or requests to improve checks or
-  assign model tiers. Does not plan or execute Junji phases.
+  phase model tiers on board cards or in legacy YAML, or prepare sandbox images. Also
+  hand one prompt to another coding agent with `yokai turn`. Use for /yokai, requests
+  to improve checks or assign model tiers, or when the user wants another agent
+  (codex, opencode, ...) to do something: an image, a task, a review.
+  Does not plan or execute Junji phases.
 license: MIT
 metadata:
   author: matheusps
-  version: "1.0.0-alpha.2" # x-release-please-version
+  version: "1.0.0-alpha.9" # x-release-please-version
 ---
 
-# Yokai — execution preparation
+# Yokai — execution preparation and one-off turns
 
 Junji owns the method and Markdown scope. Yokai owns executable checks and runtime
 choices. Read only the reference for the requested operation:
@@ -25,12 +27,15 @@ choices. Read only the reference for the requested operation:
   these choices into PLAN, phase-plan Markdown or backlog headings.
 - **sandbox**: [Sandbox recipes](references/sandbox.md). Match the execution
   environment to the selected backend and the actual sensor prerequisites.
+- **turn**: [One agent turn](references/turn.md). Hand one prompt to another coding
+  agent, outside any run. Needs no prepared project; the rest of this file is about
+  the three preparation operations.
 
 These policy references are also bundled into the executable. `yokai setup` opens
 the shared preparation wizard without an installed skill, as does the cockpit's Setup control.
 It can save runtime preferences before a Junji plan exists. Bare `yokai` prepares missing inputs
 and starts when ready; explicit setup waits for Start run or Save and exit.
-`yokai guidance sensors|assess|sandbox` prints the corresponding policy without setup.
+`yokai guidance sensors|assess|sandbox|turn` prints the corresponding policy without setup.
 
 Show proposed changes before saving. A human-approved assessment saves `tier`
 and `reason` directly; Yokai accepts that mapping without another approval

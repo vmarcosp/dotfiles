@@ -4,7 +4,7 @@ The `junji` skill is the **per-phase intelligence**. To run a project unattended
 supervisor (e.g. a small Rust CLI, a shell loop, a CI job) replaces the human who types "do the next
 task" and `/compact`. The supervisor carries **no work-intelligence**: it only enforces the objective
 contract that the `next` verb already guarantees on disk. The shipped implementation is the
-**yokai driver**: see [yokai run](https://koi.deno.dev/yokai/docs/run) for launch flags, TUI, and ledger.
+**yokai driver**: see [yokai run](https://www.getkoi.dev/en/docs/yokai/run) for launch flags, TUI, and ledger.
 
 This works because of the central insight: a fresh process *is* a clean context window. There is nothing
 to compact between phases: state transfers through `.koi/run/`, not through a resumed
@@ -96,7 +96,7 @@ session id, turns, cost, gate result) so a human can audit the whole unattended 
 
 Every phase runs **Plan → Build → Seal**: the only implementation path
 ([ADR-0039](https://github.com/getkoi/koi/blob/main/crates/yokai/docs/adr/0039-yokai-owns-build-and-recovery.md);
-[Build](https://koi.deno.dev/yokai/docs/build) in the reading room). Yokai splits the `next` protocol across three acts, leaving the on-disk contract (and this safety
+[Build](https://www.getkoi.dev/en/docs/architecture/build-loop) in the reading room). Yokai splits the `next` protocol across three acts, leaving the on-disk contract (and this safety
 envelope) unchanged:
 
 With `token_savings: true`, yokai reuses two conversations per phase: Plan, coder and Seal
