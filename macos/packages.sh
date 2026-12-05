@@ -2,8 +2,6 @@
 MACOS_FORMULAE=(
   wget
   curl
-  tmux
-  reattach-to-user-namespace
   gh
   pidof
   jq

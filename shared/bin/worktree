@@ -132,15 +132,8 @@ create_worktree() {
     echo "  Path: $worktree_path"
     echo "  Branch: $branch_name"
 
-    # Open a new tmux window for the worktree if inside a tmux session
-    if [ -n "${TMUX:-}" ]; then
-        if [ "$detached" = "true" ]; then
-            tmux new-window -d -n "$branch_name" -c "$worktree_path"
-            echo -e "${GREEN}Tmux window created (background):${NC} $branch_name"
-        else
-            tmux new-window -n "$branch_name" -c "$worktree_path"
-            echo -e "${GREEN}Switched to tmux window:${NC} $branch_name"
-        fi
+    if [ -n "${REX_BLOCK:-}" ] && command -v rex >/dev/null; then
+        rex window new "$branch_name" -c "$worktree_path" --focus="$([ "$detached" = true ] && echo false || echo true)"
     fi
 }
 
@@ -191,7 +184,7 @@ case "${1:-}" in
         echo "Usage: worktree [--detached] <branch-name>  Create a new worktree"
         echo "       worktree remove <branch-name>        Remove a worktree"
         echo ""
-        echo "  --detached  Create tmux window in background (no focus switch)"
+        echo "  --detached  Create Rex tab in background (no focus switch)"
         exit 0
         ;;
     remove)

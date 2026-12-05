@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# pr-artifact - Create a worktree + tmux window and generate a /richview HTML artifact for a PR
+# pr-artifact - Create a worktree + Rex tab and generate a /richview HTML artifact for a PR
 # Usage: pr-artifact [--claude] <branch-name>
 #
 
@@ -21,12 +21,12 @@ usage() {
     cat <<'EOF'
 Usage: pr-artifact [--claude] [--focus] <branch-name>
 
-Create a git worktree (if needed), open a tmux window, and run an AI agent
+Create a git worktree (if needed), open a Rex tab, and run an AI agent
 in headless mode to generate a /richview HTML artifact for the branch's pull request.
 
 Options:
   --claude  Use Claude Code instead of Cursor Agent (claude-sonnet-5-medium)
-  --focus   Switch to the pr-artifact tmux window after creating it
+  --focus   Switch to the pr-artifact Rex tab after creating it
   -h, --help  Show this help
 EOF
 }
@@ -271,73 +271,15 @@ EOF
     RUNNER="$runner"
 }
 
-in_tmux() {
-    [[ -n "${TMUX:-}" ]] && tmux display-message -p '#S' &>/dev/null
-}
-
-pick_tmux_session() {
-    if in_tmux; then
-        tmux display-message -p '#S'
-        return 0
-    fi
-
-    tmux list-sessions -F '#{session_last_attached} #{session_name}' 2>/dev/null \
-        | sort -t' ' -k1 -rn \
-        | head -1 \
-        | awk '{print $2}'
-}
-
-launch_tmux() {
-    local window_name="$1"
-    local worktree_path="$2"
-    local runner="$3"
-    local sanitized_name window_label session_name window_target
-    sanitized_name=$(echo "$window_name" | tr '/' '-')
-    window_label="pr-$sanitized_name"
-
-    if ! command -v tmux &>/dev/null; then
-        echo -e "${YELLOW}tmux not available; running in background${NC}"
+launch_rex() {
+    local label="pr-${1//\//-}" worktree_path="$2" runner="$3" focus=false
+    if [[ -n "${REX_BLOCK:-}" ]] && command -v rex >/dev/null; then
+        [[ "$DETACHED" == false ]] && focus=true
+        rex window new "$label" -c "$worktree_path" --focus="$focus" --keep-open -- "$runner"
+    else
+        echo -e "${YELLOW}No Rex session; running in background${NC}"
         nohup "$runner" >"$worktree_path/.pr-artifact.log" 2>&1 &
         echo -e "${GREEN}Log:${NC} $worktree_path/.pr-artifact.log"
-        return 0
-    fi
-
-    session_name=$(pick_tmux_session)
-    if [[ -z "$session_name" ]]; then
-        session_name="pr-artifact-$sanitized_name"
-        tmux new-session -d -s "$session_name" -c "$worktree_path" "$runner"
-        echo -e "${GREEN}Started in tmux session:${NC} $session_name"
-        echo "  Attach:  tmux attach -t \"$session_name\""
-        return 0
-    fi
-
-    window_target="${session_name}:=${window_label}"
-
-    if tmux list-windows -t "$session_name" -F '#{window_name}' 2>/dev/null | grep -Fqx "$window_label"; then
-        echo -e "${YELLOW}Reusing tmux window:${NC} $window_label" >&2
-        tmux respawn-window -k -t "$window_target" -c "$worktree_path" "$runner"
-    elif [[ "$DETACHED" == true ]]; then
-        tmux new-window -t "$session_name" -d -n "$window_label" -c "$worktree_path" "$runner"
-    else
-        tmux new-window -t "$session_name" -n "$window_label" -c "$worktree_path" "$runner"
-    fi
-
-    tmux set-window-option -t "$window_target" remain-on-exit on
-
-    if [[ "$DETACHED" == true ]]; then
-        echo -e "${GREEN}Tmux window running (background):${NC} $window_label"
-        echo "  Session: $session_name"
-        echo "  Switch:  tmux select-window -t \"$window_label\""
-        tmux display-message -t "$session_name" "pr-artifact running in window: $window_label"
-    else
-        if in_tmux; then
-            tmux select-window -t "$window_target"
-        fi
-        echo -e "${GREEN}Switched to tmux window:${NC} $window_label"
-        echo "  Session: $session_name"
-        if ! in_tmux; then
-            echo "  Attach:  tmux attach -t \"$session_name\""
-        fi
     fi
 }
 
@@ -361,4 +303,4 @@ echo "  Branch:   $BRANCH_NAME"
 echo "  Worktree: $WORKTREE_PATH"
 echo "  Runner:   $RUNNER"
 
-launch_tmux "$BRANCH_NAME" "$WORKTREE_PATH" "$RUNNER"
+launch_rex "$BRANCH_NAME" "$WORKTREE_PATH" "$RUNNER"

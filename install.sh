@@ -25,83 +25,6 @@ install_oh_my_zsh() {
   fi
 }
 
-# TPM + plugins live under XDG when ~/.config/tmux/tmux.conf exists (both hosts
-# link that file). Matching that path keeps install_plugins and run-shell aligned.
-tpm_plugins_dir() {
-  echo "${XDG_CONFIG_HOME:-$HOME/.config}/tmux/plugins"
-}
-
-install_tpm() {
-  local plugins tpm
-  plugins="$(tpm_plugins_dir)"
-  tpm="$plugins/tpm"
-  mkdir -p "$plugins"
-
-  if [ ! -d "$tpm" ]; then
-    log "Installing tmux plugin manager"
-    git clone https://github.com/tmux-plugins/tpm "$tpm"
-  else
-    git -C "$tpm" pull --ff-only || true
-  fi
-
-  # Drop the legacy clone if we migrated to XDG (harmless if absent).
-  if [ -d "$HOME/.tmux/plugins/tpm" ] && [ "$tpm" != "$HOME/.tmux/plugins/tpm" ]; then
-    rm -rf "$HOME/.tmux/plugins/tpm"
-    rmdir "$HOME/.tmux/plugins" 2>/dev/null || true
-  fi
-
-  if [ -x "$tpm/bin/install_plugins" ]; then
-    log "Installing tmux plugins (resurrect, continuum, sensible, …)"
-    "$tpm/bin/install_plugins" || warn "TPM install_plugins failed; in tmux: prefix + I"
-  fi
-}
-
-# CLI binaries: https://github.com/bettervim/better-tmux/releases
-BETTER_TMUX_VERSION="${BETTER_TMUX_VERSION:-0.0.15}"
-
-install_better_tmux_cli() {
-  local os arch asset dest url tmp
-  dest="$HOME/.local/bin/better-tmux"
-  mkdir -p "$HOME/.local/bin"
-
-  case "$(uname -s)" in
-    Darwin) os=darwin ;;
-    Linux) os=linux ;;
-    *) warn "No better-tmux release for $(uname -s)"; return 0 ;;
-  esac
-  case "$(uname -m)" in
-    x86_64|amd64) arch=x64 ;;
-    arm64|aarch64) arch=arm64 ;;
-    *) warn "No better-tmux release for $(uname -m)"; return 0 ;;
-  esac
-  asset="better-tmux-${os}-${arch}"
-
-  if [ -x "$dest" ] && [ -z "${BETTER_TMUX_FORCE:-}" ]; then
-    log "better-tmux CLI already at $dest"
-    return 0
-  fi
-
-  url="https://github.com/bettervim/better-tmux/releases/download/v${BETTER_TMUX_VERSION}/${asset}"
-  tmp="${dest}.tmp"
-  log "Downloading $asset (v${BETTER_TMUX_VERSION})"
-  curl -fL --retry 3 -o "$tmp" "$url"
-  chmod +x "$tmp"
-  mv "$tmp" "$dest"
-}
-
-install_better_tmux() {
-  local dir="$DOTFILES/shared/better-tmux"
-  install_better_tmux_cli
-  log "Installing better-tmux JS deps"
-  if command -v pnpm >/dev/null; then
-    pnpm install --dir "$dir"
-  elif command -v npm >/dev/null; then
-    npm install --prefix "$dir"
-  else
-    warn "pnpm/npm not found; skip better-tmux JS deps"
-  fi
-}
-
 # Koi is one release: the koi CLI, the yokai driver, and the junji and yokai
 # skills, all at one version. https://github.com/getkoi/koi/releases
 # The 1.0 line is a prerelease, so GitHub's "latest" URL cannot find it. This
@@ -162,15 +85,10 @@ link_shared() {
   backup_then_link "$DOTFILES/shared/git/.gitconfig" "$HOME/.gitconfig"
   backup_then_link "$DOTFILES/shared/zsh/.zshrc" "$HOME/.zshrc"
   backup_then_link "$DOTFILES/shared/nvim" "$HOME/.config/nvim"
-  backup_then_link "$DOTFILES/shared/tmux/.tmux.conf" "$HOME/.tmux.conf"
-  # tmux 3.2+ prefers XDG over ~/.tmux.conf when this file exists (Omarchy ships one).
-  mkdir -p "$HOME/.config/tmux"
-  backup_then_link "$DOTFILES/shared/tmux/.tmux.conf" "$HOME/.config/tmux/tmux.conf"
-  backup_then_link "$DOTFILES/shared/tmux/agents.conf" "$HOME/.config/tmux/agents.conf"
-  backup_then_link "$DOTFILES/shared/better-tmux" "$HOME/.config/better-tmux"
-
   backup_then_link "$DOTFILES/shared/agents" "$HOME/.agents"
   backup_then_link "$DOTFILES/shared/agents/AGENTS.md" "$HOME/AGENTS.md"
+  backup_then_link "$DOTFILES/shared/agents/AGENTS.md" "$HOME/.codex/AGENTS.md"
+  backup_then_link "$DOTFILES/shared/codex/config.toml" "$HOME/.codex/config.toml"
   mkdir -p "$HOME/.claude"
   backup_then_link "$DOTFILES/shared/agents/AGENTS.md" "$HOME/.claude/CLAUDE.md"
   backup_then_link "$DOTFILES/shared/claude/settings.json" "$HOME/.claude/settings.json"
@@ -266,8 +184,6 @@ link_omarchy() {
 
   mkdir -p "$HOME/.config/omarchy/hooks/theme-set.d" \
     "$HOME/.config/omarchy/hooks/font-set.d"
-  backup_then_link "$DOTFILES/omarchy/hooks/theme-set.d/refresh-better-tmux" \
-    "$HOME/.config/omarchy/hooks/theme-set.d/refresh-better-tmux"
   backup_then_link "$DOTFILES/omarchy/hooks/font-set.d/keep-split-fonts" \
     "$HOME/.config/omarchy/hooks/font-set.d/keep-split-fonts"
 
@@ -502,16 +418,21 @@ esac
 install_oh_my_zsh
 link_shared
 link_cs2_cfgs
-install_tpm
 
 case "$HOST" in
   macos) link_macos ;;
   omarchy) link_omarchy ;;
 esac
 
-install_better_tmux
 
 install_koi
+
+if ! command -v rex >/dev/null 2>&1; then
+  warn "Rex is not on PATH; install Rex on this machine."
+fi
+if [ "$HOST" = omarchy ] && ! command -v rex-rune >/dev/null 2>&1; then
+  warn "Rex Rune is not on PATH; install the Rune client on this machine."
+fi
 
 log "Done. Machine=$(machine_name)"
 if command -v td >/dev/null; then

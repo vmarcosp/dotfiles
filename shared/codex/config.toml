@@ -1,0 +1,8 @@
+approval_policy = "never"
+sandbox_mode = "danger-full-access"
+service_tier = "default"
+model = "gpt-6.1-terra"
+model_reasoning_effort = "medium"
+
+[projects."/home/marcos/Work/dev/dotfiles"]
+trust_level = "trusted"

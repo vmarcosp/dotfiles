@@ -33,7 +33,7 @@ What gets configured, not a full package dump:
 | Shell | zsh, oh-my-zsh, host-specific extras in `macos/zsh.zsh` or `omarchy/zsh.zsh` |
 | Editor | Neovim — lazy.nvim, yugen on Mac, live Omarchy theme on Omarchy |
 | Terminal | Ghostty — yugen on Mac, Omarchy theme on Omarchy |
-| Multiplexer | tmux + TPM plugins, better-tmux status bar |
+| Multiplexer | Rex (Rune client on Omarchy) |
 | Git | `.gitconfig` |
 | Agents | Skills, rules, and hooks for Cursor, Claude Code, and opencode |
 | macOS | Homebrew formulae, casks, and Nerd Fonts via `macos/packages.sh` |
@@ -64,7 +64,7 @@ git clone https://github.com/vmarcosp/dotfiles ~/dotfiles
 cd ~/dotfiles && ./install.sh
 ```
 
-That installs packages for the detected host, clones oh-my-zsh and tmux plugins if needed, and links config into `~`. On Omarchy it asks `pc` or `macbook` the first time; `OMARCHY_MACHINE=macbook ./install.sh` skips the prompt.
+That installs packages for the detected host, clones oh-my-zsh plugins if needed, and links config into `~`. On Omarchy it asks `pc` or `macbook` the first time; `OMARCHY_MACHINE=macbook ./install.sh` skips the prompt.
 
 **Day to day:**
 
@@ -84,8 +84,7 @@ dotfiles/
 ├── install.sh              # packages + symlinks (all machines)
 ├── lib/platform.sh         # host + machine detection
 ├── shared/                 # all machines
-│   ├── zsh/ nvim/ tmux/ git/
-│   ├── better-tmux/
+│   ├── zsh/ nvim/ git/
 │   ├── agents/             # skills, rules → ~/.agents, ~/.cursor, ~/.claude
 │   ├── claude/ cursor/ opencode/
 │   └── bin/
@@ -94,3 +93,7 @@ dotfiles/
 ```
 
 MIT
+
+To retire the previous tmux setup on each machine, preview with `./remove.sh --dry-run`, then run `./remove.sh`. It saves old configuration and snapshots under `~/.local/state/dotfiles/` and disables the old autosave timer and matching cron entries. Omarchy may retain its system-provided tmux package.
+
+Codex loads global instructions from `~/.codex/AGENTS.md`, linked by `install.sh` to `shared/agents/AGENTS.md`. Put machine-local context in the gitignored `shared/agents/AGENTS.local.md`; the shared instructions ask agents to read it through `~/.agents/AGENTS.local.md`. This file must be created separately on each machine.

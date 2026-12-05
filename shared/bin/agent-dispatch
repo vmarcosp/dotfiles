@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# agent-dispatch - Run resumable Cursor or Claude workers in detached tmux sessions.
+# agent-dispatch - Run resumable Cursor or Claude workers in Rex tabs.
 #
 
 set -euo pipefail
@@ -28,10 +28,10 @@ Send/reply options:
   --add-dir PATH         Additional directory available to the worker
   --name NAME            Short task name
   --prompt-file PATH     Read the prompt from a file instead of arguments/stdin
-  --tmux-session NAME    Parent session (default: the caller's tmux session)
+  --rex-session NAME    Parent session (default: the caller's Rex session)
   --force                Allow the worker to bypass permission prompts
 
-The worker runs in a detached window in the orchestrator's tmux session. This
+The worker runs in a detached window in the orchestrator's Rex session. This
 command never sends keystrokes to an existing pane.
 EOF
 }
@@ -138,38 +138,27 @@ Worker response contract:
 EOF
 }
 
-resolve_tmux_session() {
-  local requested="$1" session
-  if [ -n "$requested" ]; then
-    session="$requested"
-  elif [ -n "${TMUX_PANE:-}" ]; then
-    session="$(tmux display-message -p -t "$TMUX_PANE" '#{session_name}')"
-  elif [ -n "${TMUX:-}" ]; then
-    session="$(tmux display-message -p '#{session_name}')"
-  else
-    die "not inside tmux; pass --tmux-session NAME"
-  fi
-  tmux has-session -t "$session" 2>/dev/null || die "tmux session not found: $session"
-  printf '%s\n' "$session"
+resolve_rex_session() {
+  local requested="$1"
+  if [ -n "$requested" ]; then printf '%s\n' "$requested"; return; fi
+  [ -n "${REX_BLOCK:-}" ] || die "not inside Rex; pass --rex-session ID"
+  printf '%s\n' "$REX_BLOCK"
 }
 
 launch_turn() {
-  local id="$1" turn="$2" dir session command window window_name
+  local id="$1" turn="$2" dir session window_name result window
   dir="$(job_dir "$id")"
-  session="$(read_field "$dir" tmux-session)"
-
-  require_command tmux
-  tmux has-session -t "$session" 2>/dev/null || die "tmux session no longer exists: $session"
-
+  session="$(read_field "$dir" rex-session)"
+  require_command rex
+  require_command jq
   write_field "$dir" state "queued"
-  printf -v command '%q ' "$SELF" _run-turn "$id" "$turn"
   window_name="agent-$(slugify "$(read_field "$dir" name)")-$turn"
-  if ! window="$(tmux new-window -d -P -F '#{window_id}' -t "$session:" -n "$window_name" \
-    -c "$(read_field "$dir" cwd)" "$command")"; then
+  if ! result="$(rex window new "$window_name" -s "$session" -c "$(read_field "$dir" cwd)" --focus=false --keep-open --json -- "$SELF" _run-turn "$id" "$turn")"; then
     write_field "$dir" state "launch-failed"
-    die "could not create a worker window in tmux session: $session"
+    die "could not create a worker window in Rex session: $session"
   fi
-  write_field "$dir" tmux-window "$window"
+  window="$(printf '%s' "$result" | jq -er '.window_id')" || die "Rex did not return a window ID"
+  write_field "$dir" rex-window "$window"
 }
 
 parse_send_options() {
@@ -179,7 +168,7 @@ parse_send_options() {
   ADD_DIR=""
   NAME="task"
   PROMPT_FILE=""
-  TMUX_SESSION=""
+  REX_TARGET_SESSION=""
   FORCE="0"
   MODE="agent"
   POSITIONAL=""
@@ -221,9 +210,9 @@ parse_send_options() {
         PROMPT_FILE="$2"
         shift 2
         ;;
-      --tmux-session)
-        [ "$#" -ge 2 ] || die "--tmux-session requires a value"
-        TMUX_SESSION="$2"
+      --rex-session)
+        [ "$#" -ge 2 ] || die "--rex-session requires a value"
+        REX_TARGET_SESSION="$2"
         shift 2
         ;;
       --force)
@@ -261,10 +250,10 @@ parse_send_options() {
 }
 
 command_send() {
-  local prompt slug id dir session_id tmux_session
+  local prompt slug id dir session_id rex_session
   parse_send_options "$@"
-  require_command tmux
-  tmux_session="$(resolve_tmux_session "$TMUX_SESSION")"
+  require_command rex
+  rex_session="$(resolve_rex_session "$REX_TARGET_SESSION")"
 
   case "$ENGINE" in
     cursor)
@@ -296,7 +285,7 @@ command_send() {
   write_field "$dir" add-dir "$([ -z "$ADD_DIR" ] || (cd "$ADD_DIR" && pwd))"
   write_field "$dir" force "$FORCE"
   write_field "$dir" session-id "$session_id"
-  write_field "$dir" tmux-session "$tmux_session"
+  write_field "$dir" rex-session "$rex_session"
   write_field "$dir" created-at "$(now)"
   write_field "$dir" turn "1"
   printf '%s\n' "$MODE" > "$dir/turns/1.mode"
@@ -393,8 +382,8 @@ command_status() {
   printf 'add dir: %s\n' "$(read_field "$dir" add-dir)"
   printf 'state: %s\n' "$(read_field "$dir" state)"
   printf 'turn: %s\n' "$(read_field "$dir" turn)"
-  printf 'tmux session: %s\n' "$(read_field "$dir" tmux-session)"
-  printf 'tmux window: %s\n' "$(read_field "$dir" tmux-window)"
+  printf 'Rex session: %s\n' "$(read_field "$dir" rex-session)"
+  printf 'Rex window: %s\n' "$(read_field "$dir" rex-window)"
   printf 'started: %s\n' "$(read_field "$dir" started-at)"
   printf 'finished: %s\n' "$(read_field "$dir" finished-at)"
   printf 'exit: %s\n' "$(read_field "$dir" exit-code)"
@@ -473,11 +462,11 @@ command_stop() {
   [ "$#" -eq 1 ] || die "stop requires a job ID"
   id="$(resolve_job "$1")"
   dir="$(job_dir "$id")"
-  window="$(read_field "$dir" tmux-window)"
+  window="$(read_field "$dir" rex-window)"
   state="$(read_field "$dir" state)"
   case "$state" in
     queued|running)
-      tmux kill-window -t "$window" 2>/dev/null || true
+      rex window close "$window" 2>/dev/null || true
       write_field "$dir" state "stopped"
       write_field "$dir" finished-at "$(now)"
       write_field "$dir" exit-code "130"
