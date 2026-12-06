@@ -1,6 +1,7 @@
 ---
 name: orchestrate
-description: Run Marcos's orchestrator role for a large task: prepare a Junji/Yokai run from an approved RFC, supervise it headless in a Rex pane beside the session (detached shell process outside Rex) with a watchdog, decide non-destructive halts with a Fable second opinion, review each phase, and drive the post-run (review, QA, fixes, CI). Use when Marcos asks to set up, start, watch or close a run, or says "orchestrate", "set up the run", "start the run".
+description: >-
+  Run Marcos's orchestrator role for a large task: prepare a Junji/Yokai run from an approved RFC, supervise it headless in a Rex pane beside the session (detached shell process outside Rex) with a watchdog, decide non-destructive halts with an independent second opinion, review each phase, and drive the post-run (review, QA, fixes, CI). Use when Marcos asks to set up, start, watch or close a run, or says "orchestrate", "set up the run", "start the run".
 ---
 
 The orchestrator delegates; it does not implement. It reviews what comes back, decides what is its own
@@ -26,7 +27,7 @@ the PR policy of the repo's organization, when there is one, is linked from `~/.
 1. The RFC is approved and the Jira story exists (if not, `/feature-flow` gets there first). Create the epic folder and run log in the Brain if
    missing: `Agent/<Project>/<EPIC> <name>/Runs/<STORY> <run> — decisions.md` with a "Mandate"
    section copied from above and the environment (worktree, branch, base commit, links, models).
-2. Junji: spawn one named **Opus** subagent and keep it alive across verbs (`begin`, `plan`, `refine`).
+2. Junji: spawn one named **medium-tier** subagent and keep it alive across verbs (`begin`, `plan`, `refine`).
    Answer its grill questions from the RFC and the rules; bring Marcos only real decisions, one at a time.
 3. Yokai with Marcos, not delegated: `/yokai sensors` (smoke the checks; a known failure is approved
    explicitly), `/yokai assess` (tiers and models per phase), `yokai doctor --probe` green.
@@ -49,7 +50,7 @@ start command.
    type into the pane; closing it kills the run.
 2. Start the watchdog with the Bash tool in the background:
    `~/.claude/skills/orchestrate/scripts/watchdog.sh <worktree> <log> [precheck]`.
-3. On each watchdog exit, act, log one entry (time, phase, what happened, decision, Fable's view if
+3. On each watchdog exit, act, log one entry (time, phase, what happened, decision, the consultant's view if
    asked, how to undo) and start the watchdog again:
    - `NEW_COMMIT` → review the phase: `git show --stat`, the phase plan's Outcome, the judge lines in the
      log; for e2e claims, the build transcript. Note follow-ups for the post-run list.
@@ -69,7 +70,7 @@ Defaults, unless Marcos says otherwise:
 
 1. Run the e2e suite once from the place that rebuilds; fix real breaks first.
 2. Push and open the PR (repo's `open-pr` skill).
-3. Review: **Fable** for a run or a large PR (`/code-review … --comment`), **Opus** for a small one.
+3. Review: a **high-tier** agent for a run or a large PR (`/code-review … --comment`), a **medium-tier** agent for a small one.
 4. QA: an agent with the repo's QA skill, preflight first (sign-in, budget, services up); write its
    report to the evidence folder if the agent cannot.
 5. Fixes: group findings by area and give each group to one agent, serially in the same worktree

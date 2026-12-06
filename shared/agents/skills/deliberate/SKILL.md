@@ -11,7 +11,7 @@ yourself after reading the answer.
 
 ```
             quick                     standard (default)             council
-who         1 × Opus (low effort)     1 × Fable (high effort)        Fable + Opus, independent:
+who         1 × medium tier           1 × high tier                 high + medium, independent:
                                                                      same brief, no cross-talk
 brief       Situation, Options,       all five parts                 all five parts + "argue the
             Question (short)                                         strongest case against each option"
@@ -23,7 +23,7 @@ use for     reversible, cheap,        not obvious, medium impact     irreversibl
 
 **Who picks.** Marcos, by naming the level (and `model=` to change the consultant at any level). Else
 the agent, by the rule in the table, saying in one line before consulting: "deliberate: standard,
-because …". When Fable is unavailable, use Opus and say so in the record.
+because …". Resolve tiers through `~/.agents/rules/models.md`. Prefer distinct models for council; report when both opinions use the same model. An explicit `model=` overrides the tier; include effort as `model=<name>:<effort>`.
 
 ## 1. Brief
 

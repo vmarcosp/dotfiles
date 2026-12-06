@@ -8,36 +8,32 @@ owns the result. Default models per kind of work: `~/.agents/rules/models.md`; a
 wins over it, and Marcos's words win over both. The PR policy of the repo's organization (review bots,
 required checks, force push), when there is one, is linked from `~/.agents/AGENTS.local.md`.
 
-```
-plan ──► implement ──► review (× rounds) ──► fix ──► qa ──► verify ──► Marcos
- │           │              │                  │       │        │
-session   session        none |              session  none |   CI, mergeable,
-| opus    | sonnet|opus  <model>:<level>     | sonnet  <model>  bots, threads
-                                              | opus
-```
+Tiers resolve to a model and effort through `~/.agents/rules/models.md`. `session` uses the
+current session; `none` skips the role. A model override is `model:<name>:<effort>`.
 
 ## Roles and values
 
 | Role | Values | What it sets |
 |---|---|---|
-| `plan` | `session` · `opus` · `none` | Who breaks the task down before code (a named Opus keeps the plan) |
-| `impl` | `session` · `sonnet` · `opus` | Who writes the code |
-| `review` | `none` · `<model>:<level>`, e.g. `opus:medium`, `fable:high` | Who reviews and how deep: the level is the `/code-review` effort (`low`…`max`) |
+| `plan` | `session` · `low` · `medium` · `high` · `none` · model override | Planner |
+| `impl` | `session` · `low` · `medium` · `high` · model override | Implementer |
+| `review` | `none` · `low` · `medium` · `high` · model override | Independent reviewer |
 | `rounds` | `1` · `2` | Review rounds; the second runs only if a fix changed the design or touched unreviewed code |
-| `fix` | `session` · `sonnet` · `opus` | Who fixes review findings, bot comments and red CI |
-| `qa` | `none` · `<model>` | An agent with the repo's QA skill, preflight first |
+| `fix` | `session` · `low` · `medium` · `high` · model override | Fixer |
+| `qa` | `none` · `low` · `medium` · `high` · model override | Agent with the repo's QA skill, preflight first |
 | `bots` | `1` · `<n>` | Rounds of review-bot findings to fix; after them, blockers only, or close (Marcos decides) |
 
 ## Presets
 
 | Preset | plan | impl | review | rounds | fix | qa | For |
 |---|---|---|---|---|---|---|---|
-| `lite` | session | session | `opus:low` | 1 | session | none | A small change: speed, plus one outside pair of eyes |
-| `standard` | session | sonnet | `opus:medium` | 1 | sonnet | none | The default |
-| `heavy` | opus | sonnet (opus for judgment) | `fable:high` | 2 | sonnet | opus | A large PR, a post-run, a risky area |
+| `lite` | session | session | medium | 1 | session | none | A small change |
+| `standard` | session | low | medium | 1 | low | none | The default |
+| `heavy` | medium | low (medium for judgment) | high | 2 | low | medium | A large PR, a post-run, a risky area |
 
 No preset given: pick one from the diff size and risk, and say which and why in one line before
-starting. Overrides apply on top: `/forge standard review=fable:high`, `/forge heavy qa=none`.
+starting. Overrides apply on top: `/forge standard review=high`, `/forge heavy qa=none`.
+Marcos can name a model and effort explicitly, for example `review=model:opus:high`.
 
 ## Steps
 
@@ -45,7 +41,7 @@ starting. Overrides apply on top: `/forge standard review=fable:high`, `/forge h
 branch and whether a PR exists. Work in a worktree from the base, never in Marcos's main checkout.
 
 1. **Plan** (when `plan` is not `none`): the planner writes the slices and the checks that define done
-   for each. `session` plans inline; `opus` is a named subagent kept alive for later questions.
+   for each. `session` plans inline; a tier or model selects a named subagent kept alive for later questions.
 2. **Implement.** Brief the implementer with the task, the worktree, the repo's `AGENTS.md`/`CLAUDE.md`
    (gates, commit format, boundaries), the exact checks that define done, and what it must not do (no
    force push, no `--no-verify`, nothing outside the scope). It commits, runs the gates, pushes with a
@@ -53,7 +49,7 @@ branch and whether a PR exists. Work in a worktree from the base, never in Marco
    the commands' output, not its summary.
 3. **Review** (when `review` is not `none`): the reviewer reads the diff against the base and the source
    of truth (RFC, story, findings) and returns ranked findings (blocker, should-fix, nit), each with
-   file, line and a concrete failure. It does not fix. Prefer `/code-review <PR>` at the level given
+   file, line and a concrete failure. It does not fix. Prefer `/code-review <PR>` using the resolved model and effort
    when the repo has no review skill of its own. Classify each finding: fix now, follow-up, rejected
    with a reason. Brief it with the code, not your conclusion.
 4. **Fix.** The fixer applies, in one round: fix-now findings, review-bot comments per the PR policy

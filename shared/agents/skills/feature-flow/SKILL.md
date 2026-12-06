@@ -1,6 +1,6 @@
 ---
 name: feature-flow
-description: Drive a large Jira story from the story to an approved, merged RFC (Mode B, steps 1–2 of Marcos's method) and hand it to /orchestrate. Checks the story, gathers context from pinned sources, has a named Opus write the RFC with the repo's rfc skill, gets a Fable review, publishes a technical artifact for Marcos and resolves the open questions one at a time. Use when Marcos starts a new phase or large story ("start phase N", "write the RFC", "feature-flow PROJ-123"), or asks for "the full flow" before a run.
+description: Drive a large Jira story from the story to an approved, merged RFC (Mode B, steps 1–2 of Marcos's method) and hand it to /orchestrate. Checks the story, gathers context from pinned sources, has a named high-tier agent write the RFC with the repo's rfc skill, gets an independent high-tier review, publishes a technical artifact for Marcos and resolves the open questions one at a time. Use when Marcos starts a new phase or large story ("start phase N", "write the RFC", "feature-flow PROJ-123"), or asks for "the full flow" before a run.
 ---
 
 Method and reasons: `~/projects/brain/Agent/Method/` (`Working modes.md`, `Working with
@@ -9,11 +9,13 @@ Marcos.md`). State goes to the Brain epic folder (skill `brain`); context across
 Marcos only scope, deadlines, other people's dependencies and what is outside the mandate.
 
 ```
-story ✓ ──► context note ──► RFC (Opus, named) ──► Fable review ──► artifact ──► Marcos's questions
+story ✓ ──► context note ──► RFC (high, named) ──► high-tier review ──► artifact ──► Marcos's questions
                                     ▲                    │                              │
                                     └──── fixes by rule ─┘◄──── answers ────────────────┘
                                                                     ──► Approved, merged ──► /orchestrate
 ```
+
+Resolve tiers through `~/.agents/rules/models.md`.
 
 ## 1. Story
 
@@ -35,7 +37,7 @@ Done when no open point is left without an owner.
 
 ## 3. RFC
 
-Spawn one **Opus** subagent with a name (e.g. `rfc<n>-writer`) and keep it alive until approval. It
+Spawn one **high-tier** subagent with a name (e.g. `rfc<n>-writer`) and keep it alive until approval. It
 works in its own docs worktree and branch, uses the repo's `rfc` skill and the context note, and does
 not push. The RFC is the technical design and its decisions: components, contracts, states, flows,
 risks, acceptance criteria, test strategy. No phases and no run order: those belong to the Junji plan.
@@ -44,7 +46,7 @@ Done when the draft is committed locally.
 
 ## 4. Review
 
-One **Fable** reviews the RFC against the story, the sources and the code: blockers, should-fix, nits.
+One independent **high-tier** agent reviews the RFC against the story, the sources and the code: blockers, should-fix, nits.
 Resolve each by rule and send the list to the writer; escalate only what the rules do not settle. For a
 call that is yours but not obvious, use `/deliberate`.
 

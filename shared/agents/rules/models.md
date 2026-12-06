@@ -1,15 +1,29 @@
-Which model a subagent gets when Marcos does not name one. He may override any row; his choice wins.
-Pass it as the Agent tool's `model` (`sonnet`, `opus`, `fable`).
+# Model tiers
 
-| Work | Model |
+Resolve each tier to a model and effort for the current agent environment:
+
+| Tier | Claude Code | Codex | Typical work |
+|---|---|---|---|
+| `low` | Sonnet + `high` | GPT-6.2 Sol + `medium` | Mechanical implementation, fixes, simple QA |
+| `medium` | Opus + `medium` | GPT-6.2 Sol + `high` | Planning, implementation with judgment, small reviews |
+| `high` | Opus + `high` | GPT-6.2 Astra + `high` | Large reviews, difficult decisions, complex RFCs |
+
+Use the current environment's available model identifier and configure the listed effort when the
+agent tool supports it. Report the selected model and effort. If either is unavailable, report the
+limitation and choose the closest available pair; do not silently substitute. `session` means the
+current session, with its existing model and effort.
+
+Marcos's explicit choice wins over role overrides, skill presets and these defaults, in that order.
+A model override should include effort; if omitted, use the role's tier effort where supported.
+Independent reviewers use separate agents. For a council, prefer distinct models when available;
+report when both opinions use the same model.
+
+| Work | Default tier |
 |---|---|
-| Implement, mechanical | Sonnet |
-| Implement, needs judgment | Opus |
-| Review of a large PR or of a run | Fable |
-| Review of a small task | Opus |
-| Outside opinion on an orchestrator decision (`/deliberate`) | Opus (quick), Fable (standard), Fable + Opus (council) |
-| Live QA (the repo's QA skill) | Sonnet or Opus |
-| Junji begin/plan/refine, RFC writer | one named Opus, kept alive across steps |
+| Implement or fix, mechanical | `low` |
+| Implement with judgment, small review, live QA | `medium` |
+| Large review, run review, complex RFC | `high` |
+| Junji begin/plan/refine | `medium`, one named agent kept alive |
+| Outside opinion | `/deliberate` level chooses the tier |
 
-The PR loop is the `/forge` skill: its presets (`lite`, `standard`, `heavy`) and per-role overrides set
-who plans, implements, reviews (and at which level), fixes and runs QA.
+The `/forge` presets and role overrides choose tiers for its PR loop.
