@@ -31,19 +31,25 @@ the PR policy of the repo's organization, when there is one, is linked from `~/.
    Answer its grill questions from the RFC and the rules; bring Marcos only real decisions, one at a time.
 3. Yokai with Marcos, not delegated: `/yokai sensors` (smoke the checks; a known failure is approved
    explicitly), `/yokai assess` (tiers and models per phase), `yokai doctor --probe` green.
-4. Write the handoff (`/handoff write`). Marcos usually runs `/compact`; start the run only in the fresh
-   context after `/handoff read`.
+4. Ask Marcos how many iterations Yokai may run at most. Offer `2` as the default, but wait for his
+   answer; do not treat silence as acceptance. If he already specified the limit for this run, use it.
+   Record the agreed positive integer in the run log.
+5. Write the handoff (`/handoff write`), including the agreed iteration limit and start command. Marcos
+   usually runs `/compact`; start the run only in the fresh context after `/handoff read`.
 
-Done when doctor is green, tiers are approved by Marcos, the run log exists and the handoff names the
-start command.
+Done when doctor is green, tiers and the iteration limit are approved by Marcos, the run log exists and
+the handoff names the start command.
 
 ## 2. Start and watch
 
-1. Start Yokai headless: `~/.claude/skills/orchestrate/scripts/run-yokai.sh start <worktree> <log>`,
+1. Read the agreed iteration limit from the handoff or run log. If it is missing, ask Marcos before
+   starting. Set `YOKAI_ARGS="--headless --max-iters <agreed-limit>"` for both the start command and
+   the watchdog, so watchdog restarts retain the same limit. Start Yokai headless:
+   `~/.claude/skills/orchestrate/scripts/run-yokai.sh start <worktree> <log>`,
    with the log outside the repo (e.g. `~/.worktrees/yokai-<story>.log`). Inside Rex (`REX_SESSION` and
    `REX_BLOCK` set) it opens a pane to the right of the orchestrator's pane, without taking focus, and
    Marcos watches the run there; the output also goes to the log. Outside Rex (SSH, cloud) it runs
-   detached with `nohup`. `YOKAI_ARGS` defaults to `--headless --max-iters 2`; the script refuses
+   detached with `nohup`. The script defaults to `--headless --max-iters 2`, but the orchestrator must pass the agreed limit; it refuses
    `--allow-gated`. `run-yokai.sh status <log>` prints `RUNNING <pid>`, `EXITED <code>` or `STOPPED`;
    `run-yokai.sh stop <log>` stops the run and leaves the pane open on its last output. The pane's
    block id is in `<log>.block`; read it with `rex capture -s "$REX_SESSION" -b <block> --trim`. Never

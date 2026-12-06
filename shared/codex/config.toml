@@ -1,7 +1,7 @@
 approval_policy = "never"
 sandbox_mode = "danger-full-access"
 service_tier = "default"
-model = "gpt-6.2-sol"
+model = "gpt-6.1-terra"
 model_reasoning_effort = "medium"
 
 [features]
@@ -13,9 +13,16 @@ trust_level = "trusted"
 [projects."/home/marcos/Work/dev/scena"]
 trust_level = "trusted"
 
+[projects."/home/marcos/.hermes"]
+trust_level = "trusted"
+
 [tui]
 screen_reader_detection_done = true
 vim_mode_default = true
 
 [tui.model_availability_nux]
-"gpt-6.1-sol" = 1
+"gpt-6.1-sol" = 4
+
+[mcp_servers.playwright]
+command = "npx"
+args = ["-y", "@playwright/mcp@latest", "--headless", "--browser", "chromium", "--isolated"]
