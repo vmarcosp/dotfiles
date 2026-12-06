@@ -22,77 +22,56 @@ keymap("v", "<C-s>", "<Esc>:w<CR>", silent)
 
 keymap("n", "<leader>cl", "<cmd>nohl<cr>")
 
--- nvim-tree
-keymap("n", "<C-n>", ":NvimTreeToggle<CR>", silent)
-
--- telescope
-local telescope = require("telescope.builtin")
-keymap("n", "<c-p>", telescope.find_files, silent)
-keymap("n", "<c-f>", telescope.live_grep, silent)
-keymap("n", "<c-o>", telescope.buffers, silent)
-
 -- comment using ctrl /
 vim.cmd([[ nmap <C-/> gcc ]])
 vim.cmd([[ nmap <C-_> gcc ]])
 vim.cmd([[ vmap <C-/> gc ]])
 vim.cmd([[ vmap <C-_> gc ]])
 
--- terminals
-local Terminals = {}
+local term_win
 
--- Function to calculate dynamic terminal size (80% of screen)
-local function get_dynamic_size()
+local function float_term(cmd)
+	if term_win and vim.api.nvim_win_is_valid(term_win) then
+		vim.api.nvim_win_close(term_win, true)
+		term_win = nil
+		return
+	end
+
+	local buf = vim.api.nvim_create_buf(false, true)
 	local width = math.floor(vim.o.columns * 0.9)
 	local height = math.floor(vim.o.lines * 0.7)
-	return {
+	term_win = vim.api.nvim_open_win(buf, true, {
+		relative = "editor",
 		width = width,
 		height = height,
-	}
-end
-
--- Get the floating window options with dynamic size
-function Terminals.get_float_opts()
-	local dynamic_size = get_dynamic_size()
-	return {
-		width = dynamic_size.width,
-		height = dynamic_size.height,
-		winblend = 3,
-		zindex = 999,
-	}
-end
-
--- Set up the toggle term configuration
-local Terminal = require("toggleterm.terminal").Terminal
-
--- Create a function to get a new lazygit terminal with current window size
-function Terminals.create_lazygit()
-	return Terminal:new({
-		cmd = "lazygit",
-		direction = "float",
-		float_opts = Terminals.get_float_opts(),
-		on_open = function(term)
-			vim.cmd("startinsert!")
-			vim.api.nvim_buf_set_keymap(term.bufnr, "n", "q", "<cmd>close<CR>", { noremap = true, silent = true })
-		end,
-		on_close = function()
-			vim.cmd("startinsert!")
+		row = math.floor((vim.o.lines - height) / 2),
+		col = math.floor((vim.o.columns - width) / 2),
+		style = "minimal",
+		border = "rounded",
+	})
+	vim.fn.jobstart(cmd or vim.o.shell, { term = true })
+	vim.cmd.startinsert()
+	vim.keymap.set("n", "q", function()
+		if term_win and vim.api.nvim_win_is_valid(term_win) then
+			vim.api.nvim_win_close(term_win, true)
+		end
+		term_win = nil
+	end, { buffer = buf, silent = true })
+	vim.api.nvim_create_autocmd("TermClose", {
+		buffer = buf,
+		callback = function()
+			term_win = nil
+			if vim.api.nvim_buf_is_valid(buf) then
+				vim.api.nvim_buf_delete(buf, { force = true })
+			end
 		end,
 	})
 end
 
--- Create a function to get a new default terminal with current window size
-function Terminals.create_default()
-	return Terminal:new({
-		direction = "float",
-		float_opts = Terminals.get_float_opts(),
-	})
-end
-
--- Set up keymaps
 keymap("n", "<leader>gt", function()
-	Terminals.create_lazygit():toggle()
-end)
+	float_term("lazygit")
+end, silent)
 
 keymap("n", "<leader>t", function()
-	Terminals.create_default():toggle()
-end)
+	float_term()
+end, silent)

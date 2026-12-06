@@ -43,6 +43,27 @@ vim.api.nvim_create_autocmd("TextYankPost", {
 	end,
 })
 
-vim.opt.foldmethod = "expr"
-vim.opt.foldexpr = "nvim_treesitter#foldexpr()"
 vim.opt.foldlevel = 99
+vim.o.laststatus = 3
+vim.o.showmode = false
+
+local modes = {
+	n = "normal",
+	i = "insert",
+	v = "visual",
+	V = "visual",
+	["\22"] = "visual",
+	c = "command",
+	R = "replace",
+}
+
+function _G.lean_status()
+	local mode = modes[vim.fn.mode()] or ""
+	local name = vim.fn.expand("%:t")
+	if name == "" then
+		return " " .. mode
+	end
+	return " " .. mode .. "  " .. name
+end
+
+vim.o.statusline = "%{%v:lua.lean_status()%}"

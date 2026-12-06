@@ -1,9 +1,14 @@
 return {
 	"nvim-telescope/telescope.nvim",
 	tag = "0.1.8",
+	cmd = "Telescope",
+	keys = {
+		{ "<C-p>", "<cmd>Telescope find_files<CR>", desc = "Find files" },
+		{ "<C-f>", "<cmd>Telescope live_grep<CR>", desc = "Grep" },
+		{ "<C-o>", "<cmd>Telescope buffers<CR>", desc = "Buffers" },
+	},
 	dependencies = {
 		"nvim-lua/plenary.nvim",
-		"nvim-telescope/telescope-ui-select.nvim",
 		{
 			"nvim-telescope/telescope-fzf-native.nvim",
 			build = "make",
@@ -61,7 +66,7 @@ return {
 					n = { ["q"] = require("telescope.actions").close },
 				},
 			},
-			extensions_list = { "themes", "terms", "ui-select" },
+			extensions_list = { "themes", "terms" },
 		})
 	end,
 }

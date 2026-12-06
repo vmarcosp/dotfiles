@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Northstar migration decision</title>
+  <style>
+    :root {
+      --paper: #fbf8f0;
+      --ink: #292520;
+      --rule: #c8bbaa;
+      --accent: #853523;
+      --callout: #f5e7d8;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.6 system-ui, sans-serif; }
+    main { max-width: 46rem; margin: auto; padding: clamp(1rem, 5vw, 3rem); }
+    header { border-block-end: 2px solid var(--accent); padding-block-end: 1rem; }
+    h1, h2 { font-family: Georgia, serif; line-height: 1.15; }
+    h1 { font-size: clamp(2.15rem, 6vw, 3.7rem); margin: .5rem 0 1rem; }
+    h2 { font-size: 1.5rem; margin: 0 0 .6rem; }
+    a { color: var(--accent); text-underline-offset: .18em; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    section { margin-block: 2rem; }
+    table { width: 100%; border-collapse: collapse; }
+    caption { text-align: start; margin-block-end: .5rem; }
+    th, td { text-align: start; vertical-align: top; padding: .55rem .45rem; border-block-end: 1px solid var(--rule); }
+    #decision { background: var(--callout); border-inline-start: .25rem solid var(--accent); padding: 1rem; }
+    #decision p { margin: 0; }
+    @media print {
+      body { background: white; color: black; }
+      main { max-width: none; padding: 0; }
+      nav { display: none; }
+      h2 { break-after: avoid; }
+      tr, #decision { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Move Northstar in stages</h1>
+      <p>Start with 5% of live traffic. Expand only after error rate and latency pass both checks.</p>
+      <nav aria-label="Memo sections"><a href="#decision">Go to the open decision</a></nav>
+    </header>
+
+    <section id="checkpoints" data-scena-anchor>
+      <h2>Traffic checkpoints</h2>
+      <table>
+        <caption>Share of requests sent to Northstar</caption>
+        <thead><tr><th scope="col">Stage</th><th scope="col">Share</th><th scope="col">Action</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Canary</th><td>5%</td><td>Observe both metrics for 15 minutes.</td></tr>
+          <tr><th scope="row">Expand</th><td>25%</td><td>Repeat the checks under higher load.</td></tr>
+          <tr><th scope="row">Cutover</th><td>100%</td><td>Move the remaining traffic after both checks pass.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="health-gates" data-scena-anchor>
+      <h2>When to roll back</h2>
+      <p>Return all requests to the current service if either metric exceeds its limit.</p>
+      <ul>
+        <li>Error rate ≤ 0.5%</li>
+        <li>p95 latency ≤ 250 ms</li>
+      </ul>
+    </section>
+
+    <section id="decision" data-scena-anchor>
+      <h2>Open decision</h2>
+      <p>Name the person who can stop the rollout and move traffic back before the canary starts.</p>
+    </section>
+  </main>
+</body>
+</html>

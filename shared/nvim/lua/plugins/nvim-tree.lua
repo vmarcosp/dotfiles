@@ -1,7 +1,10 @@
 return {
 	"nvim-tree/nvim-tree.lua",
 	version = "*",
-	lazy = false,
+	cmd = { "NvimTreeToggle", "NvimTreeOpen", "NvimTreeFindFile" },
+	keys = {
+		{ "<C-n>", "<cmd>NvimTreeToggle<CR>", desc = "File tree" },
+	},
 	dependencies = {
 		"nvim-tree/nvim-web-devicons",
 	},

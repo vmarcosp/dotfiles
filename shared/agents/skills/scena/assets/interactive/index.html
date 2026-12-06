@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Northstar rollout simulator</title>
+  <style>
+    :root {
+      --page: #131c23;
+      --panel: #1c2a34;
+      --ink: #edf2f5;
+      --muted: #b9cad5;
+      --line: #647e90;
+      --accent: #a5e6d2;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--page); font: 1rem/1.5 system-ui, sans-serif; }
+    main { max-width: 48rem; margin: auto; padding: clamp(1rem, 5vw, 3rem); }
+    h1 { font-size: clamp(2rem, 6vw, 3.2rem); line-height: 1.1; margin: 0; }
+    h2 { font-size: 1.15rem; margin: 0 0 .8rem; }
+    p { margin-block: .75rem; }
+    header p { color: var(--muted); }
+    section, fieldset { margin: 1.25rem 0; }
+    ol { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; list-style: none; padding: 0; }
+    li { border: 1px solid var(--line); border-radius: .4rem; padding: .55rem .75rem; }
+    li[aria-current] { color: var(--accent); border-color: currentColor; font-weight: 700; }
+    li[aria-current]::after { content: " · Active"; }
+    fieldset { border: 1px solid var(--line); border-radius: .4rem; padding: .7rem 1rem; }
+    label { display: inline-flex; align-items: center; gap: .35rem; min-height: 2.75rem; margin-inline-end: 1rem; }
+    input { accent-color: var(--accent); }
+    #rollout-controls { background: var(--panel); border-radius: .5rem; padding: 1rem; }
+    #traffic-meter { display: block; width: 100%; height: .6rem; background: var(--page); border-radius: 1rem; }
+    #traffic-meter span { display: block; width: 5%; height: 100%; border-radius: inherit; background: var(--accent); transition: width .2s ease; }
+    .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+    button { min-height: 2.75rem; padding: .5rem .8rem; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: .4rem; font: inherit; cursor: pointer; }
+    #advance:not(:disabled) { background: var(--accent); color: var(--page); font-weight: 700; }
+    button:disabled { opacity: .55; cursor: default; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) {
+      #traffic-meter span { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Northstar rollout</h1>
+      <p>Rehearse the rollout with simulated traffic. Degraded traffic blocks the next step.</p>
+    </header>
+
+    <section id="rollout-steps" data-scena-anchor>
+      <h2>Rollout steps</h2>
+      <ol role="list">
+        <li aria-current="step">Canary · 5%</li>
+        <li>Expand · 25%</li>
+        <li>Cutover · 100%</li>
+      </ol>
+    </section>
+
+    <fieldset id="traffic-condition" data-scena-anchor>
+      <legend>Traffic condition</legend>
+      <label><input type="radio" name="condition" value="healthy" checked> Healthy</label>
+      <label><input type="radio" name="condition" value="degraded"> Degraded</label>
+    </fieldset>
+
+    <section id="rollout-controls" data-scena-anchor>
+      <h2>Traffic split</h2>
+      <div id="traffic-meter" aria-hidden="true"><span></span></div>
+      <p id="traffic-split" role="status">Northstar 5% · Current service 95%</p>
+      <div class="actions">
+        <button type="button" id="advance" aria-describedby="health">Advance</button>
+        <button type="button" id="reset">Reset</button>
+      </div>
+      <p id="health" role="status">Error rate 0.18%, p95 latency 190 ms. Both checks pass.</p>
+    </section>
+  </main>
+  <script>
+    const shares = [5, 25, 100];
+    const steps = document.querySelectorAll('#rollout-steps li');
+    const conditions = document.querySelectorAll('input[name="condition"]');
+    const [healthy, degraded] = conditions;
+    const meter = document.querySelector('#traffic-meter span');
+    const split = document.querySelector('#traffic-split');
+    const health = document.querySelector('#health');
+    const advance = document.querySelector('#advance');
+    const reset = document.querySelector('#reset');
+    let stage = 0;
+
+    function render() {
+      const share = shares[stage];
+      const complete = stage === shares.length - 1;
+      for (const [index, step] of steps.entries()) {
+        if (index === stage) step.setAttribute('aria-current', 'step');
+        else step.removeAttribute('aria-current');
+      }
+      meter.style.width = share + '%';
+      split.textContent = `Northstar ${share}% · Current service ${100 - share}%`;
+      health.textContent = degraded.checked
+        ? 'Error rate 0.86%, p95 latency 310 ms. Both checks fail.'
+        : 'Error rate 0.18%, p95 latency 190 ms. Both checks pass.';
+      advance.disabled = degraded.checked || complete;
+      advance.textContent = complete ? 'Cutover complete' : 'Advance to ' + shares[stage + 1] + '%';
+    }
+
+    for (const condition of conditions) condition.addEventListener('change', render);
+    advance.addEventListener('click', () => {
+      stage += 1;
+      render();
+      if (advance.disabled) reset.focus();
+    });
+    reset.addEventListener('click', () => {
+      stage = 0;
+      healthy.checked = true;
+      render();
+    });
+    render();
+  </script>
+</body>
+</html>
