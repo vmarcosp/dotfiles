@@ -1,0 +1,70 @@
+- main [ref=e1]:
+  - generic [ref=e19]:
+    - status [ref=e20]: Ready
+    - iframe [active] [ref=e28]:
+      - main [ref=f9e2]:
+        - generic [ref=f9e3]:
+          - paragraph [ref=f9e4]: Esta sessão é o PC
+          - heading [level=1] [ref=f9e6]:
+            - text: Um repo.
+            - emphasis [ref=f9e7]: Três máquinas.
+          - paragraph [ref=f9e8]: shared/ é comum. macos/ e omarchy/ são os hosts. O profile separa PC e MacBook.
+          - paragraph [ref=f9e9]: git pull && ./install.sh
+        - group "Máquina" [ref=f9e10]:
+          - generic [ref=f9e12] [cursor=pointer]:
+            - radio "Mac macos" [ref=f9e13]
+            - strong [ref=f9e15]: Mac
+            - generic [ref=f9e16]: macos
+          - generic [ref=f9e17] [cursor=pointer]:
+            - radio "PC aqui · omarchy-pc" [ref=f9e18]
+            - strong [ref=f9e20]: PC
+            - generic [ref=f9e21]: aqui · omarchy-pc
+          - generic [ref=f9e22] [cursor=pointer]:
+            - radio "MacBook omarchy-macbook" [checked] [ref=f9e23]
+            - strong [ref=f9e25]: MacBook
+            - generic [ref=f9e26]: omarchy-macbook
+        - group "Visão" [ref=f9e27]:
+          - generic [ref=f9e29] [cursor=pointer]:
+            - radio "Mapa" [ref=f9e30]
+            - text: Mapa
+          - generic [ref=f9e31] [cursor=pointer]:
+            - radio "Edição" [checked] [active] [ref=f9e32]
+            - text: Edição
+          - generic [ref=f9e33] [cursor=pointer]:
+            - radio "Install" [ref=f9e34]
+            - text: Install
+        - generic [ref=f9e117]:
+          - heading "Onde a edição cai" [level=2] [ref=f9e118]
+          - group "Tipo de edição" [ref=f9e119]:
+            - generic [ref=f9e121] [cursor=pointer]:
+              - radio "Shell" [ref=f9e122]
+              - text: Shell
+            - generic [ref=f9e123] [cursor=pointer]:
+              - radio "Ghostty" [ref=f9e124]
+              - text: Ghostty
+            - generic [ref=f9e125] [cursor=pointer]:
+              - radio "Hypr" [checked] [ref=f9e126]
+              - text: Hypr
+            - generic [ref=f9e127] [cursor=pointer]:
+              - radio "Neovim" [ref=f9e128]
+              - text: Neovim
+            - generic [ref=f9e129] [cursor=pointer]:
+              - radio "Agents" [ref=f9e130]
+              - text: Agents
+            - generic [ref=f9e131] [cursor=pointer]:
+              - radio "Pacotes" [ref=f9e132]
+              - text: Pacotes
+            - generic [ref=f9e133] [cursor=pointer]:
+              - radio "Teclado" [ref=f9e134]
+              - text: Teclado
+            - generic [ref=f9e135] [cursor=pointer]:
+              - radio "Local" [ref=f9e136]
+              - text: Local
+          - article [ref=f9e137]:
+            - paragraph [ref=f9e138]: Edite
+            - paragraph [ref=f9e139]: omarchy/hypr/
+            - paragraph [ref=f9e140]: Cai no PC e no MacBook. Não cai no Mac.
+            - paragraph [ref=f9e141]: O mesmo arquivo do PC. A diferença mora no profile, não numa cópia.
+            - paragraph [ref=f9e142]: "Recarrega: hyprctl reload"
+    - generic "Review controls" [ref=e25]:
+      - button "Expand review controls" [ref=e26] [cursor=pointer]
