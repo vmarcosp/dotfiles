@@ -53,7 +53,7 @@ end
 if require("hypr.machine") == "macbook" then
   restore_login_layout({
     { desktop = "google-chrome.desktop", class = "^google-chrome$", workspace = "1" },
-    { desktop = "com.mitchellh.ghostty.desktop", class = "^com\\.mitchellh\\.ghostty$", workspace = "2" },
+    { desktop = "dev.shuv.rex-rune.desktop", class = "^dev\\.shuv\\.rex-rune$", workspace = "2" },
     { desktop = "todoist.desktop", class = "^todoist$", workspace = "3" },
     { desktop = "obsidian.desktop", class = "^md\\.obsidian\\.Obsidian$", workspace = "4" },
   })
