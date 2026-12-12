@@ -1,8 +1,8 @@
 approval_policy = "never"
 sandbox_mode = "danger-full-access"
 service_tier = "default"
-model = "gpt-6.3-astra"
-model_reasoning_effort = "medium"
+model = "gpt-6.1-terra"
+model_reasoning_effort = "high"
 
 [features]
 fast_mode = false
@@ -17,6 +17,9 @@ trust_level = "trusted"
 trust_level = "trusted"
 
 [projects."/home/marcos/Work/dev/koi"]
+trust_level = "trusted"
+
+[projects."/home/marcos/Work/dev/marcos.id"]
 trust_level = "trusted"
 
 [tui]

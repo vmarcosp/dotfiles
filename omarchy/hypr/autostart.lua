@@ -1,6 +1,11 @@
 -- Extra autostart processes.
 -- o.launch_on_start("my-service")
 
+-- The portal can start before UWSM publishes the Wayland session environment.
+hl.on("hyprland.start", function()
+  hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE && systemctl --user restart xdg-desktop-portal-hyprland.service xdg-desktop-portal.service")
+end)
+
 -- Login layout. Rules stay disabled outside the login window so windows
 -- opened later land on the current workspace.
 local function restore_login_layout(startup_apps, focused_workspace)
