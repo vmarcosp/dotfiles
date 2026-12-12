@@ -49,10 +49,11 @@ end
 
 vim.api.nvim_create_autocmd("ColorScheme", {
 	group = vim.api.nvim_create_augroup("transparent-background", { clear = true }),
-	callback = vim.schedule_wrap(apply),
+	-- Apply in the same redraw as the colorscheme to avoid a solid frame.
+	callback = apply,
 })
 
 -- Plugins that define their own groups load after the colorscheme.
-vim.api.nvim_create_autocmd("VimEnter", { callback = vim.schedule_wrap(apply) })
+vim.api.nvim_create_autocmd("VimEnter", { callback = apply })
 
 apply()

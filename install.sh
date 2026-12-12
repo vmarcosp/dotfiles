@@ -165,6 +165,52 @@ link_macos() {
   link_bin_dir "$DOTFILES/macos/bin"
 }
 
+configure_omarchy_chrome_font() {
+  [ -x /usr/bin/google-chrome-stable ] && command -v dconf >/dev/null || return 0
+
+  local config_dir="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/chrome"
+  local applications="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+  local profile="$config_dir/dconf-profile"
+  local temporary
+  mkdir -p "$config_dir"
+  dconf compile "$config_dir/dconf" "$DOTFILES/omarchy/chrome/dconf"
+  temporary=$(mktemp "$config_dir/.dconf-profile.XXXXXX")
+  {
+    if [ -r /etc/dconf/profile/user ]; then
+      cat /etc/dconf/profile/user
+      printf '\n'
+    else
+      printf 'user-db:user\n'
+    fi
+    printf 'file-db:%s/dconf\n' "$config_dir"
+  } >"$temporary"
+  mv -f "$temporary" "$profile"
+
+  # Keep the packaged desktop entry and its actions, adding the font profile
+  # only to Chrome's launch commands. Desktop Exec uses two levels of escaping.
+  local profile_arg="$profile" name stock_desktop line
+  profile_arg="${profile_arg//%/%%}"
+  profile_arg="${profile_arg//\\/\\\\\\\\}"
+  profile_arg="${profile_arg//\"/\\\\\"}"
+  profile_arg="${profile_arg//\$/\\\\\$}"
+  profile_arg="${profile_arg//\`/\\\\\`}"
+  for name in google-chrome.desktop com.google.Chrome.desktop; do
+    stock_desktop="/usr/share/applications/$name"
+    [ -r "$stock_desktop" ] || continue
+    temporary=$(mktemp "$config_dir/.desktop.XXXXXX")
+    while IFS= read -r line; do
+      case "$line" in
+        'Exec=/usr/bin/google-chrome-stable'|'Exec=/usr/bin/google-chrome-stable '*)
+          printf 'Exec=env "DCONF_PROFILE=%s" %s\n' "$profile_arg" "${line#Exec=}"
+          ;;
+        *) printf '%s\n' "$line" ;;
+      esac
+    done <"$stock_desktop" >"$temporary"
+    mv -f "$temporary" "$config_dir/$name"
+    backup_then_link "$config_dir/$name" "$applications/$name"
+  done
+}
+
 link_omarchy() {
   log "Linking Omarchy config"
   mkdir -p "$HOME/.config/ghostty"
@@ -202,6 +248,7 @@ link_omarchy() {
     gsettings set org.gnome.desktop.interface document-font-name 'Inter 11'
     gsettings set org.gnome.desktop.interface text-scaling-factor 1.0
   fi
+  configure_omarchy_chrome_font
 
   backup_then_link "$DOTFILES/omarchy/xcompose/XCompose" "$HOME/.XCompose"
   sync_fcitx5_profile

@@ -53,17 +53,16 @@ local modes = {
 	v = "visual",
 	V = "visual",
 	["\22"] = "visual",
+	s = "select",
+	S = "select",
+	["\19"] = "select",
 	c = "command",
 	R = "replace",
+	t = "terminal",
 }
 
-function _G.lean_status()
-	local mode = modes[vim.fn.mode()] or ""
-	local name = vim.fn.expand("%:t")
-	if name == "" then
-		return " " .. mode
-	end
-	return " " .. mode .. "  " .. name
+function _G.lean_mode()
+	return modes[vim.fn.mode()] or ""
 end
 
-vim.o.statusline = "%{%v:lua.lean_status()%}"
+vim.o.statusline = " %{v:lua.lean_mode()}%=%<%{expand('%:t')} "
