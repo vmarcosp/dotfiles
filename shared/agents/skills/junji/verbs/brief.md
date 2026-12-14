@@ -1,27 +1,28 @@
 # Verb: `brief` — chat-only product briefing
 
 Return a short briefing for a human who will **use or review** the product: what works now, how to
-run and check it, what to watch. Synthesize from `[done]` phase Outcomes and CONTEXT: a
+run and check it, what to watch. Synthesize from `done` phase Outcomes and CONTEXT: a
 **regenerable projection**. Write nothing. Extra arguments after `brief` are ignored.
 
-**On demand.** Optional; run any time after `begin`. Does **not** advance `.koi/run/BACKLOG.md › Next
-action`. Distinct from **Chat contract** (how every window speaks) and from **Outcome** (the on-disk
+**On demand.** Optional; run any time after `begin`. Leaves the board's `nextAction` as it is.
+Distinct from **Chat contract** (how every window speaks) and from **Outcome** (the on-disk
 paragraph `next` writes). The autonomous driver never calls this verb.
 
 Chat like `references/chat.md` (Brief subsection). Do not write working-folder files.
 
 ## Prerequisites
 
-- Requires `.koi/run/BACKLOG.md` (a real `begin`). If missing, say so and stop: point at `/junji begin`.
+- Requires the active board: `.koi/run/BOARD.json`, else legacy `.koi/run/BACKLOG.md` (a real `begin`).
+  If neither exists, say so and stop: point at `/junji begin`.
   Do **not** scaffold the working folder from this verb.
-- If no BACKLOG heading is `[done]`, stop. First line: `0 of M landed. Next action: /junji <pointer>`.
+- If no card is `done`, stop. First line: `0 of M landed. Next action: /junji <pointer>`.
   Then: `Nothing shipped yet.` Do not preview `PLAN.md`.
 
 ## Protocol
 
 1. **Read (working folder only).**
-   - `BACKLOG.md`: Next action, phase headings (count M, count N = `[done]`), carry-forward.
-   - Every `[done]` phase plan: **Outcome** and **Explicitly out** only. Skip Approach.
+   - The board: `nextAction` and the cards (count M, count N = `done`); `NOTES.md`.
+   - Every `done` phase's plan: **Outcome** and **Explicitly out** only. Skip Approach.
    - `CONTEXT.md`: toolchain, file map, verification bar, Locked decisions and standing overrides that
      affect **use**, not strategy rationale.
    - `.koi/run/DESIGN.md` when present: UI review checks only.
@@ -30,13 +31,13 @@ Chat like `references/chat.md` (Brief subsection). Do not write working-folder f
 
 2. **Chat: operator chrome, then three blocks.** Shape SSOT: `references/chat.md` › Brief.
 
-   First line: `N of M landed. Next action: /junji <whatever BACKLOG already says>`.
+   First line: `N of M landed. Next action: /junji <as the board states it>`.
 
    Then, in **plain language** (read method terms; do not say phase, gate, Outcome, Explicitly out,
    sensor in these blocks):
 
    ```
-   Shipped: <≤5 sentences — current product state, synthesized from all [done] Outcomes this run
+   Shipped: <≤5 sentences — current product state, synthesized from all done Outcomes this run
    (including prior iterate batches). Not a phase changelog. In-flight work stays out.>
 
    Use:
@@ -54,17 +55,17 @@ Chat like `references/chat.md` (Brief subsection). Do not write working-folder f
    - <≤5 lines: using + reviewing, one list>
    ```
 
-   Watch sources: carry-forward, Explicitly out of `[done]` phases, use-affecting locks/overrides,
+   Watch sources: `NOTES.md`, Explicitly out of `done` phases, use-affecting locks/overrides,
    DESIGN.md checks if present. Extra watch-outs are **dropped**, not parked as later.
 
-3. **Stop.** Write nothing. Do not edit PLAN/CONTEXT/BACKLOG/phases. Do not start another verb unless
+3. **Stop.** Write nothing. Do not edit PLAN/CONTEXT/board/phases. Do not start another verb unless
    the user asked.
 
 ## Rules
 
 - Finding *what shipped* is this verb's job; *decisions* belong to grilling.
-- The briefing is not stored. Re-run `/junji brief` after more phases `[done]` to refresh it.
-- `consolidate` removes the sources with `.koi/run/`: after that this verb is illegal (no BACKLOG).
+- The briefing is not stored. Re-run `/junji brief` after more phases are `done` to refresh it.
+- `consolidate` removes the sources with `.koi/run/`: after that this verb is illegal (no board).
 
 ## Worked example
 

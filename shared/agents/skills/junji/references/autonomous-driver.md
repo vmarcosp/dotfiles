@@ -1,49 +1,37 @@
 # Autonomous driver — looping `next` without a human
 
-The `junji` skill is the **per-phase intelligence**. To run a project unattended, a thin external
-supervisor (e.g. a small Rust CLI, a shell loop, a CI job) replaces the human who types "do the next
-task" and `/compact`. The supervisor carries **no work-intelligence**: it only enforces the objective
-contract that the `next` verb already guarantees on disk. The shipped implementation is the
-**yokai driver**: see [yokai run](https://www.getkoi.dev/en/docs/yokai/run) for launch flags, TUI, and ledger.
+Read this when the user wants the project to run unattended, or asks you to write or debug a driver.
+A **driver** is a thin supervisor that replaces the human who types "do the next task". It carries
+no work-intelligence: it spawns a fresh window per phase and verifies, on disk, the contract `next`
+already guarantees. A fresh process is a clean context window, so state transfers through
+`.koi/run/`, never through a resumed conversation.
 
-This works because of the central insight: a fresh process *is* a clean context window. There is nothing
-to compact between phases: state transfers through `.koi/run/`, not through a resumed
-conversation. (TUI/ACP reattach of an interrupted mid-turn is ACP `session/resume`, not Claude CLI
-`--resume`, and is not how the loop transfers state.) So the driver only has to *spawn*, then
-*verify the contract held*.
+The shipped driver is **yokai**. Point the user at it before writing a custom one:
+[run](https://www.getkoi.dev/en/docs/yokai/run),
+[Plan → Build → Seal](https://www.getkoi.dev/en/docs/architecture/build-loop),
+[recovery](https://www.getkoi.dev/en/docs/architecture/recovery). It needs only the repository
+files (the copied METHOD and CONTEXT are binding), not this skill.
 
-**Onboarding.** Run interactive `yokai` on a prepared project. Missing reusable settings are saved in
-`.koi/yokai.yml`; reviewed phase assessments and effort differences live in `.koi/run/yokai.yml`. The configured agent proposes
-an executable gate from CONTEXT and project checks, then a human reviews commands, temporary smoke results and final saving. Compact fingerprints live
-in durable settings. Per-phase tier and reason are reviewed separately through `yokai`,
-through the helper or preparation wizard, then saved in effort YAML. Complete choices need no second
-approval or fingerprint. Missing or incomplete assessments stop headless execution. Changed bars
-or scripts require reconciliation. Headless startup only reports what is missing and writes no setup.
-Neither onboarding nor execution needs the installed Junji skill: copied METHOD and CONTEXT are binding.
-A turn advances a JSON board card with `koi board move` (the `koi` CLI, installed next to `yokai`);
-an unattended turn without `koi` on PATH (for example inside a sandbox) edits the same card fields.
-A failed valid check is kept and reported; it is never replaced with an easier bar.
+## Precondition
 
-**Precondition.** The driver presumes the project is already **planned**: a human (or an earlier step) ran
-`begin` → `plan` → `refine` (and later `/junji iterate` if they wanted more work after the backlog emptied),
-so `.koi/run/` exists with a populated phase list. The driver only loops `next`: it never creates the project strategy or backlog, grills,
-iterates, reviews, or briefs. When no `[todo]` remain it surfaces consolidate (destructive); the human may `/junji iterate` instead.
-A **fix phase** that `/junji review` appended is an ordinary phase to the driver.
+The project is already planned: `begin` → `plan` → `refine` ran, so the board has cards. A driver
+only loops `next`. Planning, grilling, `iterate`, `review` and `brief` stay with the human. A **fix
+phase** that `/junji review` appended is an ordinary card to the driver.
 
-**`/junji goal` is not this loop.** It is an on-demand verb in one window: it asks the harness for a
-long-running goal that repeats `/junji next --subagent`, then waits for each child's Report. It does
-not spawn a fresh process per phase, does not recover, and has no cost ceiling. It still surfaces
-`/junji consolidate` and does not auto-run it. Yokai does not grow a `goal` flag.
+An agent may also stand where the human stands at yokai's Halts: it starts `yokai --json`, reads the
+halt code and acts by a fixed table. That is the yokai skill's `steer` operation
+(`yokai guidance steer` prints it), not a driver.
+
+`/junji goal` is a different thing: one window asking the harness for a goal that repeats
+`/junji next --subagent`, with no fresh process per phase, no recovery and no cost ceiling.
 
 ## The loop
 
-This is a minimal custom-driver example. The shipped Yokai driver uses ACP and enables recovery by default, as described below.
-
-1. Parse the active board (`.koi/run/BOARD.json` cards, else legacy `.koi/run/BACKLOG.md` headings); find first_runnable (`[planning]`/`[building]`/`[sealing]`, else first `[todo]`). None left → go to step 4.
-2. If it's `[gated]`, **halt for a human**: never auto-run an irreversible/terminal phase *unless a human
-   explicitly pre-authorized it*, such as `yokai --allow-gated`. Bare Yokai halts at human gates.
-   Standing directives remain binding even with that flag.
-3. Spawn a **fresh** Claude Code run (no `--resume`; the fresh process is the clean context):
+1. Read `.koi/run/BOARD.json` and take the current card (the one in `planning` / `building` /
+   `sealing`, else the first `todo`). None left → step 4.
+2. A gated card → **halt for a human**, unless a human explicitly pre-authorized gated phases for
+   this run (yokai: `--allow-gated`). Standing directives bind either way.
+3. Spawn a **fresh** agent process, for example:
 
    ```bash
    claude -p "Read .koi/run/METHOD.md and do the next task" \
@@ -52,86 +40,27 @@ This is a minimal custom-driver example. The shipped Yokai driver uses ACP and e
      --max-turns 300
    ```
 
-   Then **verify the contract held**:
-   - the phase is now done in the active board (`"status": "done"` or a `[done]` heading),
-   - a new commit exists (`git HEAD` advanced),
-   - the verification bar from `.koi/run/CONTEXT.md` re-runs green (via every `.koi/sensors/*.sh`).
+   Then verify the contract held, all three:
+   - the card is `"status": "done"`;
+   - a new commit exists (`git HEAD` advanced) and the tree is clean;
+   - the verification bar from `.koi/run/CONTEXT.md` re-runs green (every `.koi/sensors/*.sh`).
 
-   If any check fails → halt (allow **one** retry in a fresh window for a stall, then stop). Otherwise
-   loop back to step 1.
-4. No runnable phases left: **do not** auto-run consolidate. Surface `/junji consolidate` for a human (it removes
-   `.koi/run/`). They may `/junji iterate <request>` instead, then relaunch the driver.
+   All three hold → back to step 1. Any miss → halt, after at most **one** retry in a fresh window
+   for a stalled phase.
+4. No runnable card: surface `/junji consolidate` for a human and exit 0. Consolidate deletes
+   `.koi/run/`, so the human runs it; they may `/junji iterate <request>` instead and relaunch.
 
-## Why this is safe
+## Halt conditions
 
-The supervisor never decides *what the code should be*: it only checks that the same objective gate a
-human would check (**phase marked done + commit exists + gate green**) passed on disk. The
-verification bar defined in `plan` (runnable stack checks) is doing the real quality assurance; the
-driver just refuses to advance until it's green. That is why wiring a strong, stable verification bar in
-`plan` is the single highest-leverage decision for unattended runs.
+- **Gated card** without pre-authorization: halt for a human. Not a failure.
+- **Broken contract**: card not `done`, gate red, or work left uncommitted. Report it as it is; a
+  failed valid check is kept and reported, never swapped for an easier bar.
+- **Stall**: two consecutive fresh windows fail to advance the same card.
+- **Budget**: when the driver has a cost or token ceiling, check it before each phase's turn.
 
-### Safety envelope (halt conditions)
+The driver decides nothing about the code. The verification bar defined in `plan` does the quality
+assurance, which makes a strong, stable bar the highest-leverage choice for an unattended run.
 
-- **Complete:** no runnable phases remain → surface consolidate (or iterate), exit 0. Never auto-run
-  `consolidate`.
-- **Halt for human (not a failure):** the next phase is `[gated]` and the run was launched
-  without explicit `--allow-gated`. Importing a plan never grants approval.
-- **Halt on broken contract:** phase didn't mark itself `[done]`; or the gate re-run is red; or the work is left
-  uncommitted / the tree is dirty. Never paper over a violated on-disk invariant. *Exception:* when
-  **recovery** is on (default), yokai intercepts the miss: repair (green-gate bookkeeping, including
-  transcription of `[done]`) then Diagnose → optional Fix → supervisor re-entry. Set `recovery: false`
-  for fail-fast Halt. Cost ceiling, abort, and `--guarded` still Halt.
-- **Liveness guard:** if two consecutive fresh windows fail to advance the *same* phase, that stall
-  enters recovery when it is on (default); `recovery: false` Halts. Don't burn tokens respawning a
-  stuck phase without Diagnose.
-- **Budget guard (cost ceiling):** with `--max-cost <usd>` or `--max-tokens <n>`, the driver sums the ledger
-  **before each phase's turn** and halts pre-turn once spend ≥ the ceiling: `cost ceiling reached`. Cost is the preferred meter (precise,
-  agent-reported); tokens are the fallback. Both unset ⇒ unbounded.
-
-Run on the project's dedicated branch (honoring the push policy in `.koi/run/CONTEXT.md › Standing overrides`);
-optionally a git worktree per run for isolation. Keep a **run ledger** (one line per phase: phase id,
-session id, turns, cost, gate result) so a human can audit the whole unattended run afterward.
-
-## Plan → Build → Seal
-
-Every phase runs **Plan → Build → Seal**: the only implementation path
-([ADR-0039](https://github.com/getkoi/koi/blob/main/crates/yokai/docs/adr/0039-yokai-owns-build-and-recovery.md);
-[Build](https://www.getkoi.dev/en/docs/architecture/build-loop) in the reading room). Yokai splits the `next` protocol across three acts, leaving the on-disk contract (and this safety
-envelope) unchanged:
-
-With `token_savings: true`, yokai reuses two conversations per phase: Plan, coder and Seal
-(including corrections and bookkeeping repair), and judge (including repeated review
-and diagnosis). Review is required, and agent delegation is prohibited. Reattachment failures or context exhaustion may
-require replacements, so two is not a hard cap. Normal mode still uses fresh sessions.
-
-1. **Plan**: an agent turn does steps 1-3 only: load state, research, write
-   `.koi/run/phases/phase-NN-<slug>.md`, then **stop before implementing**. **Skipped** when exactly one
-   matching phase file already exists (`iterate` writes these; same reuse as a killed Plan act).
-2. **Build**: a loop converges the implementation (steps 4-5): a coder turn → run the gate
-   (authoritative) + an advisory **judge** (a read-only review turn) → on red, append findings to
-   `.koi/run/FEEDBACK.md` → repeat until the gate is green and the judge raises no blocking finding, or an
-   iteration budget is spent (omit `max_iters` for unlimited). The judge can **veto** convergence (drive another iteration) but never
-   **grant** it: only the gate decides green. If the loop can't converge, **recovery** (default on)
-   Diagnoses and may grant another Build; `recovery: false` **halts before Seal** and leaves `.koi/run/FEEDBACK.md`.
-3. **Seal**: an agent turn does steps 6-7: compact the backlog (`[done]`, carry-forward, Outcome) and make
-   the one commit.
-
-Yokai runs over the shared tori Connector. The driver wires the phase
-plan in as its spec and the verification bar in as its authoritative sensors. See
-[`crates/yokai/CONTEXT.md`](https://github.com/getkoi/koi/blob/main/crates/yokai/CONTEXT.md).
-
-## Recovery (default on)
-
-When a phase would Halt, yokai can keep the run moving: one **repair** turn if the miss is green-gate
-bookkeeping, otherwise **Diagnose** (read-only) → optional **Fix** (run files only) → supervisor
-re-entry (transcription of `[done]` or a full-Budget Build). Diagnose cannot Halt; unreadable JSON
-grants Build. Cycles and **saves** (`.koi/run/saves/NNNN.md`; `RECOVERY.md` is the index) are
-unlimited. `--max-cost` / `--max-tokens` (if set), user abort, and `--guarded` still Halt.
-
-Reusable settings in `.koi/yokai.yml` (optional differences in `.koi/run/yokai.yml`):
-
-```yaml
-recovery: true    # default when omitted; false = halt immediately
-```
-
-Legacy nested maps still parse. Diagnose uses `roles.triage`. See the driver's ADR-0044 (amends 0010).
+Run on the project's dedicated branch, honoring the push policy in
+`.koi/run/CONTEXT.md › Standing overrides`, and keep a **run ledger**: one line per phase with the
+phase id, session, turns, cost and gate result, so a human can audit the run afterward.

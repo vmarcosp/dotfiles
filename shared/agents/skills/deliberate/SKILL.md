@@ -27,7 +27,7 @@ because …". Resolve tiers through `~/.agents/rules/models.md`. Prefer distinct
 
 ## 1. Brief
 
-Spawn the consultant(s) with the Agent tool and this shape, nothing else:
+Spawn the consultant(s) with the Agent tool and this shape, nothing else. Without an Agent tool (Hermes/Atena), write the brief to a scratch file and pipe it to a fresh CLI session per consultant: `claude -p --model <alias> < brief.md` (aliases such as `fable` and `opus` work; run one call per model, same file, no cross-talk). Ask for a line limit in the Question so the answer stays short. Read the real code before the brief so Evidence cites paths and lines. To let a consultant check the code itself (a fix plan, not a sanity check), add `--add-dir <repo> --permission-mode default --allowedTools "Read Grep Glob"` and name the paths and the read-only rule in the brief; without those flags it does not see the repo. Verify its claims: it may state a fact you never gave it:
 
 ```
 Situation   what is happening, in facts: phase, state, what failed or what is being chosen.

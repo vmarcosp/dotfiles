@@ -4,8 +4,8 @@ Synthesize a binding **visual / experiential contract** for any human-facing sur
 (web, mobile, desktop, TUI, docs UI) into `.koi/run/DESIGN.md`. Context for `plan`, `grill`, `iterate`, and
 `next`: not a phase plan, not module API design, and not code generation.
 
-**On demand.** Optional; run zero, one, or many times. Does **not** advance `.koi/run/BACKLOG.md › Next
-action`. Prefer sub-agents when available; **inline is allowed and equivalent**: same bar, same files.
+**On demand.** Optional; run zero, one, or many times. Leaves the board's `nextAction` as it is.
+Prefer sub-agents when available; **inline is allowed and equivalent**: same bar, same files.
 
 Universal: no product-specific MCP, no framework codegen recipes in *this* verb. Atmosphere, tokens, and
 principles in `.koi/run/DESIGN.md`. If `CONTEXT.md › Skills` names an in-repo design `SKILL.md`, **read
@@ -15,7 +15,8 @@ Chat like `references/chat.md`. Write design notes and `DESIGN.md` as **referenc
 
 ## Prerequisites
 
-- Requires `.koi/run/BACKLOG.md` (a real `begin`). If missing, say so and stop: point at `/junji begin`.
+- Requires the active board: `.koi/run/BOARD.json`, else legacy `.koi/run/BACKLOG.md` (a real `begin`).
+  If neither exists, say so and stop: point at `/junji begin`.
   Do **not** scaffold the working folder from this verb.
 - Does **not** require `PLAN.md`.
 
@@ -79,18 +80,12 @@ already clear.
    - Under Sources: cite every reference note and link the project design doc when present. Record only
      **this-run deltas** relative to the parent when a parent exists.
    - Fill or update `.koi/run/CONTEXT.md › Design contract`: path to `.koi/run/DESIGN.md` plus one line
-     that human-facing surfaces in this run must obey that file. Read `.koi/run/CONTEXT.md` first and
-     replace a span copied from that read. On a fresh skeleton the binding lines are still the block
-     below. A fence inside this list is indented with the list; that indent is not in the file.
-
-     ```context-file
-     - **Binding file:** `<.koi/run/DESIGN.md | none>`
-     - **Rule:** <e.g. "Any human-facing surface in this run must obey `.koi/run/DESIGN.md`" | "n/a — no UI">
-     ```
+     that human-facing surfaces in this run must obey that file. Edit per
+     `references/docs.md` › Editing `.koi/run/CONTEXT.md`.
 
      Create the section if the read shows it is missing.
 
-7. **Stop.** First line: `Next action:` whatever BACKLOG already says (this verb does not move it). Then
+7. **Stop.** First line: `Next action:` as the board states it (this verb does not move it). Then
    the paths written. Do not start `plan` unless the user asked (or `plan` invoked this mid-flight and
    should resume).
 

@@ -4,10 +4,9 @@ How Junji writes working-folder documents. Types are **fixed by the method**, no
 project. Grilling settles content; this file settles shape. No outline-approval step. Junji does
 not generate tutorials. The `brief` verb is not a document type: it writes no file. `goal` writes no file either.
 
-Always-on table lives in `SKILL.md › Documents`. Templates carry a one-line purpose; this file is
-the writing SSOT.
+Templates carry a one-line purpose; this file is the writing SSOT.
 
-For all file references, use the run-file mapping in SKILL.md. PLAN can be HTML or Markdown; JSON board cards carry the phase bodies, and NOTES.md holds the original carry-forward text.
+PLAN can be HTML or Markdown. Board cards carry the phase scope, and `NOTES.md` holds the carry-forward decisions.
 
 ## Types
 
@@ -17,7 +16,6 @@ For all file references, use the run-file mapping in SKILL.md. PLAN can be HTML 
 | `CONTEXT.md` | reference | fresh window | Binding facts a window obeys. No rationale. Includes Skills. |
 | `BOARD.json` | reference | fresh window | Next action and ordered phase cards. |
 | `NOTES.md` | reference | fresh window | Carry-forward decisions. |
-| `BACKLOG.md` (legacy) | reference | fresh window | Next action, phase list and carry-forward in one document. |
 | `DESIGN.md` | reference | window shipping UI | Binding visual / experiential tokens and rules. |
 | research / design notes | reference | `plan` / `grill` / `design` / `iterate` | Cited findings. Claims only. |
 | review note | reference | human / `refine` / next `review` round | One PR review round: base, diff, findings with `file:line` and severity, verdict, what was scheduled. |
@@ -45,15 +43,17 @@ Do not mix execution facts into PLAN. Do not mix rationale into CONTEXT.
 
 ## Editing `.koi/run/CONTEXT.md`
 
-`begin` copies `templates/CONTEXT.template.md` onto `.koi/run/CONTEXT.md`. Later edits change that
-copy.
+`begin` copies `templates/CONTEXT.template.md` onto `.koi/run/CONTEXT.md`. Every later edit changes
+that copy, and this is the one rule for it:
 
-Read `.koi/run/CONTEXT.md` immediately before each edit. The old text is a contiguous span copied
-from that read, whitespace and indentation included. A `context-file` block shows that template span
-for a fresh copy. A fence inside a list is indented with that list; the indent is not part of the
-span, and pasting the raw fence body misses. If the read no longer contains the span, edit the text
-the read shows. `skills/junji/CONTEXT.md` and `crates/yokai/CONTEXT.md` are other files; their glossary
-entries are not spans in the run file.
+1. Read `.koi/run/CONTEXT.md` immediately before the edit.
+2. Take the text to replace from that read: one contiguous span, whitespace and indentation
+   included. A section a verb has not filled yet still shows its `<…>` placeholder; a filled
+   section shows what the last edit wrote.
+
+The read is the only source of the old text. The template in this skill, an example in a verb, and
+the koi repository's own glossaries (`docs/junji/CONTEXT.md`, `crates/yokai/CONTEXT.md`) are other
+files: their text is not in the run file.
 
 ## Examples
 
@@ -86,7 +86,7 @@ Good:
 - **Parser:** old parser stays on the read path until P4; new parser writes a parallel tree.
 ```
 
-**BACKLOG (reference)**
+**Board card (reference)**
 
 Bad:
 ```
@@ -96,10 +96,8 @@ you'd rather grill more.
 
 Good:
 ```
-**Next action:** `/junji refine`
-
-### [todo] P0 - Port CLI entrypoint
-Mirror `src/cli.rs`. Gate: language + repo sensors.
+{ "id": "P0", "title": "Port CLI entrypoint", "status": "todo",
+  "description": "Mirror `src/cli.rs`. Gate: language + repo sensors." }
 ```
 
 **DESIGN (reference)**

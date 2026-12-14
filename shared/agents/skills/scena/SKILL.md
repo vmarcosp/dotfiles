@@ -1,10 +1,27 @@
 ---
 name: scena
-description: Author and revise standalone HTML artifacts and open their Scena review preview in the browser. Use when the author asks for a Scena review, a portable HTML memo or simulator for Scena, or work on a Scena thread reference.
+description: Install Scena, open a first review, author and revise standalone HTML artifacts, or work from a Scena thread reference. Use for local reviews, private LAN or Tailscale links, and reviews on a Scena server.
 argument-hint: "[--taste <name>] <request>"
 ---
 
 # Scena
+
+## Start here
+
+When the user asks to install Scena, try a review, choose where to run it, or
+set up a server, follow [Open the first Scena review](references/first-review.md).
+Run the setup on the intended machine and return the review link.
+
+## Check access before sharing
+
+- Confirm the destination and audience before uploading a private artifact.
+  Use a named invite for a guest. Keep author links on the author's devices.
+- For private hosting, confirm full access for everyone who can reach the
+  service. Check the VPN or firewall policy separately. For accounts or
+  internet access, require authenticated hosting with two HTTPS names.
+- Keep sign-in codes, credentials and private URLs out of shared output.
+  Use the [server checklist](https://scena.marcos.id/docs/hardening/) before
+  changing access or storage.
 
 ## Optional taste
 
@@ -31,19 +48,22 @@ Keep the ID across revisions while it refers to the same target.
 ## Choose how to open the review
 
 - **Same desktop:** Run `scena open <path>`. It opens the author review.
-- **Another device on Tailscale:** Run `scena open <path> --no-browser`.
+  To open it manually, run `scena start <path> --local --headless --no-browser --json`.
+  Open the private `launcher_url` in the author's browser on that machine.
+- **Another device on a private network:** Run `scena open <path> --no-browser`.
   Use the printed review ID in `scena tailnet <review-id> --write` for the
-  author to comment. Give them the full `dns_url` or `ip_url` if DNS is
-  unavailable. The fragment grants access to comment. Give the private
-  link only to the author who requested it. For a read-only link to share,
-  omit `--write`.
+  author to comment. For a LAN or another VPN, add `--ip` with the private
+  address assigned to the Scena host. Give them the full `dns_url` or use
+  `ip_url` if DNS is unavailable. The fragment grants access to comment.
+  Give the private link only to the author who requested it.
+  For a read-only link to share, omit `--write`.
 - **External guest:** When the author asks to share a review through a tunnel,
   run `scena share <review-id> --tunnel --name "<guest>"`. Send the full invite
   link only to its intended recipient. If the author requests `--pin`, share
   the PIN through a separate channel. Use `scena share revoke <invite-id>` to
   revoke access and `scena share stop <review-id>` to close the tunnel.
-- **Hosted instance:** When working with a private-network hosted Scena server,
-  pass `--remote <url>` or set `SCENA_REMOTE=<url>`.
+- **Hosted instance:** For a private or authenticated Scena server, pass
+  `--remote <url>` or set `SCENA_REMOTE=<url>`.
   - Publish a new review: `scena publish <path> --remote <url>` (add `--title "<title>"` or `--json` if needed).
   - Publish a new revision to an existing review: `scena publish <path> --review <review-id> --remote <url>`.
   - List reviews or export portable HTML: `scena list --remote <url>` and `scena export <review-id> --remote <url>`.

@@ -1,6 +1,6 @@
 # Phase NN — <title>
 
-Status: see this phase's heading in `BACKLOG.md` (source of truth; do not mirror tags here).
+Status: see this phase's card on the board (source of truth; not mirrored here).
 
 > **How-to contract** for one slice: not an essay, not a tutorial. Write it in step 3 of `next`
 > (skip if the file already exists), or during `iterate` before `next`/yokai runs. Fill **Outcome** in
@@ -45,4 +45,4 @@ What "passing" concretely means for this slice.>
 
 - [ ] <maps 1:1 to a verification-bar command or a concrete deliverable>
 - [ ] Full verification bar exits 0 (language gates + repo gates).
-- [ ] Backlog compacted (this phase `[done]`; carry-forward updated); committed per standing overrides.
+- [ ] Card compacted (this phase `done` with its outcome; notes updated); committed per standing overrides.

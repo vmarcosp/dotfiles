@@ -1,4 +1,60 @@
 {
-  "hooks":{},
+  "hooks": {
+    "afterFileEdit": [
+      {
+        "command": "/usr/local/bin/aicodemetricsd hook cursor --hook-input stdin",
+        "timeout": 10
+      }
+    ],
+    "afterShellExecution": [
+      {
+        "command": "/usr/local/bin/aicodemetricsd hook cursor --hook-input stdin",
+        "timeout": 10
+      }
+    ],
+    "afterTabFileEdit": [
+      {
+        "command": "/usr/local/bin/aicodemetricsd hook cursor --hook-input stdin",
+        "timeout": 10
+      }
+    ],
+    "beforeShellExecution": [
+      {
+        "command": "/usr/local/bin/aicodemetricsd hook cursor --hook-input stdin",
+        "timeout": 10
+      }
+    ],
+    "preCompact": [
+      {
+        "command": "/usr/local/bin/aicodemetricsd hook cursor --hook-input stdin",
+        "timeout": 10
+      }
+    ],
+    "preToolUse": [
+      {
+        "command": "/usr/local/bin/aicodemetricsd hook cursor --hook-input stdin",
+        "matcher": "Write|TabWrite",
+        "timeout": 10
+      }
+    ],
+    "sessionEnd": [
+      {
+        "command": "/usr/local/bin/aicodemetricsd hook cursor --hook-input stdin",
+        "timeout": 10
+      }
+    ],
+    "sessionStart": [
+      {
+        "command": "/usr/local/bin/aicodemetricsd hook cursor --hook-input stdin",
+        "timeout": 10
+      }
+    ],
+    "stop": [
+      {
+        "command": "/usr/local/bin/aicodemetricsd hook cursor --hook-input stdin",
+        "timeout": 10
+      }
+    ]
+  },
   "version": 1
 }

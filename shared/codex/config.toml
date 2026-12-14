@@ -5,6 +5,7 @@ model = "gpt-6.1-terra"
 model_reasoning_effort = "high"
 
 [features]
+  hooks = true
 fast_mode = false
 
 [projects."/home/marcos/Work/dev/dotfiles"]
@@ -32,3 +33,18 @@ vim_mode_default = true
 [mcp_servers.playwright]
 command = "npx"
 args = ["-y", "@playwright/mcp@latest", "--headless", "--browser", "chromium", "--isolated"]
+
+[hooks.state."/Users/marcosoliveira/.codex/hooks.json:interrupt:0:0"]
+trusted_hash = "sha256:ae8aca0c20c1344703d4c5ce8831ebde4e730ccc9f350f4a0da918feb4cefff8" # aicodemetricsd:managed
+
+[hooks.state."/Users/marcosoliveira/.codex/hooks.json:post_tool_use:0:0"]
+trusted_hash = "sha256:f4d24a92ecd41841f4872a4a19961a78232462e2f40147df0c8a56ada6779023" # aicodemetricsd:managed
+
+[hooks.state."/Users/marcosoliveira/.codex/hooks.json:pre_tool_use:0:0"]
+trusted_hash = "sha256:625210aafbd3dfa32aa6e667dfe511ef68a37803687da9b35578c6ccd94b66c2" # aicodemetricsd:managed
+
+[hooks.state."/Users/marcosoliveira/.codex/hooks.json:session_start:0:0"]
+trusted_hash = "sha256:7e222295f1c9fd7b1edbf68fda0c95fb2fce8f22ee33cefb1bd0bc71e847d058" # aicodemetricsd:managed
+
+[hooks.state."/Users/marcosoliveira/.codex/hooks.json:stop:0:0"]
+trusted_hash = "sha256:1ac4959a4bb2dfb80dfb17c56be9035397f663192d020f0c0994915a7038ebe7" # aicodemetricsd:managed

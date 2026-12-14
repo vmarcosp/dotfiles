@@ -7,12 +7,12 @@ Self-contained: no external skill required. Same method in four places:
 - **Inside `design`** (analyse): settle unsettled visual / experiential direction, or which of several
   design skills to follow, before consolidating `.koi/run/DESIGN.md`.
 - **Inside `iterate`**: harden a post-execution request, including how to slice it into phases, before
-  writing BACKLOG headings and phase contracts.
+  writing cards and phase contracts.
 - **As the `grill` verb**: a standalone pass any time the plan feels soft, scope is fuzzy, or terminology
   is drifting.
 
-**When run as the `grill` verb:** requires `.koi/run/PLAN.md`: if missing, say so and stop. Does **not**
-move the `Next action` pointer; it sharpens whatever stage you're already in.
+**When run as the `grill` verb:** requires the project plan (`PLAN.md` or `PLAN.html`): if missing, say so
+and stop. Leaves the board's `nextAction` as it is; it sharpens whatever stage you're already in.
 
 Chat like `references/chat.md`. Write PLAN as **explanation**, CONTEXT locks as **reference** (fact-only)
 per `references/docs.md`. First line of every round is the ask, not a lecture on the design tree.
@@ -73,75 +73,23 @@ Treat the codebase as the source of truth for what words mean.
 
 ## Crystallize on disk — don't batch
 
-The moment something settles, write it where it belongs.
+The moment something settles, write it where it belongs. Every `.koi/run/CONTEXT.md` edit below
+follows `references/docs.md` › Editing `.koi/run/CONTEXT.md`.
 
-- **A term resolves →** read `.koi/run/CONTEXT.md` and edit `## Language` there. Replace a span copied
-  from that read. On a fresh skeleton the placeholders are the blocks below. A fence inside this list
-  is indented with the list; that indent is not in the file.
-
-  ```context-file
-  **<Canonical term>**:
-  <One or two lines in the project's real domain terms — and, where it matters, how it differs from a
-  neighbouring term.>
-  _Avoid_: <the tempting-but-wrong synonyms this term replaces>
-  ```
-
-  ```context-file
-  **<Canonical term>**:
-  <Definition.>
-  _Avoid_: <aliases>
-  ```
-
-  If those placeholders are already gone, edit the candidate entry the read shows. Terms are
-  the glossary; choices are locked decisions: keep the sections apart.
+- **A term resolves →** edit `CONTEXT.md › Language`: replace its placeholder entry, or the candidate
+  entry `begin` left. Terms are the glossary; choices are locked decisions: keep the sections apart.
 - **A decision settles →** rationale (and rejected alternatives) into `PLAN.md › Key decisions`,
   **fact-only** lock into `CONTEXT.md › Locked decisions`. PLAN wins for the *why*, CONTEXT for
-  execution: edit both together. On a fresh skeleton:
-
-  ```context-file
-  - **<Area, e.g. Architecture>:** <the decision, stated as a fact>.
-  - **<Dependencies / tooling>:** <pinned crates/libraries/versions; anything explicitly NOT used>.
-  - **<Scope boundary>:** <what stays out of scope / stays in the old system forever>.
-  - **<Integration boundary>:** <how the new thing plugs in; what the boundary contract is>.
-  ```
+  execution: edit both together.
 - **A visual / experiential decision settles →** update `.koi/run/DESIGN.md` (create via `verbs/design.md`
   consolidate sections if the file is missing mid-grill and the work is human-facing) and keep
   `CONTEXT.md › Design contract` pointing at it. Put the same choice into PLAN / Locked decisions **only**
   when it is also a product/strategy lock.
 - **Which skill a role follows settles →** fact-only lock in `CONTEXT.md › Locked decisions` and update
   `CONTEXT.md › Skills` By role / Must to match. Do not grill whether to obey an existing Must row.
-  On a fresh skeleton those Skills lines are:
-
-  ```context-file
-  - `<path>` (`<name>`) — <when as the docs state, or "always">. Roles: `<design | next | plan | coder | judge | seal>`. <optional: _Guess_: inferred mapping>
-  ```
-
-  ```context-file
-  - **design:** `<paths or none>`
-  - **next:** `<paths or none>`
-  - **plan:** `<paths or none>`
-  - **coder:** `<paths or none>`
-  - **judge:** `<paths or none>`
-  - **seal:** `<paths or none>`
-  ```
-- **A goal gets reframed →** directive into `CONTEXT.md › Standing overrides`. On a fresh skeleton:
-
-  ```context-file
-  - **Branch:** `<the single branch all phases commit to>`.
-  - **Push policy:** <e.g. "commit locally, never push" | "push after each phase">.
-  - **<Other standing directive>:** <e.g. "keep both old and new runnable for comparison; do not delete the
-    old one">.
-  ```
+- **A goal gets reframed →** directive into `CONTEXT.md › Standing overrides`.
 - **The verification bar changes →** edit runnable commands in `CONTEXT.md › Verification bar` in the same
-  breath. Read the file and replace a span it still contains. On a fresh skeleton:
-
-  ```context-file
-  - **Language gates:** `<formatter --check>`, `<linter -D warnings>`, `<unit tests>`.
-  - **Repo gates:** `<lint>`, `<test>`, `<typecheck>` — all exit 0.
-  - **Commit hygiene:** `<conventional-commit format / any hooks>`.
-  ```
-
-  Existing Yokai gates require human reconciliation before unattended execution.
+  breath. Existing Yokai gates require human reconciliation before unattended execution.
 
 `CONTEXT.md › Language` is a glossary and nothing else: no implementation detail, not a spec or scratchpad.
 
@@ -166,7 +114,7 @@ If any of the three is missing, a Locked-decisions line is enough.
 
 That resolved into two glossary entries. The shape below is an illustration of a filled Language
 entry. It is not text already in `.koi/run/CONTEXT.md`, and it is not a span in
-`skills/junji/CONTEXT.md` or `crates/yokai/CONTEXT.md`. Record the real term by editing a span the
+`docs/junji/CONTEXT.md` or `crates/yokai/CONTEXT.md`. Record the real term by editing a span the
 run file actually contains.
 
 ```text

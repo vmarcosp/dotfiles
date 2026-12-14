@@ -1,7 +1,7 @@
 ---
 name: todoist-cli
 description: "Manage Todoist tasks, projects, labels, filters, sections, comments, reminders, and workspaces via the `td` CLI. Use when the user wants to view, create, update, complete, or organize Todoist items, or mentions tasks, inbox, today, upcoming, projects, labels, or filters."
-compatibility: "Requires the td CLI (@doist/todoist-cli) to be installed and authenticated via 'td auth login'."
+compatibility: "Requires the td CLI (@todoist/cli) to be installed and authenticated via 'td auth login'."
 license: MIT
 metadata:
   author: Doist
@@ -25,10 +25,12 @@ metadata:
 - Read and list commands commonly support `--json`, but other output and pagination flags vary by family. Many list commands support subsets of `--ndjson`, `--ids-only`, `--full`, `--raw`, `--limit <n>`, `--all`, `--cursor <cursor>`, or `--show-urls`; check `td <command> --help` for the exact surface.
 - When supported, `--ids-only` prints one stable result ID per line with no empty-state text. Any incomplete-page notice goes to stderr, so stdout remains pipeable. It is mutually exclusive with `--json` and `--ndjson`. Check `td <command> --help` for support and the type of ID returned.
 - Create and update commands commonly support `--json` to return the created or updated entity.
-- Mutating commands support `--dry-run` to preview actions without executing them.
+- Check `td <command> --help` for `--dry-run` before previewing a mutation. Unsupported commands reject the flag without sending a write.
+- Todoist data mutations without a returned entity support `--json`: successful writes emit `ok`, `command`, and `messages`; dry runs emit `status: "preview"`, `command`, and `messages`. Errors use the standard JSON error envelope. Check help for other command families.
+- `td --help --json` emits a machine-readable command tree. Use `td <command> --help --json` for one command family or subcommand.
 - Destructive commands typically require `--yes`.
 - `--quiet` / `-q` suppresses success messages. Create commands still print the bare ID for scripting (e.g. `id=$(td task add "Buy milk" --quiet)`).
-- Global flags: `--no-spinner`, `--progress-jsonl`, `-v/--verbose`, `--accessible`, `--quiet`, `--user <id|email>`.
+- Global flags: `--no-spinner`, `--progress-jsonl`, `-v/--verbose`, `--accessible`, `--quiet`, `--user <id|email>`. `TD_USER` is read as the fallback for `--user`.
 
 ## Authentication
 
@@ -60,7 +62,7 @@ td auth logout --json                        # emits `{"ok": true}` (--ndjson is
 
 Opt-in OAuth scopes are requested via `--additional-scopes=<list>` (comma-separated). Run `td auth login --help` for the full list. Currently supported:
 
-- `app-management` — adds the `dev:app_console` scope (manage your registered Todoist apps — rotate secrets, edit webhooks, etc.). Required by `td apps list` and `td apps view`.
+- `app-management` — adds the `dev:app_console` scope, or `dev:app_console:read` when combined with `--read-only` (manage your registered Todoist apps — rotate secrets, edit webhooks, etc.; the read-only scope can list and view apps but not change them or reveal their credentials). Required by `td apps list` and `td apps view`.
 - `backups` — adds the `backups:read` scope (list and download Todoist backups). Required by `td backup list` and `td backup download`.
 - `billing` — adds the `billing:read_write` scope, or `billing:read` when combined with `--read-only` (view subscription, plan, and pricing). Required by `td billing` subcommands.
 
@@ -68,7 +70,7 @@ Combine freely with `--read-only` to keep data access read-only while still gran
 
 Tokens are stored in the OS credential manager by default. If it is unavailable, credential writes fail without a plaintext fallback. Pass `--credential-store=plaintext` to `td auth login` or `td auth token` only when you explicitly accept plaintext config-file storage; every such write emits a warning to stderr. `TODOIST_API_TOKEN` takes precedence over stored credentials.
 
-`td auth token view` writes the stored token to stdout for use in scripts. **Always capture it into a shell variable** (e.g. `TOKEN=$(td auth token view)`) — never invoke it bare in an agent transcript or piped to a shell that echoes its output, since that would leak the secret. Honors `--user <id|email>` for multi-account installs and refuses when `TODOIST_API_TOKEN` is set in the environment (the token is already available there).
+`td auth token view` writes the stored token to stdout for use in scripts. **Always capture it into a shell variable** (e.g. `TOKEN=$(td auth token view)`) — never invoke it bare in an agent transcript or piped to a shell that echoes its output, since that would leak the secret. Honors `--user <id|email>` (falling back to `TD_USER`) for multi-account installs and refuses when `TODOIST_API_TOKEN` is set in the environment (the token is already available there). A token from `td auth login` expires after an hour; `td` refreshes it as needed, so run `td auth token view` each time you need the token rather than reusing a saved one.
 
 ## Multi-user
 
@@ -82,24 +84,26 @@ td accounts use <id|email>             # set the default account (alias: td acco
 td accounts current                    # show the active account (--json/--ndjson supported)
 td accounts remove <id|email>          # delete an account and its token (--json/--ndjson supported)
 td --user <id|email> task list         # one-off override for any command
+TD_USER=<id|email> td task list        # same, for every nested call in a script
 td auth logout --user <id|email>       # log out a specific account
 ```
 
 `td accounts` is also available as `td user` / `td users` (back-compat aliases).
 
-Resolution order: `--user <ref>` > `user.defaultUser` from config > the only stored account. With multiple accounts and no default, commands error and ask for `--user` (or `td accounts use`). `<ref>` matches an exact id or email (case-insensitive on email). `TODOIST_API_TOKEN` still bypasses the resolver entirely.
+Resolution order: `--user <ref>` > `TD_USER` > `user.defaultUser` from config > the only stored account. With multiple accounts and no default, commands error and ask for `--user` (or `td accounts use`). `<ref>` matches an exact id or email (case-insensitive on email). `TODOIST_API_TOKEN` still bypasses the resolver entirely.
 
 ## Quick Reference
 
 - Daily views: `td today`, `td inbox`, `td upcoming`, `td completed`, `td activity`
-- Task lifecycle: `td task list/view/add/quickadd/update/reschedule/move/complete/uncomplete/delete/browse` (alias: `td task qa` for `quickadd`)
+- Task lifecycle: `td task list/view/add/add-many/quickadd/update/reschedule/move/complete/uncomplete/delete/browse` (alias: `td task qa` for `quickadd`)
 - Projects: `td project list/view/create/update/archive/unarchive/archived/delete/move/reorder/join/share/browse/collaborators/permissions`
-- Project analytics: `td project progress/health/health-context/activity-stats/analyze-health`
+- Project analytics: `td project progress/health/activity-stats/analyze-health`
 - Organization: `td label ...`, `td filter ...`, `td section ...`, `td folder ...`, `td workspace ...`
 - Collaboration: `td comment ...`, `td notification ...`, `td reminder ...`
 - Templates and files: `td template ...`, `td attachment view <file-url>`, `td backup ...`
 - Help Center: `td hc locales/search/view`
-- Account and tooling: `td stats`, `td settings ...`, `td config view`, `td accounts ...`, `td completion ...`, `td view <todoist-url>`, `td doctor`, `td update`, `td changelog`
+- Account and tooling: `td stats`, `td settings ...`, `td status ...`, `td config view`, `td accounts ...`, `td completion ...`, `td view <todoist-url>`, `td doctor`, `td update`, `td changelog`
+- Extensions: `td extension create/install/list/upgrade/remove/exec` (alias: `td ext`)
 - Developer apps: `td apps list/view` (requires `td auth login --additional-scopes=app-management`)
 - Backups: `td backup list/download` (requires `td auth login --additional-scopes=backups`)
 - Billing: `td billing subscription/plan/prices/pricing` (requires `td auth login --additional-scopes=billing`)
@@ -111,9 +115,11 @@ Tasks, projects, labels, and filters can be referenced by:
 - `id:xxx` - Explicit ID
 - Todoist URL - Paste directly from the web app (e.g., `https://app.todoist.com/app/task/buy-milk-8Jx4mVr72kPn3QwB` or `https://app.todoist.com/app/project/work-2pN7vKx49mRq6YhT`)
 
-Some commands require `id:` or URL refs (name lookup unavailable): `task uncomplete`, `section archive/unarchive/update/delete/browse`, `comment update/delete/browse`, `notification view/accept/reject`.
+Some commands require `id:` or URL refs (name lookup unavailable): `task uncomplete`, `section update/delete/browse`, `comment update/delete/browse`, `notification view/accept/reject`. `section archive/unarchive` take a name only with `--project`, and `unarchive` then matches among that project's archived sections.
 
 Reminder commands that take an ID (`reminder get/update/delete`, `reminder location get/update/delete`) only accept `id:xxx` or raw IDs — URLs are not supported for reminders.
+
+A workspace project you can open but haven't joined can be read by `id:xxx`, raw ID or URL (not by name) without joining it: `task list --project`, `project view/browse/collaborators/progress/health/activity-stats`, `section list`, `comment list --project`, `completed --project` and `activity --project`. `task list --project` can't combine it with filter flags (`--priority`, `--label`, `--due`, `--filter` and so on), since filter search only covers joined projects. Other commands on it need `td project join` first.
 
 ## Commands
 
@@ -126,6 +132,10 @@ td completed list --since 2024-01-01 --until 2024-01-31
 td completed list --search "meeting notes"
 td activity --type task --event completed
 ```
+
+`td today` and `td upcoming` date tasks by the account's time zone and list them the way the Todoist apps' Today and Upcoming do: by day, oldest first, all-day tasks before timed ones, then priority, deadline and the order set by hand. `--json` and `--ndjson` keep the same order. Each page is sorted on its own, so pages fetched with `--cursor` don't join into one order: use `--all` when there are more tasks than the limit.
+
+`td activity --since` and `--until` take whole days (YYYY-MM-DD) in the account's time zone, and `--until` includes its own day: `--since 2025-01-10 --until 2025-01-10` is all of 10 January. A range can cover up to 365 days; `--until` before `--since`, or a longer range, fails with `INVALID_DATE_RANGE` without fetching any activity.
 
 ### Tasks
 ```bash
@@ -152,9 +162,26 @@ Choosing between `task add` and `task quickadd`:
 - The top-level `td add <text>` is a human shorthand for `td task quickadd` — same parser, same flag surface (`--stdin`, `--json`, `--dry-run`). Agents should prefer `td task quickadd` / `qa` for discoverability alongside the other task subcommands.
 - `--due` on `task add` / `task update` is **sent verbatim** to the API as `due_string` — the CLI does not parse or rewrite it. The server's `due_string` parser handles simple inputs ("2026-06-01", "tomorrow", "every Monday") but does **not** unpack some more complex clauses (i.e. `starting <date>`).
 
+Creating many tasks at once (`td task add-many`):
+- Use it instead of repeated `td task add` calls when turning a document, meeting notes or a plan into tasks: one command creates the tasks, their sections and subtasks, in a single Sync request (split into requests of 100 commands for longer lists).
+- Input is a JSON array of tasks from `--stdin` or `--file <path>`. Each task takes `content` (required), `description`, `due`, `deadline` (YYYY-MM-DD), `priority` (p1–p4), `labels` (array), `duration`, `assignee`, `section`, `parent` (an existing task: `id:xxx`, a task ID or a task URL; top-level tasks only) and `subtasks` (an array of tasks). The keys mean the same as the `td task add` flags. Unknown keys are rejected, so check the spelling against `td task add-many --schema`, which prints the full JSON Schema.
+- `--project` sets the project for every task (default: Inbox); `section` and `assignee` need it. A `section` name reuses the project's section with that name (ignoring case) and creates it otherwise; subtasks always go in their parent's section.
+- The whole list is validated before anything is sent, and errors name the location (`[0].subtasks[1].priority: expected p1, p2, p3 or p4`). Preview with `--dry-run`.
+- If some items fail, the rest are still created. The command lists what failed or was skipped on stderr (subtasks of a failed parent, tasks in a section that was not created), even with `--quiet`, and exits with `PARTIAL_FAILURE`. To retry, re-run only the failed and skipped items, keeping skipped subtasks nested under their failed parent, so nothing is created twice. A failed subtask whose parent was created goes back in with `"parent": "id:<parent ID>"` (the ID is shown with the failure, and as `parentId` in `--json`), so it is not added at the top level. `--json` returns `{ projectId, sections, tasks, failures }`; each failure has its input `path` and a `status`: `failed`, `skipped`, or `unknown` when the request holding it failed after it was sent, so the item may already exist (check the project before re-running it). `--quiet` prints the created task IDs.
+
+```bash
+td task add-many --project "Launch" --stdin <<'EOF'
+[{"content": "Book venue", "section": "Planning", "due": "friday", "subtasks": [{"content": "Get quotes"}]},
+ {"content": "Draft brief", "priority": "p2", "labels": ["writing"]}]
+EOF
+td task add-many --project "Launch" --file tasks.json --dry-run
+td task add-many --schema
+```
+
 Useful task flags:
 - `--stdin` on `task add` reads the task description from stdin; on `task quickadd` (and the top-level `td add`) it reads the full natural-language text from stdin.
 - `--parent`, `--section`, `--project`, `--workspace`, `--assignee`, `--labels`, `--due`, `--deadline`, `--duration`, and `--priority` cover most task workflows.
+- `--labels` takes bare label names (`--labels "urgent,review"`). The `@` prefix is display-only quickadd syntax, not part of a stored label name; a leading `@` on a `--labels` value is stripped automatically, so `@urgent` and `urgent` resolve to the same label.
 - `td task complete --forever` stops recurrence; `td task update --no-due` clears the due date, `--no-deadline` clears deadlines, and `--no-labels` removes all labels; `td task move --no-parent` and `--no-section` detach from hierarchy.
 - `--include-children` on `task view` lists up to 25 direct subtasks, each flagged with whether it has subtasks of its own. **A dated parent can hide an undated subtask that no date filter will surface, so check this before assuming a task is a leaf** rather than guessing. Past 25, page the rest with `td task list --parent id:<id> --all`. Under `--json` it merges `childCount`, `children`, `hasMoreChildren` and `childrenError` into the task object; `childrenError` means the listing is incomplete, not empty.
 
@@ -168,12 +195,16 @@ td project view "Roadmap" --raw                          # don't render the desc
 td project view "Roadmap" --include-children             # list direct sub-projects, flagging ones that nest further
 td project collaborators "Roadmap"
 td project create --name "New Project" --color blue
+td project create --name "Trips" --icon airplane          # icon names are listed in --help
 td project create --name "New Project" --description "Quarterly OKRs"
 td project create --name "Imported" --stdin              # read the description from stdin
 td project update "Roadmap" --description "Updated scope"
 td project update "Roadmap" --favorite
+td project update "Roadmap" --view-style table          # list, board, calendar, or table
 td project update "Roadmap" --folder "Engineering"
 td project update "Roadmap" --no-folder
+td project update "Roadmap" --icon lightbulb
+td project update "Roadmap" --no-icon                   # back to the default # icon
 td project update "Roadmap" --parent "Engineering"
 td project update "Roadmap" --no-parent
 td project update "Roadmap" --parent "Engineering" --json
@@ -196,7 +227,6 @@ td project share "Team Plan" bob@example.com --role guest --auto-invite
 td project delete "Roadmap" --yes
 td project progress "Roadmap"
 td project health "Roadmap"
-td project health-context "Roadmap"
 td project activity-stats "Roadmap" --weeks 4 --include-weekly
 td project analyze-health "Roadmap"
 td project archived-count --workspace "Acme"
@@ -242,6 +272,8 @@ td filter create --name "Urgent work" --query "p1 & #Work" --description "Everyt
 td filter update "Urgent work" --query "p1 & #Work & today"
 td filter update "Urgent work" --description "Updated scope"     # description-only update
 td filter update "Urgent work" --no-description                  # clear the description
+td filter create --name "Team" --query "p1 | p2" --view-style board --group-by assignee --sort priority
+td filter update "Team" --view-style list --group-by none         # change only how the filter is shown
 td filter delete "Urgent work" --yes
 td filter browse "Urgent work"
 
@@ -259,7 +291,10 @@ td section reorder "Review" --project "Roadmap" --after "In Progress"
 td section reorder --section "Review" --project "Roadmap" --position 0 --dry-run
 td section reorder "Review" --project "Roadmap" --position 2 --json
 td section archive id:123
+td section archive "Done" --project "Roadmap"             # by name, among the project's sections
+td section archived "Roadmap"                             # list a project's archived sections
 td section unarchive id:123
+td section unarchive "Q3 planning" --project "Roadmap"   # by name, among its archived sections
 td section delete id:123 --yes
 td section browse id:123
 ```
@@ -267,6 +302,8 @@ td section browse id:123
 Saved filters can contain multiple comma-separated queries, each displayed as a separate filter section. `td filter view` preserves those sections and applies `--limit` to each one. Under `--json`, multi-section filters return `{ sections: [{ query, results, nextCursor }] }`; under `--ndjson`, each line is one section with the same fields. Because each section has its own pagination cursor, use `--all` instead of `--cursor` for multi-section filters.
 
 `td filter view` orders tasks the way the Todoist apps do: it applies the sorting saved on that filter's view, and falls back to Todoist's default hierarchy (priority, then date, then deadline, then project and task order; date first for filters that query dates). `--sort` overrides it with `default`, `priority`, `date`, `deadline`, `date-added`, `name`, `project`, `assignee`, `workspace`, or `none` for the raw API order, and `--sort-order asc|desc` sets the direction of whichever field is in play (`default` and `none` have no direction). Sorting is applied to the tasks that were fetched, so pair it with `--all` when a filter has more results than the limit.
+
+`td filter create` and `td filter update` save how the filter looks in the Todoist apps: `--view-style list|board|calendar|table`, `--group-by` (`date`, `date-added`, `deadline`, `priority`, `label`, `project`, `assignee`, `workspace`, or `none` to remove grouping), `--sort` (the same fields as `filter view --sort` except `none`) and `--sort-order asc|desc`. A saved sort is what `td filter view` then applies. `--sort` alone also saves that field's usual direction (desc for priority, asc otherwise); `--sort-order` alone sets the direction of the saved sort and keeps its field; `--sort default` has no direction and rejects `--sort-order`. Flags left out keep their saved value, and `filter update` accepts view flags with no other change. `filter create` saves the filter and its view in one request. If the API refuses the view (`calendar` on a free plan fails with `PREMIUM_REQUIRED`), the filter is deleted again and nothing is created. If the view fails for another reason, the error names the created filter: don't run create again, use the `td filter update id:...` command from its hint. If `filter update` saves only the filter change or only the view, the error says which, and gives the filter's ID, since a rename may already have gone through. View settings are per user: they change only your own view, even for filters over shared projects.
 
 Shared labels can appear in `td label list` and `td label view`, but standard update and delete actions only work for labels with IDs. Use `td label rename-shared` and `td label remove-shared` for shared labels.
 
@@ -287,8 +324,11 @@ td attachment view "https://files.todoist.com/..."
 td notification list --unread
 td notification view id:123
 td notification accept id:123
+td notification accept id:123 --dry-run
 td notification reject id:123
 td notification read --all --yes
+td notification read --all --dry-run
+td notification unread id:123 --json
 
 td reminder list "Plan sprint"
 td reminder list --type time
@@ -356,24 +396,38 @@ td apps update id:9909 --add-oauth-redirect https://example.com/callback
 td apps update id:9909 --remove-oauth-redirect https://example.com/callback --yes
 td apps update id:9909 --set-webhook-url https://example.com/webhook
 td apps update id:9909 --name "My App" --description "New blurb" --set-webhook-url https://example.com/webhook
+td apps update id:9909 --client-type public
+td apps update id:9909 --icon ./icon.png
+td apps update id:9909 --icon ./icon-60.png --icon-size small
+td apps reset-secret id:9909 --yes
+td apps reset-secret id:9909 --yes --json
+td apps reset-verification-token id:9909 --yes
 td apps delete id:9909 --yes
 ```
 
-The `apps` command surface manages the user's registered Todoist developer apps (integrations). All `apps` subcommands require the `dev:app_console` OAuth scope — re-run `td auth login --additional-scopes=app-management` to grant it. Without the scope, calls fail with a `MISSING_SCOPE` error pointing at the same hint.
+The `apps` command surface manages the user's registered Todoist developer apps (integrations). All `apps` subcommands require the `dev:app_console` OAuth scope — re-run `td auth login --additional-scopes=app-management` to grant it. Without the scope, calls fail with a `MISSING_SCOPE` error pointing at the same hint. A `--read-only` login gets `dev:app_console:read` instead: `td apps list` and `td apps view` work, but `td apps view --include-secrets` fails with `READ_ONLY` before any API call (the read-only scope cannot read an app's client secret, verification token or test token), and the write subcommands are refused as for any read-only login.
 
-`td apps list` plain output leads with the display name and follows it with `(id:N)` (self-describing in `--accessible` mode), then an indented `Client ID: <client_id>` line, then the description. `--json` / `--ndjson` dump the full app payload (id, clientId, displayName, status, userId, createdAt, serviceUrl, oauthRedirectUri, description, icons, appTokenScopes).
+`td apps list` plain output leads with the display name and follows it with `(id:N)` (self-describing in `--accessible` mode), then an indented `Client ID: <client_id> · Client type: <confidential|public>` line, then the description. `--json` / `--ndjson` dump the full app payload (id, clientId, displayName, status, userId, createdAt, serviceUrl, oauthRedirectUri, description, icons, appTokenScopes, clientType).
 
-`td apps view <ref>` accepts a name (fuzzy/case-insensitive), `id:N`, or a raw numeric id. Plain output shows display name as a header, then a labelled key/value block (id, status, users, created date, service URL, OAuth redirect, token scopes, icon URL, client id) followed by the description. Webhook configuration is always fetched (`getAppWebhook` — callback URL is user-supplied, not a secret). When the app has UI extensions, a `UI extensions:` section lists each one as `<name> (<type>[: <sub-type>])` (type is `context-menu`/`composer`/`settings`; sub-type is the `context-menu` context `project`/`task` or the `composer` location `task`/`comment`), followed by an `Install URL:` line (`https://app.todoist.com/app/install/<distribution_token>`) — the link shared so others can install the integration. In `--json` / `--ndjson` the payload always carries `uiExtensions`, `distributionToken`, and `installUrl` (the last is `null` when there are no UI extensions). When `--include-secrets` is set, the command additionally fetches the app's secrets (`client_secret`), verification token, and test token.
+`td apps view <ref>` accepts a name (fuzzy/case-insensitive), `id:N`, or a raw numeric id. Plain output shows display name as a header, then a labelled key/value block (id, status, users, created date, service URL, OAuth redirect, token scopes, icon URL, client id, client type) followed by the description. Webhook configuration is always fetched (`getAppWebhook` — callback URL is user-supplied, not a secret). When the app has UI extensions, a `UI extensions:` section lists each one as `<name> (<type>[: <sub-type>])` (type is `context-menu`/`composer`/`settings`; sub-type is the `context-menu` context `project`/`task` or the `composer` location `task`/`comment`), followed by an `Install URL:` line (`https://app.todoist.com/app/install/<distribution_token>`) — the link shared so others can install the integration. In `--json` / `--ndjson` the payload always carries `uiExtensions`, `distributionToken`, and `installUrl` (the last is `null` when there are no UI extensions). When `--include-secrets` is set, the command additionally fetches the app's secrets (`client_secret`), verification token, and test token.
 
-All `td apps update` flags combine in a single invocation, which performs up to two API calls: an app-record patch (`updateApp`, carrying any of display name, description, OAuth redirect URIs) followed by a webhook URL swap (`updateAppWebhook`, a separate endpoint). The record patch runs first; if it succeeds and the webhook call then fails, the record change stays persisted (no rollback). Passing no flags errors with `NO_CHANGES`. The only mutually-exclusive pair is `--add-oauth-redirect` + `--remove-oauth-redirect` (they read-modify-write the same field) → `CONFLICTING_OPTIONS`.
+All `td apps update` flags combine in a single invocation, which performs up to three API calls, in this order: an app-record patch (`updateApp`, carrying any of display name, description, OAuth redirect URIs, client type), an icon upload (`uploadAppIcon`), and a webhook URL swap (`updateAppWebhook`, a separate endpoint). If a later call fails, the earlier changes stay persisted (no rollback). Passing no flags errors with `NO_CHANGES`. The only mutually-exclusive pair is `--add-oauth-redirect` + `--remove-oauth-redirect` (they read-modify-write the same field) → `CONFLICTING_OPTIONS`.
 
 `--name <name>` sets the app's display name (SDK `displayName`) and `--description <description>` sets its description; an empty `--description ""` clears the description, while an empty/whitespace `--name` is rejected with `INVALID_OPTIONS`.
 
-`--add-oauth-redirect <url>` appends an OAuth redirect URI to the app, and `--remove-oauth-redirect <url>` takes one off (requires `--yes` to actually mutate, like `td task delete`). The URI is validated before any API call: `https://<host>`, `http(s)://localhost[:port][/path]`, `http(s)://127.0.0.1[:port][/path]`, or a custom-scheme URI (e.g. `myapp://callback`) are accepted; `javascript`, `data`, `file`, `vbscript`, and `ftp` custom schemes are rejected. Removals skip validation so users can clean up legacy malformed URIs. Adding a URI already set on the app fails with `ALREADY_EXISTS`; removing a URI that isn't on the app is a no-op (message, no API call). A real removal gates the whole invocation: without `--yes` nothing is performed (plain output prints a batch "would update" preview; `--json` throws `CONFIRMATION_REQUIRED`), so any name/description/webhook change in the same command is withheld too.
+`--add-oauth-redirect <url>` appends an OAuth redirect URI to the app, and `--remove-oauth-redirect <url>` takes one off (requires `--yes` to actually mutate, like `td task delete`). The URI is validated before any API call: `https://<host>`, `http(s)://localhost[:port][/path]`, `http(s)://127.0.0.1[:port][/path]`, or a custom-scheme URI (e.g. `myapp://callback`) are accepted; `javascript`, `data`, `file`, `vbscript`, and `ftp` custom schemes are rejected. Removals skip validation so users can clean up legacy malformed URIs. Adding a URI already set on the app fails with `ALREADY_EXISTS`; removing a URI that isn't on the app is a no-op (message, no API call). A real removal gates the whole invocation: without `--yes` nothing is performed (plain output prints a batch "would update" preview; `--json` throws `CONFIRMATION_REQUIRED`), so any name/description/icon/webhook change in the same command is withheld too.
 
 `--set-webhook-url <url>` swaps the callback URL on the app's existing webhook. The webhook holds a single URL, so this is a straight set; the current webhook's event list and version are read (`getAppWebhook`) and preserved — only the URL changes. It errors with `NO_WEBHOOK` if the app has no webhook configured yet (a webhook must exist before its URL can be changed, since creating one needs an event list). The URL must be a public `https://<host>` URL. Setting the URL to the value already configured is a no-op (message, no API call).
 
-`--dry-run` prints one combined preview of every pending change. `--json` output shape depends on which surfaces the flags touched: a lone app-record change emits the bare app object, a lone webhook change emits the bare webhook object, and touching both emits `{ "app": <app>, "webhook": <webhook> }`.
+`--client-type confidential|public` sets the app's OAuth client type. A `confidential` app (a server that can keep a secret) must send its client secret when it exchanges an authorization code. A `public` app (native app, browser extension, CLI) cannot keep a secret: it must use PKCE and exchanges codes with the `code_verifier` alone, and a code obtained without PKCE is rejected. Pick the type that matches how the app logs users in, since the wrong one breaks its OAuth flow. The client secret is kept when switching to `public`, so switching back needs no new secret. Any other value is `INVALID_OPTIONS`; setting the current type is a no-op (message, no API call). Apps registered dynamically (DCR/CIMD) cannot change type: the API rejects it. The type appears as `clientType` in `td apps view --json` and `td apps update --json`.
+
+`--icon <path>` uploads a local PNG or JPEG (`.png`, `.jpg`, `.jpeg`) as the app's icon. Apps have three independent icon slots, picked with `--icon-size`: `small` (60×60, max 8KB), `medium` (300×300, max 300KB — the default when `--icon-size` is omitted, and the one the web app console sets), and `large` (600×600, max 500KB). Uploading to one slot does not fill the others. The extension and file size are checked before any API call (`INVALID_TYPE` / `FILE_TOO_LARGE`; a missing file is `FILE_NOT_FOUND`); exact pixel dimensions are checked by the server, which rejects a mismatch. `--icon-size` without `--icon` is `INVALID_OPTIONS`. An upload is never treated as a no-op, since the new file can't be compared with the stored icon. The resulting URLs appear as `iconSm` / `iconMd` / `iconLg` in `td apps view --json`.
+
+`--dry-run` prints one combined preview of every pending change. `--json` output shape depends on which surfaces the flags touched: a lone app change (record fields and/or `--icon`) emits the bare app object, a lone webhook change emits the bare webhook object, and touching both emits `{ "app": <app>, "webhook": <webhook> }`.
+
+`td apps reset-secret <ref>` replaces an app's OAuth client secret (resolved by name, `id:N`, or raw numeric id) and prints the new one. **This is destructive: the current secret stops working immediately, with no overlap period, so every service that uses it breaks until it is updated with the new secret. Always confirm with the user that they are sure before running with `--yes`.** Only the app's owner can reset it. Without `--yes` the command prints a `Would reset the client secret for: …` preview with that warning and resets nothing; `--dry-run` prints the standard dry-run preview, or under `--json` a `{ status: "preview", command, messages }` envelope. After the reset (`resetAppClientSecret`) it reads the new secret back (`getAppSecrets`) and prints the client id and new client secret. `--json` emits the app (the same fields as `td apps update --json`) plus a top-level `clientSecret`, the key `td apps view --json --include-secrets` uses; `--quiet` prints only the new secret, for scripting. Under `--json` or `--quiet`, a missing `--yes` (without `--dry-run`) throws `CONFIRMATION_REQUIRED` before any API call, so a script never captures the preview as output. If the reset succeeds but reading the new secret fails, the command exits with `PARTIAL_FAILURE`: the secret has already been rotated, so **do not run it again** (that would rotate it a second time); read the new value with `td apps view <ref> --include-secrets`.
+
+`td apps reset-verification-token <ref>` replaces an app's verification token (resolved by name, `id:N`, or raw numeric id) and prints the new one. Todoist signs the requests it sends to the app's UI extensions with this token. **This is destructive: the current token stops working immediately, with no overlap period, so every service that checks those signatures rejects Todoist's requests until it is updated with the new token. Always confirm with the user that they are sure before running with `--yes`.** Only the app's owner can reset it. Without `--yes` the command prints a `Would reset the verification token for: …` preview with that warning and resets nothing; `--dry-run` prints the standard dry-run preview, or under `--json` a `{ status: "preview", command, messages }` envelope. The reset (`resetAppVerificationToken`) returns the new token directly, so there is no separate read-back step. `--json` emits the app (the same fields as `td apps update --json`) plus a top-level `verificationToken`, the key `td apps view --json --include-secrets` uses; `--quiet` prints only the new token, for scripting. Under `--json` or `--quiet`, a missing `--yes` (without `--dry-run`) throws `CONFIRMATION_REQUIRED` before any API call, so a script never captures the preview as output.
 
 `td apps delete <ref>` deletes a registered app (resolved by name, `id:N`, or raw numeric id). **This is destructive and irreversible: deleting an app immediately breaks it for everyone who uses it — any user who authorized the integration loses access, and the app cannot be restored. Always confirm with the user that they are sure before running with `--yes`.** It requires `--yes` to actually delete; without it the command prints a `Would delete app: …` preview and makes no API call (same convention as `td folder delete` / `td workspace delete`). `--dry-run` prints the standard dry-run preview.
 
@@ -392,15 +446,50 @@ The `billing` command surface is **read-only** and requires the `billing` OAuth 
 
 `td billing subscription` (the default subcommand) shows the current plan, status, activation method, expiration date, plan price, invoice credit balance, and billing-portal URLs when present. `td billing plan` shows Pro plan status, downgrade date, and the per-cycle price list. `td billing prices` lists available Pro and Teams prices by billing cycle. `td billing pricing` shows current and legacy pricing keyed by version; `--formatted` returns localized price strings instead of minor-unit numbers.
 
+### Extensions
+
+An extension is an executable named `td-<name>` that td runs as `td <name> ...`. It can be written in any language; the contract is the process boundary, not a JavaScript API.
+
+```bash
+td extension create goals              # scaffold one (--template bash|node)
+td extension install owner/td-goals    # from a GitHub release or a clone
+td extension install --pin v0.3.0 owner/td-goals
+td extension install ./td-scratch      # a local directory, symlinked, for development
+td extension list                      # --json for the full record of each one
+td extension upgrade --all             # --dry-run to preview; --force to pass a pin
+td extension remove goals              # --force for a clone with uncommitted changes
+td extension exec goals list --json    # bypass the built-in commands entirely
+```
+
+Two rules matter when calling one:
+
+- Everything after the extension name is passed through untouched. `td goals --json` is `--json` for `goals`, not for td. Global flags only apply before the name: `td --user alice goals list`.
+- td exits with the extension's exit code.
+
+An extension is not reviewed or endorsed by Todoist, and runs with the user's own permissions.
+
 ### Settings, Stats, And Utilities
+`td status` shows, sets or clears your shared status (apps that read it, such as Comms, show it too). A status needs a message, an emoji or both: leave the message out for an emoji-only status. The message is 1 to 80 characters. `--until` takes YYYY-MM-DD, YYYY-MM-DDTHH:MM (local time) or a full ISO 8601 timestamp; `--for` takes 30m, 2h, 1d or 1h30m, and the two conflict. `--pause-notifications` is stored on the status but only takes effect in apps that read it (Comms, and Todoist for push and email; in the Todoist Android app only the morning and evening pushes). `--pause-activity` is separate: it stops your Karma changing and protects your streaks while the status is active, and does not silence notifications. `status set` replaces the fields this CLI supports: an omitted message, emoji, expiration or pause flag clears that value, while other fields and effects are preserved. The command `status set --dry-run --json` prints a preview without setting anything.
 ```bash
 td stats
 td stats goals --daily 10 --weekly 50
+td stats goals --daily 10 --dry-run
 td stats vacation --on
+td stats vacation --off --dry-run
 
 td settings view
 td settings update --timezone "America/New_York" --time-format 24 --date-format intl
+td settings update --timezone UTC --dry-run
 td settings themes
+
+td status
+td status --json
+td status --ndjson
+td status set "Deep work" --emoji 🎯 --for 2h --pause-notifications
+td status set "On holiday" --emoji 🏝️ --until 2026-10-20T09:00 --pause-activity
+td status set --emoji 🤒 --for 1d
+td status set "Away" --for 1d --dry-run
+td status clear
 
 td config view
 td config view --json

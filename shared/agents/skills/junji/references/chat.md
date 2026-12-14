@@ -1,10 +1,10 @@
 # Chat contract
 
-How a junji window chats with a human. Always-on summary lives in `SKILL.md › Chat`. Execution
+How a junji window chats with a human; this file is the whole contract. Execution
 windows that only read `.koi/run/METHOD.md` follow that file's **Report** subsection (same
 contract).
 
-Not a verb. No ADHD branding. Disk files follow `references/docs.md`, not this file.
+Not a verb. Disk files follow `references/docs.md`, not this file.
 
 ## Rules
 

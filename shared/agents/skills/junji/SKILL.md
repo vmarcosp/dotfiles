@@ -1,16 +1,15 @@
 ---
 name: junji
 description: >-
-  junji — long multi-session engineering projects (ports, migrations, large refactors, greenfield)
-  driven from an on-disk working folder (.koi/run/) with durable project home at .koi/. Twelve verbs:
-  begin, research, design, plan, grill, brief, refine, next, goal, review, iterate, consolidate. Use when
-  the user wants a phased/junji project, says "do the next task", or invokes /junji (optionally with a verb).
+  Junji: run a long multi-session engineering project (port, migration, large refactor, greenfield)
+  phase by phase from an on-disk working folder, .koi/run/. Use when the user wants a phased
+  project, says "do the next task", or invokes /junji (optionally with a verb).
 license: MIT
 user-invocable: true
 metadata:
   author: matheusps
   # x-release-please-start-version
-  version: "1.0.0-alpha.9"
+  version: "1.0.0-alpha.14"
   # x-release-please-end
 ---
 
@@ -26,21 +25,30 @@ Every decision, plan, learned fact, and the current position live in versioned r
 `.koi/run/`. A window can be thrown away and rebuilt by re-reading that folder. An autonomous driver
 can spawn a fresh process per phase: see `references/autonomous-driver.md`.
 
-## Resolve the run files before every verb
+## Run files
 
-Use the project plan that exists (`PLAN.md` or `PLAN.html`). An HTML plan has the same sections and authority. Read and edit its article directly. Each run has one plan.
+Position lives on the **board**, `.koi/run/BOARD.json`:
 
-New runs use `BOARD.json` and `NOTES.md`. In the method and verb recipes below, references to BACKLOG describe the following operations. Apply this mapping throughout the run, including in a fresh session:
+- `nextAction`: the command to run next.
+- `tasks`: the ordered phase **cards**. A card has `id` (`P0`, `P1`, …), `title`, `status` (`todo` →
+  `planning` → `building` → `sealing` → `done`), `description` (the phase's scope, then its verified
+  outcome) and optional `gated: true` for a phase that waits for a human. Keep every other field of
+  a card as it is, including `yokai`, which belongs to the driver.
 
-| Backlog operation | JSON-board run |
-| --- | --- |
-| Read or set Next action | Read or update the command string in `nextAction`. |
-| Read, append, reorder or compact phase headings and bodies | Use the ordered `tasks` array. A card has `id`, `title`, `status` (without brackets), and `description` (the entire original body). Preserve IDs when moving cards and keep all existing fields. |
-| Mark a phase gated | Set `gated: true` on the card. Record human authorization separately under the existing run rules. |
-| Read or update Carry-forward decisions | Read or edit the existing Markdown text in `NOTES.md`. |
-| Inspect or advance progress | `koi board status` shows the next action, progress and selected card. `koi board move` takes one step (`--outcome "<summary>"` from sealing, `--allow-gated` only with recorded authorization). Both read `.koi/run/BOARD.json` from the repo root; `--board <path>` goes before the subcommand. See **Requires koi** when `koi` is missing. |
+`koi board status` prints the next action, progress and the **current card**: the one card in
+`planning` / `building` / `sealing`, else the first `todo`. `koi board move` advances the current
+card one status per call (`--outcome "<summary>"` on the move to `done`, `--allow-gated` only with
+recorded human authorization). Both read `.koi/run/BOARD.json` from the repo root; `--board <path>`
+goes before the subcommand. Every other board edit (`nextAction`, adding or reshaping cards) is a
+direct edit of the JSON.
 
-Optional `task.yokai` belongs to the driver. Preserve it during every Junji edit. Existing runs with only `BACKLOG.md` keep using the Markdown recipes and their original carry-forward section. If both board formats or both plan formats exist, surface the conflict before writing. Never initialize another format over active work.
+Carry-forward decisions live in `.koi/run/NOTES.md`. Each run has one project plan, `PLAN.md` or
+`PLAN.html`: use the one that exists; an HTML plan has the same sections and authority, and you
+edit its article directly.
+
+**Legacy run.** `.koi/run/BACKLOG.md` with no `BOARD.json`: read `references/legacy-backlog.md`
+before running any verb. Both board formats, or both plan formats, in one run is a conflict:
+surface it before writing.
 
 ## Requires koi
 
@@ -50,7 +58,7 @@ showing exactly:
 
 <!-- x-release-please-start-version -->
 ```bash
-curl --proto '=https' --tlsv1.2 -LsSf https://github.com/getkoi/koi/releases/download/v1.0.0-alpha.9/koi-installer.sh | sh
+curl --proto '=https' --tlsv1.2 -LsSf https://github.com/getkoi/koi/releases/download/v1.0.0-alpha.14/koi-installer.sh | sh
 koi setup
 ```
 <!-- x-release-please-end -->
@@ -58,8 +66,7 @@ koi setup
 Wait for the user to confirm, then re-run `koi --version` and continue. Edit `BOARD.json` card fields
 by hand only when the user explicitly declines to install koi; say that you are doing so, make the
 same targeted edits `koi board move` would make, and preserve every other field. Never install koi
-yourself, never treat silence as declining, and never fall back without asking. Legacy runs with only
-`BACKLOG.md` need no CLI.
+yourself, never treat silence as declining, and never fall back without asking.
 
 ## Project home and working folder
 
@@ -87,8 +94,8 @@ yourself, never treat silence as declining, and never fall back without asking. 
 prefs live under `.koi/run/`; optional sensors and durable Yokai settings survive at `.koi/` root. `consolidate` writes the
 deliverable to the repo's native spec home and removes **only** `.koi/run/`.
 
-**Paths are always repo-root-relative.** Never create `phases/`, `PLAN.md`, `CONTEXT.md`, `BACKLOG.md`, or
-`METHOD.md` at the repo root or at `.koi/` root. Correct: `.koi/run/phases/phase-00-….md`.
+**Every run file lives under `.koi/run/`, from the repo root**: `.koi/run/phases/phase-00-….md`,
+`.koi/run/PLAN.md`. The repo root and `.koi/` root hold none of them.
 
 Junji owns working documents and runnable verification commands in CONTEXT. It may reuse existing
 sensors but ordinary planning never requires creating them. Optional Yokai owns its settings, reviewed
@@ -100,42 +107,20 @@ fact-only lock in CONTEXT. **CONTEXT wins for execution, PLAN wins for rationale
 reads `.koi/run/CONTEXT.md`, never needs PLAN. When present, `.koi/run/DESIGN.md` is the binding visual
 contract (CONTEXT › Design contract points at it). Writing rules: `references/docs.md`.
 
-Scaffolds live in this skill's `templates/` folder. Legacy Markdown heading syntax:
-`[todo] · [planning] · [building] · [sealing] · [done]`. A phase that must not auto-run is prefixed `[gated]`.
-Ordinary headings need only status, phase ID and title. Preserve a legacy tier tag when present.
-A status rewrite drops leftover `[plain]` / `[swarm]`. Yokai's execution choices belong in its effort
-configuration, not ordinary headings.
+Scaffolds live in this skill's `templates/` folder.
 
 Two senses of "compact":
 - **Context compaction** (`/compact`): keep ONE long human session alive. A fresh window per phase makes it unnecessary.
-- **Backlog compaction**: compact finished card descriptions (or legacy backlog entries) into short verified outcomes: done by `next` every phase. **Always do this.**
+- **Card compaction**: replace a finished card's description with its short verified outcome: done by `next` every phase. **Always do this.**
 
-## Chat
+## Chat and documents
 
-How you speak to a human. Full contract: `references/chat.md`. `next` windows that only have
-METHOD follow its **Report** subsection.
-
-- First line: position + next action (`Next action: /junji <verb>`; in `next` also `Phase N of M — title`;
-  in `brief` also `N of M landed`).
-- Number multi-step work. Chat lists cap at 5; more → must-now vs later.
-- When something landed, one concrete win (what works, or the gate result).
-- Tangents last. Errors are cause + fix.
-- No preamble, recap, or closing pleasantries. Time estimates only when a human is waiting: never on phases.
-- Grill: whole frontier, numbered, recommended answers. If a round would exceed ~5, ADR-worthy first.
-  Full explain when asked; confirm destructive work; halt on a red gate. Do not collapse grill to one question.
-- Brief: first line `N of M landed. Next action:`; then Shipped / Use · Check / Watch in plain language.
-  Writes nothing. Full shape: `references/chat.md` › Brief.
-
-## Documents
-
-Types are fixed. Full rules: `references/docs.md`.
-
-| File | Type |
-|---|---|
-| `PLAN.md` or `PLAN.html` | explanation (why) |
-| `CONTEXT.md`, `BOARD.json`, `NOTES.md`, legacy `BACKLOG.md`, `DESIGN.md`, research/design/review notes | reference (facts) |
-| `METHOD.md`, phase plan | how-to |
-| consolidate deliverable | host outline; default = explanation + locked facts, not a changelog |
+- **Chat.** Before the first message to a human, read `references/chat.md`. Its core: the first
+  line is position + next action (`Next action: /junji <verb>`), then the win or the ask. `next`
+  windows that only have METHOD follow its **Report** subsection, the same contract.
+- **Documents.** Before writing a working-folder file, read `references/docs.md`. Each file has
+  one fixed type: explanation (PLAN), reference (CONTEXT, the board, notes), or how-to (METHOD,
+  phase plans).
 
 ## Verbs
 
@@ -146,61 +131,52 @@ Types are fixed. Full rules: `references/docs.md`.
 | `design` | Optional visual / experiential contract → `DESIGN.md`; follows Skills for `design` | [verbs/design.md](verbs/design.md) |
 | `plan` | Reason + grill → PLAN.md or PLAN.html, verification bar, CONTEXT | [verbs/plan.md](verbs/plan.md) |
 | `grill` | Extra grilling pass on demand (does not advance Next action) | [verbs/grill.md](verbs/grill.md) |
-| `brief` | Chat-only product briefing from `[done]` phases (does not advance Next action) | [verbs/brief.md](verbs/brief.md) |
-| `refine` | Decompose / reshape the phase list in the active board | [verbs/refine.md](verbs/refine.md) |
+| `brief` | Chat-only product briefing from `done` phases (does not advance Next action) | [verbs/brief.md](verbs/brief.md) |
+| `refine` | Decompose / reshape the phase cards on the board | [verbs/refine.md](verbs/refine.md) |
 | `next` | Run one phase end to end (`--subagent` delegates it) | [verbs/next.md](verbs/next.md) |
 | `goal` | On demand: a harness goal runs `next --subagent` one phase at a time; `--review` alternates it with `review` (does not advance Next action) | [verbs/goal.md](verbs/goal.md) |
 | `review` | On demand: review the PR diff against base + spec → `reviews/review-NN.md`; Critical/Required become fix phases (`--subagent` delegates it) | [verbs/review.md](verbs/review.md) |
-| `iterate` | After all phases `[done]`, grill a delta and append already-specced phases | [verbs/iterate.md](verbs/iterate.md) |
+| `iterate` | After all phases `done`, grill a delta and append already-specced phases | [verbs/iterate.md](verbs/iterate.md) |
 | `consolidate` | Collapse `.koi/run/` into one repo-native deliverable | [verbs/consolidate.md](verbs/consolidate.md) |
 
 Driver loop / harnesses / recovery (not a verb): [references/autonomous-driver.md](references/autonomous-driver.md).
 
 ## Dispatch
 
-Parse the first argument as the verb (table above). Tokens after the verb are **verb options**: `--name`,
-no value, except `goal`'s `--until` and `review`'s `--base`, which take the next token. `--until=p4`
-and `--base=main` are unknown options. The verb reference defines which options exist. An unknown
-option, a repeated option, or `--until` / `--base` with no value stops the verb and names the token;
-do not run the steps. "Do the next task" is bare `next` (no options). `next` defines `--subagent`.
-`plan` accepts `--html` at creation. `goal` defines `--until`, `--allow-gated`, and `--review`. `review` defines `--base` and `--subagent`.
-- No verb and `.koi/run/` is absent, or holds only an `init` stub (neither BOARD.json nor BACKLOG.md exists) → **`begin`**.
-- No verb but the user said "do the next task" (or similar) → **`next`**.
-- No verb otherwise → read the active board’s next action and run (or confirm) the verb it names.
-  That pointer advances `begin → plan → refine → next … → (iterate → next …)* → consolidate`
-  (`research`, `design`, `grill`, `brief`, and `goal` never move it; `iterate` never occupies it and moves it only
-  `consolidate → next`; `review` never occupies it and sets it to `next` only on Request changes).
+Parse the first argument as the verb (table above).
+
+- No verb and `.koi/run/` is absent, or holds no board yet → **`begin`**.
+- No verb but the user said "do the next task" (or similar) → **`next`**, with no options.
+- No verb otherwise → read the board's `nextAction` and run (or confirm) the verb it names.
+  That pointer advances `begin → plan → refine → next … → (iterate → next …)* → consolidate`.
+  `research`, `design`, `grill`, `brief` and `goal` leave it alone; `iterate` and `review` set it
+  to `/junji next` when they append phases.
 - Ambiguous → ask which verb in one line, listing the twelve.
+
+**Options.** Tokens after the verb are verb options, and each verb reference lists its own. An
+option is `--name` with no value; only `goal --until <phase>` and `review --base <ref>` take the
+next token as their value. Stop the verb and name the token, before running any step, on: an
+option the verb does not list, a repeated option, the `=` form (`--until=p4`, `--base=main`), or
+`--until` / `--base` with no value.
 
 Then **read that verb's reference and follow it.**
 
-The working folder is always `.koi/run/` at the repo root. `begin` needs `koi` (see **Requires koi**) but not Yokai, is idempotent, and never touches Yokai settings or existing sensors.
+`begin` needs `koi` (see **Requires koi**) but not Yokai, is idempotent, and leaves Yokai settings
+and existing sensors as they are.
 
 ## Rules
 
-- Stages don't collapse: `begin` scaffolds METHOD, BOARD, and NOTES then surveys (facts only, including Skill scout into
-  `CONTEXT.md › Skills`), optional `research` gathers cited notes, optional `design` synthesizes the
-  visual contract (follows Skills for `design`), `plan`/`grill` think, `refine` shapes the phase list,
-  `next` executes one phase (Must skills whose *when* matches; `--subagent` delegates that phase to one
-  isolated child), optional `goal` asks the harness for a long-running goal that repeats that child and
-  does not run phases in this window, optional `review` reads the PR diff against base and spec and
-  schedules Critical/Required findings as ordinary fix phases (never product code, never `FEEDBACK.md`),
-  `iterate` grills a post-execution delta onto the backlog, optional
-  `brief` returns a chat-only product briefing (writes nothing). The Next-action pointer tracks where you are.
-- One phase per `next`. Never start the following phase.
+- Stages stay separate: each verb does its own stage (table above) and stops. The next-action
+  pointer tracks where you are.
+- One phase per `next`. The following phase belongs to the next window.
 - The project plan, `CONTEXT.md`, and `METHOD.md` are stable (PLAN/CONTEXT move only when a decision
-  changes); progress lives in the active board, carry-forward notes and `phases/`. Never create those files at the repo root
-  or `.koi/` root.
+  changes); progress lives on the board, in `NOTES.md` and in `phases/`.
 - The verification gate is sacred: never weakened to pass.
 - Encode human gates and honest verification results. Importing a plan or configuring a driver
   does not approve gated actions.
 - Honor standing overrides in `.koi/run/CONTEXT.md` verbatim (branch, push policy, scope boundaries).
-- To edit `.koi/run/CONTEXT.md`, read that file and replace a span copied from the read, including
-  whitespace and indentation. A `context-file` block shows a fresh-template span. A fence inside a
-  list is indented with that list; that indent is not in the file, so pasting the fence body as the
-  old text misses. Copy the span from the read, and use the block only while the read still shows it.
-  `skills/junji/CONTEXT.md` and `crates/yokai/CONTEXT.md` are separate documents.
+- Edit `.koi/run/CONTEXT.md` per `references/docs.md` › Editing `.koi/run/CONTEXT.md`: read the
+  file, then replace a span copied from that read.
 - When `.koi/run/DESIGN.md` exists, human-facing work must obey it (same weight as Locked decisions).
-- Honor `CONTEXT.md › Skills` Must rows for the current role (*when* matching). Do not load Available
-  on `next` / coder / judge / seal. In-repo `SKILL.md` only: never user-global plugins.
-- Chat like `references/chat.md`. Write working-folder files per `references/docs.md`.
+- Honor `CONTEXT.md › Skills` Must rows for the current role (*when* matching). On `next` / coder /
+  judge / seal, Must rows are the only skills loaded, and they are in-repo `SKILL.md` files.

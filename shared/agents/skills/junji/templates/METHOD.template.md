@@ -1,61 +1,76 @@
 # Method
 
 **How-to: the recipe for "do the next task."** Stable: copied verbatim by `begin`, never edited per
-phase. Project facts live in `.koi/run/CONTEXT.md`; position lives in the active board under `.koi/run/`.
+phase. Project facts live in `.koi/run/CONTEXT.md`; position lives on the board, `.koi/run/BOARD.json`.
 
 > The filesystem is the durable memory. The context window is a disposable cache.
 > Write every decision, plan, and learning to `.koi/run/` *before* the window ends.
-> Skill files live under `.koi/run/`; sensors live under `.koi/sensors/`. Never create `phases/`, `PLAN.md`,
-> `CONTEXT.md`, `BACKLOG.md`, or `sensors/` at the repo root.
+> Run files live under `.koi/run/` and sensors under `.koi/sensors/`, both from the repo root.
 
 This file governs the **execution** loop. Getting here is `begin` (scaffold) → `plan` (write
-the project plan and define the verification bar) → `refine` (decompose the plan into the phase list
-below); from then on every "do the next task" runs `next`. After every phase is `[done]`, a human may
-`/junji iterate` to grill more work onto the backlog, then `next` again.
+the project plan and define the verification bar) → `refine` (decompose the plan into phase cards);
+from then on every "do the next task" runs `next`. After every phase is `done`, a human may
+`/junji iterate` to grill more work onto the board, then `next` again.
 
-## Working files for this run
+## The board
 
-Use `BOARD.json` when present. References below to backlog headings mean cards in its ordered `tasks` array. The heading ID, title, status, optional gate, and body correspond to `id`, `title`, `status`, `gated`, and `description`. The next-action pointer is `nextAction`. Read and update carry-forward text in `NOTES.md`. Preserve all unrelated fields including `yokai`. Legacy runs use `BACKLOG.md` with its embedded notes. Use the existing `PLAN.md` or `PLAN.html`.
+`.koi/run/BOARD.json` holds the position: `nextAction`, the command to run next, and `tasks`, the
+ordered phase **cards**. A card has `id` (`P0`, `P1`, …), `title`, `status` (`todo` → `planning` →
+`building` → `sealing` → `done`), `description` (the phase's scope, then its verified outcome) and
+optional `gated: true`. Keep every other field of a card as it is, including `yokai`. Carry-forward
+decisions live in `.koi/run/NOTES.md`. The project plan is `PLAN.md` or `PLAN.html`, whichever exists.
 
-On JSON boards, use `koi board status` to inspect and `koi board move` once per completed workflow step (the `koi` CLI; both read `.koi/run/BOARD.json` from the repo root). A pending phase with an existing phase plan enters building directly. From sealing, pass `--outcome` with the verified summary. A gated move requires prior authorization and `--allow-gated`. Inspect status before retrying an interrupted call. When Yokai already recorded a step, resume from the recorded status. If `koi` is not on PATH, stop and ask the user to install it (`koi-installer.sh` from the getkoi/koi release, then `koi setup`; the junji skill shows the exact command). Edit the same fields following the steps below only if the user explicitly declines, or in an unattended driver turn that cannot ask.
+`koi board status` prints the next action, progress and the **current card**: the one card in
+`planning` / `building` / `sealing`, else the first `todo`. `koi board move` advances the current
+card one status per call; the steps below say when to call it. Both run from the repo root. After an
+interrupted call, or when Yokai already recorded a step, run `koi board status` and resume from the
+status it shows. Two cards in flight → stop and tell the human to leave only one.
+
+If `koi` is not on PATH, stop and ask the user to install it (`koi-installer.sh` from the getkoi/koi
+release, then `koi setup`; the junji skill shows the exact command). Edit the same card fields by
+hand only when the user explicitly declines, or in an unattended driver turn that cannot ask.
+
+**Legacy run.** A run with `BACKLOG.md` and no `BOARD.json` keeps its Markdown format. There a card
+is a `### [status] PN - Title` heading with its body, `[gated]` goes before the status tag, the next
+action is the `Next action` line, and the notes are the "Carry-forward decisions" section. Edit
+them by hand. When rewriting a heading, keep a tier tag (`[low]` … `[ultra]`) and drop `[plain]` /
+`[swarm]`.
 
 ## On "do the next task" (= `/junji next`)
 
-1. **Load state.** Read `.koi/run/CONTEXT.md` (including **Skills**), the active board and its carry-forward notes, and
-   this file (`.koi/run/METHOD.md`). If `.koi/run/DESIGN.md` exists (or `CONTEXT.md › Design contract`
-   names it), read it: binding for human-facing output. Pick **first_runnable**: the first
-   `[planning]` / `[building]` / `[sealing]`, else the first `[todo]`. Two in-flight tags → stop.
-   **If it is `[gated]`, stop and ask a human: do not proceed** (unless this run says gated phases are
-   pre-authorized: e.g. an explicit `yokai --allow-gated`; standing directives still apply).
-2. **Phase research.** Read the exact source files the phase names. Study idiomatic patterns for the slice. The
-   bar: faithful to current behavior AND idiomatic, clean, lint-passing.
-3. **Write the phase plan.** If status is `[building]` or `[sealing]`, or exactly one matching
-   `.koi/run/phases/phase-NN-*.md` already exists for this phase, **reuse it**: do not rewrite
-   (`iterate` writes these; the driver skips Plan when they exist). Otherwise set `[planning]`
-   (keep `[gated]` and any existing tier tag; drop `[plain]` / `[swarm]`) and
-   create it from the phase-plan template. NN is the heading number, zero-padded: `P0` →
-   `phase-00-<slug>.md`, not `phase-01`. Fill the **Explicitly out** list — it is what
-   prevents scope creep. **Approach** is a numbered recipe. If the phase ships UI and `DESIGN.md` exists,
-   cite it under constraints. If a Must row lists **plan**, follow those `SKILL.md` files while writing
-   the phase plan. Never write under repo-root `phases/`. The plan's `Status:` line points at
-   the BACKLOG heading; do not mirror tags there.
-4. **Implement.** If status is `[sealing]`, skip to step 6. Otherwise set `[building]` (keep `[gated]`
-   and any existing tier tag; drop `[plain]` / `[swarm]`; never leave a
-   reused plan as `[planning]`). On the fixed branch (see `.koi/run/CONTEXT.md › Standing overrides`), scoped
-   strictly to this phase. Obey `.koi/run/DESIGN.md` for human-facing surfaces when present. Follow
-   `CONTEXT.md › Skills` Must rows for **next** / **coder** whose *when* matches this phase (read those
-   `SKILL.md` files). Do not load Available. Do not start the next phase. Record adjacent ideas as
-   follow-ups, don't act on them.
+1. **Load state.** Read `.koi/run/CONTEXT.md` (including **Skills**), `koi board status`,
+   `.koi/run/NOTES.md`, and this file. If `.koi/run/DESIGN.md` exists (or `CONTEXT.md › Design
+   contract` names it), read it: binding for human-facing output. The phase is the current card.
+   **If it is gated, stop and ask a human** (unless this run says gated phases are pre-authorized:
+   e.g. an explicit `yokai --allow-gated`; standing directives still apply).
+2. **Phase research.** Read the exact source files the card names and the code around them. The
+   bar: faithful to current behavior AND idiomatic, clean, lint-passing. Done when, for each file
+   the phase will change, you can name the existing pattern the change follows.
+3. **Write the phase plan.** If the status is `building` or `sealing`, or exactly one
+   `.koi/run/phases/phase-NN-*.md` already exists for this phase, **reuse it** as written
+   (`iterate` and `review` write these; the driver skips Plan when one exists). Otherwise run
+   `koi board move` (→ `planning`) and create the file from the phase-plan template. NN is the card
+   number, zero-padded: `P0` → `.koi/run/phases/phase-00-<slug>.md`. Fill the **Explicitly out**
+   list: it is what prevents scope creep. **Approach** is a numbered recipe, one bounded action per
+   step. If the phase ships UI and `DESIGN.md` exists, cite it under constraints. If a Must row
+   lists **plan**, follow those `SKILL.md` files while writing the phase plan.
+4. **Implement.** If the status is `sealing`, skip to step 6. Otherwise run `koi board move` until
+   the card is `building`. Work on the fixed branch (see `.koi/run/CONTEXT.md › Standing
+   overrides`), scoped strictly to this phase. Obey `.koi/run/DESIGN.md` for human-facing surfaces
+   when present. Follow `CONTEXT.md › Skills` Must rows for **next** / **coder** whose *when*
+   matches this phase: read those `SKILL.md` files and the files they say to load. Available skills
+   stay unloaded. Record adjacent ideas as follow-ups in the phase plan; the next phase belongs to
+   the next window.
 5. **Verify.** Run every documented command in `.koi/run/CONTEXT.md › Verification bar`, from
    its documented working directory. Existing `.koi/sensors/*.sh` may be reused when they implement
    that bar; scripts are optional for manual Junji. Every command must exit 0. Never weaken the bar
-   to pass: fix the root cause or halt. Preserve failing checks and leave the phase `[building]`.
-6. **Compact the backlog.** Set `[sealing]`, then mark the phase `[done]` with a 1-2 line summary
-   (each rewrite keeps `[gated]` and any existing tier tag, and drops `[plain]` / `[swarm]`). Move anything later phases depend on into
-   "Carry-forward decisions". Trim the finished phase; keep the next
-   detailed. Add an **Outcome** section to the phase plan. Update `Next action` (`/junji next` while
-   `[todo]` or in-flight phases remain, else `/junji consolidate`). (When run unattended, make
-   carry-forward + Outcome fatter and self-contained.)
+   to pass: fix the root cause or halt. Preserve failing checks and leave the card `building`.
+6. **Compact the card.** Run `koi board move` (→ `sealing`). Move anything later phases depend on
+   into `NOTES.md`. Add an **Outcome** section to the phase plan. Then run
+   `koi board move --outcome "<1-2 line verified summary>"` (→ `done`): the summary replaces the
+   card's description, and the next action becomes `/junji consolidate` once every card is `done`.
+   (When run unattended, make the notes and the Outcome fatter and self-contained: they are the
+   only memory the next window inherits.)
 7. **Commit.** Conventional commit, honoring `.koi/run/CONTEXT.md › Standing overrides`. Open/update the
    phase PR if that is the project's flow. Before staging: put regenerable noise (deps, build outs,
    test/tool caches: e.g. `node_modules/`, `dist/`, `target/`, coverage) in `.gitignore` and do not
@@ -68,21 +83,20 @@ On JSON boards, use `koi board status` to inspect and `koi board move` once per 
 
 > **Driver split (optional).** An autonomous driver may run these steps as three acts across separate fresh
 > windows: *Plan* (1-3), *Build* (4-5, possibly a self-correction loop against the gate), *Seal*
-> (6-7). The driver writes `[planning]` / `[building]` / `[sealing]` before each act; Seal writes
-> `[done]`. The steps and the definition of done are identical; only who runs each changes.
+> (6-7). The driver records `planning` / `building` / `sealing` before each act; Seal records
+> `done`. The steps and the definition of done are identical; only who runs each changes.
 
 ## Rules
 
-- **One phase per execution.** Junji, not batched. After that phase's compact + commit, **stop**: never
-  continue to the next phase in the same window (the driver or a human starts the next turn).
-- **Never consolidate unattended.** When no `[todo]` or in-flight phases remain, set `Next action` to
-  `/junji consolidate` and stop. Do **not** run consolidate, `git rm -r .koi/run/`, or otherwise delete
-  `.koi/run/` unless a human (or an explicit `/junji consolidate` invocation) asked for that destructive
-  collapse. Adding more work after that is `/junji iterate`, not this file.
-- Keep `.koi/run/CONTEXT.md` and this file stable; churn lives in `.koi/run/BACKLOG.md` (compacted) and
-  `.koi/run/phases/`. When a locked decision does change CONTEXT, read `.koi/run/CONTEXT.md` first and
-  replace a span copied from that read, whitespace included. Do not search for a template placeholder
-  or a glossary example that the read does not show.
+- **One phase per execution.** After that phase's compact + commit, **stop**: the driver or a human
+  starts the next phase in a fresh window.
+- **Never consolidate unattended.** When every card is `done`, the next action is
+  `/junji consolidate`: stop there. Consolidate deletes `.koi/run/`, so it runs only when a human
+  (or an explicit `/junji consolidate` invocation) asks for it. Adding more work after that is
+  `/junji iterate`, not this file.
+- Keep `.koi/run/CONTEXT.md` and this file stable; churn lives on the board, in `NOTES.md` and in
+  `.koi/run/phases/`. When a locked decision does change CONTEXT, read `.koi/run/CONTEXT.md` first
+  and replace a span copied from that read, whitespace included.
 - Follow the repo's code style and commit conventions (see `.koi/run/CONTEXT.md`). Honor **Skills** Must
   rows for this act.
 - Never weaken lint/test/typecheck or any sensor to pass. Fix root causes.
@@ -107,30 +121,30 @@ The phase's Acceptance checklist is all checked AND every command in
 
 ## Definition of done (whole effort)
 
-Every phase is `[done]`, the full corpus passes the verification bar, and `consolidate` has collapsed
+Every card is `done`, the full corpus passes the verification bar, and `consolidate` has collapsed
 `.koi/run/` into the single deliverable spec (per `.koi/run/CONTEXT.md › Deliverable spec model`). Any
-`[gated]` terminal phase runs only on explicit human go-ahead.
+gated terminal phase runs only on explicit human go-ahead.
 
 ## Phase-plan template
 
 See `.koi/run/phases/`: each plan follows `phase-plan.template.md`: Outcome · Goal & scope (in /
 **Explicitly out**) · Port from · Approach (numbered) · Risks & mitigations · Tests & parity gate ·
-Acceptance checklist. Phase status lives on the BACKLOG heading, not on the plan's `Status:` line.
+Acceptance checklist. Phase status lives on the card, not on the plan's `Status:` line.
 
 ## Optional handoff to Yokai
 
 These repository files are sufficient for a driver; the Junji skill need not be installed on the
 execution machine. Prepare CONTEXT (including runnable verification commands and standing directives),
-METHOD, and a populated BACKLOG with dependency order and human gates. Phase plans may already exist.
+METHOD, and a populated board with dependency order and human gates. Phase plans may already exist.
 Run `yokai` to configure reusable settings, review and smoke-test its executable sensor gate, and
 review phase assessments before choosing whether to start. Headless execution requires this preparation in advance. No raw-goal intake is implied.
 
-Yokai keeps runtime settings and compact gate fingerprints in `.koi/yokai.yml`. Reviewed per-phase
-tier assessments and effort differences belong in `.koi/run/yokai.yml`. New or changed phase
-scope can be assessed through the helper or explicit CLI. Human-approved YAML needs no second CLI
-approval or fingerprint. Never put runtime choices in method Markdown. Junji alone does not require this mapping; ordinary headings remain unchanged
-except for progress. Preserve a legacy tier tag when present; a status rewrite drops leftover `[plain]` / `[swarm]`. Approving configuration, assessments or sensors
-does not approve `[gated]` phases. Never let automation override standing directives.
+Yokai keeps runtime settings and compact gate fingerprints in `.koi/yokai.yml`. A reviewed per-phase
+tier and reason live on the card's `yokai` object; effort differences live in `.koi/run/yokai.yml`.
+New or changed phase scope can be assessed through the helper or explicit CLI. A human-approved
+assessment needs no second CLI approval or fingerprint. Junji alone does not require one. Approving
+configuration, assessments or sensors does not approve gated phases. Standing directives bind
+automation too.
 
 Consolidation removes all of `.koi/run/`, including overrides, sessions, recovery and budget accounting.
 The rest of `.koi/` survives. Existing customized METHOD/CONTEXT copies remain authoritative; adopt

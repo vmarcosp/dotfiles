@@ -45,6 +45,7 @@ Rules:
 
 Site walkthroughs: Apple sandbox / Docker sbx / USAGE → Sandboxes.
 
+## Review and approval
 
 Bare `yokai` inspects the environment automatically and proposes needed Dockerfile changes.
 Review the proposal, then choose Approve and build. Details offers editing; jobs show live logs and Cancel. Rebuild replaces the named sandbox after confirmation. Clear environment smoke

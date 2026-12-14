@@ -5,14 +5,15 @@ note under `.koi/run/researches/`. Notes are context for `plan` and `grill`: not
 phase plan, and not the same as **phase research** inside `next` (that step only opens the files a phase
 already named).
 
-**On demand.** Optional; run zero, one, or many times (batch or sequential). Does **not** advance
-`.koi/run/BACKLOG.md › Next action`. Does not write `PLAN.md` or lock decisions into `CONTEXT.md`.
+**On demand.** Optional; run zero, one, or many times (batch or sequential). Leaves the board's
+`nextAction` as it is. Does not write `PLAN.md` or lock decisions into `CONTEXT.md`.
 
 Chat like `references/chat.md`. Write each note as **reference** (claims only) per `references/docs.md`.
 
 ## Prerequisites
 
-- Requires `.koi/run/BACKLOG.md` (a real `begin`). If missing, say so and stop: point at `/junji begin`.
+- Requires the active board: `.koi/run/BOARD.json`, else legacy `.koi/run/BACKLOG.md` (a real `begin`).
+  If neither exists, say so and stop: point at `/junji begin`.
   Do **not** scaffold the working folder from this verb.
 - Does **not** require `PLAN.md`.
 
@@ -40,7 +41,7 @@ Chat like `references/chat.md`. Write each note as **reference** (claims only) p
    `.koi/run/researches/NN-<slug>.md` (`NN` = next zero-padded sequence in that folder; `<slug>` from the
    question). Fill Question, Findings, Sources (required citations), Open gaps if any.
 
-5. **Stop.** First line: `Next action:` whatever BACKLOG already says (this verb does not move it). Then
+5. **Stop.** First line: `Next action:` as the board states it (this verb does not move it). Then
    the paths written. Do not edit PLAN/CONTEXT, do not start `plan` or `grill` unless the user asked.
 
 ## Rules

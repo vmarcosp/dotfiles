@@ -14,15 +14,148 @@
       "Bash(rm -rf :*)"
     ]
   },
-  "model": "opus[1m]",
+  "model": "sonnet",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/local/bin/aicodemetricsd",
+            "args": [
+              "hook",
+              "claude",
+              "--hook-input",
+              "stdin"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/local/bin/aicodemetricsd",
+            "args": [
+              "hook",
+              "claude",
+              "--hook-input",
+              "stdin"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/local/bin/aicodemetricsd",
+            "args": [
+              "hook",
+              "claude",
+              "--hook-input",
+              "stdin"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/local/bin/aicodemetricsd",
+            "args": [
+              "hook",
+              "claude",
+              "--hook-input",
+              "stdin"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/local/bin/aicodemetricsd",
+            "args": [
+              "hook",
+              "claude",
+              "--hook-input",
+              "stdin"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/local/bin/aicodemetricsd",
+            "args": [
+              "hook",
+              "claude",
+              "--hook-input",
+              "stdin"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/local/bin/aicodemetricsd",
+            "args": [
+              "hook",
+              "claude",
+              "--hook-input",
+              "stdin"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
   "enabledPlugins": {
     "figma@claude-plugins-official": true,
     "rust-analyzer-lsp@claude-plugins-official": true
   },
   "alwaysThinkingEnabled": false,
   "effortLevel": "medium",
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "medium"
+    },
+    "claude-sonnet-5-5": {
+      "effortLevel": "high"
+    }
+  },
   "theme": "dark-ansi",
   "editorMode": "vim",
-  "voiceEnabled": true,
-  "idleCompaction": false
+  "idleCompaction": false,
+  "agentPushNotifEnabled": true,
+  "voiceEnabled": true
 }

@@ -11,7 +11,7 @@ named fix. The fix itself is a phase, never product code written here.
 ## Spec conformance
 
 <The diff against `PLAN.md` approach and Key decisions, every `CONTEXT.md` Locked decision, the
-Verification bar (present, unweakened), `DESIGN.md` when present, and each `[done]` phase's In scope /
+Verification bar (present, unweakened), `DESIGN.md` when present, and each `done` phase's In scope /
 Explicitly out / Outcome. Claims only. A gap here is also a finding below.>
 
 ## Tests
@@ -48,7 +48,7 @@ performance · spec · tests) — finding. Fix: the move. Number them F1, F2, �
 
 ## Scheduled as
 
-<One line per fix phase: heading id, title, the finding ids it closes. Critical clusters first.
+<One line per fix phase: card id, title, the finding ids it closes. Critical clusters first.
 `_none — Approve_` when nothing was scheduled.>
 
 - P<N> `Fix: <cluster title>` — F1, F2

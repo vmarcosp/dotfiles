@@ -19,7 +19,13 @@ oversized work to the user; assessment does not rewrite the Junji backlog.
 Every Build phase is one coder and then one judge. Do not choose or record a
 plain/swarm execution mode.
 
-## Output and review
+## Scope
+
+Assess unfinished phases only, including human-gated phases without approving them.
+Never create IDs absent from BACKLOG. Report orphaned mapping entries for explicit
+cleanup; do not silently reassign them to another phase after renumbering.
+
+## Review and approval
 
 For BOARD.json runs, save the approved `model-tier` and `reason` inside the matching card’s `yokai` object. Preserve its existing fields and every other card. Keep carry-forward prose in NOTES.md. A complete mapping on a card is authoritative. A conflicting YAML phase mapping needs reconciliation before execution.
 
@@ -33,9 +39,6 @@ phases:
     reason: Changes shared session lifetime and recovery invariants.
 ```
 
-Assess unfinished phases only, including human-gated phases without approving them.
-Never create IDs absent from BACKLOG. Report orphaned mapping entries for explicit
-cleanup; do not silently reassign them to another phase after renumbering.
 Show the mapping for review before saving. After human approval through this skill,
 save tier and reason; the saved mapping is authoritative. Do not create
 `reviewed_sha256` fields or send the user through another CLI approval step.

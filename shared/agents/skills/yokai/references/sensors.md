@@ -61,12 +61,14 @@ write mode, update snapshots/lockfiles, change settings, commit or push. Keep se
 in environment preparation. Quote paths. Do not add a clean-tree sensor: temporary
 onboarding files and implementation work legitimately make the tree dirty.
 
-## Repair and review
+## Repair
 
 Keep legitimate failing checks. A replacement/removal must identify a concrete
 wrong scope, duplicate, obsolete requirement or script defect, with a reason.
 Failure alone never justifies weakening a check. Omitted scripts are retained;
 removals are explicit, separately visible and require human approval.
+
+## Review and approval
 
 For existing scripts, the Sensors screen in `yokai` offers direct review without
 an agent proposal. The human confirms command sources, coverage and prerequisites
@@ -81,7 +83,7 @@ a product failure. Fix defects through a new reviewed proposal. Preserve product
 failures and their output; the human may approve such a gate but readiness remains
 red. No sensor or review metadata is saved when approval is declined.
 
-## Shared approval with the wizard
+### Shared approval with the wizard
 
 After the human approves exact commands, smoke every temporary script in the selected environment.
 Ask for **Approve and test**, explaining that this approves saving the complete reviewed gate only

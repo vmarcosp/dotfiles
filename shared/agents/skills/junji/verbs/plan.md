@@ -18,7 +18,8 @@ Chat like `references/chat.md`. Write the project plan as **explanation** and `C
    instruct the user to `/junji design …` with references) **before** locking surface-related decisions.
    Pure backend / library / non-UI work: skip entirely.
 2. **Reason.** Work out the approach: major moving parts, how the new thing plugs in, what stays out. Form a
-   position *before* grilling it.
+   position *before* grilling it. Done when you can state the approach in a few sentences and name
+   each decision it rests on: those decisions are the grill's first frontier.
 3. **Grill.** Follow **`verbs/grill.md`** (same method as the standalone `grill` verb: frontier rounds).
    Output: **locked decisions** plus a sharpened **`.koi/run/CONTEXT.md › Language`** glossary.
 4. **Define the verification bar (load-bearing).** Objective, automatable gate that proves a phase correct
@@ -35,60 +36,17 @@ Chat like `references/chat.md`. Write the project plan as **explanation** and `C
 6. **Write the selected plan** from `templates/PLAN.template.md` as **explanation**: problem/request,
    chosen approach, reasoning & alternatives, key decisions **with rationale**, success criteria. Do not
    put execution recipes here.
-7. **Promote into `.koi/run/CONTEXT.md`.** Read the file immediately before each edit and replace a
-   span copied from that read, including whitespace and indentation. Fill what `begin` left:
+7. **Promote into `.koi/run/CONTEXT.md`**, editing per `references/docs.md` › Editing `.koi/run/CONTEXT.md`.
+   Fill what `begin` left:
    orientation, **Language** (canonicalize begin's candidates: pick terms, `_Avoid_` aliases, resolve
    conflicts), locked decisions (**fact-only**: the decision, not why), verification bar, file map,
    deliverable spec model, standing overrides, code style. **Keep `CONTEXT.md › Skills`** from Skill
    scout unless grilling settled a different Must / role assignment (then edit Skills to match the
-   lock). CONTEXT must be self-sufficient for execution.
-   These spans are in a fresh skeleton until an earlier edit replaced them. A fence inside this list
-   is indented with the list; that indent is not in the file. Use one only when the read still shows
-   the span:
+   lock). Done when no `<…>` placeholder is left in CONTEXT: it must be
+   self-sufficient for execution.
 
-   ```context-file
-   - **<Area, e.g. Architecture>:** <the decision, stated as a fact>.
-   - **<Dependencies / tooling>:** <pinned crates/libraries/versions; anything explicitly NOT used>.
-   - **<Scope boundary>:** <what stays out of scope / stays in the old system forever>.
-   - **<Integration boundary>:** <how the new thing plugs in; what the boundary contract is>.
-   ```
-
-   ```context-file
-   - **Language gates:** `<formatter --check>`, `<linter -D warnings>`, `<unit tests>`.
-   - **Repo gates:** `<lint>`, `<test>`, `<typecheck>` — all exit 0.
-   - **Commit hygiene:** `<conventional-commit format / any hooks>`.
-   ```
-
-   ```context-file
-   - **Branch:** `<the single branch all phases commit to>`.
-   - **Push policy:** <e.g. "commit locally, never push" | "push after each phase">.
-   ```
-
-   ```context-file
-   - **Port / change from:** `<exact source files and dirs the work reads and mirrors>`.
-   - **Mirror (shape only):** `<schemas/types to reproduce without changing>`.
-   - **Leave untouched:** `<what stays as-is — the boundary the project must not cross>`.
-   - **Corpus / fixtures:** `<the example inputs the verification bar runs over>`.
-   ```
-
-   ```context-file
-   - **Format:** <model name + source, e.g. "SDD — the repo's `specification` skill" | "ADR" | "RFC" |
-     "matches exemplar `<path>`" | "narrative default (no house style found)">.
-   - **Section outline (authoritative: `consolidate` follows THIS verbatim, even if the referenced
-     skill/exemplar isn't loaded):**
-     1. `<Section>` — <what belongs here>.
-     2. `<Section>` — <what belongs here>.
-     3. `<…>`
-   - **Location:** `<the repo's native spec home if it has one, e.g. docs/adr/ or rfcs/; else specs/>`.
-   - **Filename:** `<naming convention resolved to the deliverable, e.g. NNNN-<slug>.md | <slug>.md>` —
-     represents what was delivered; **never `SPECIFICATION.md`**.
-   ```
-
-   ```context-file
-   <Point to the repo's style guide and commit convention; the few rules that matter most for generated code.>
-   ```
    If the bar changes, record the actual required commands. Yokai must reconcile its executable gate
    through human review before unattended execution; Junji does not edit its configuration or receipt.
-8. **Advance the pointer & stop.** Set the board’s `nextAction` (legacy `BACKLOG.md › Next action`) to `/junji refine`. First line:
+8. **Advance the pointer & stop.** Set the board's `nextAction` to `/junji refine`. First line:
    `Next action: /junji refine`. Then the runnable verification commands. **Do not
    decompose into phases: that's `refine`.**

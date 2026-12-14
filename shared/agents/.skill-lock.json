@@ -1,26 +1,4 @@
 {
-  "version": 3,
-  "skills": {
-    "writing-great-skills": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "skillPath": "skills/productivity/writing-great-skills/SKILL.md",
-      "skillFolderHash": "c84411b360fad91b8756e60fa17fd5b5761422dd",
-      "pluginName": "mattpocock-skills",
-      "installedAt": "2026-07-10T01:58:45.074Z",
-      "updatedAt": "2026-07-10T01:58:45.074Z"
-    },
-    "nous": {
-      "source": "vtex/nous",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/vtex/nous.git",
-      "skillPath": "skills/nous/SKILL.md",
-      "skillFolderHash": "08e721e82ab7136fc8fb69bb76202f53ce86350a",
-      "installedAt": "2026-09-16T20:24:19.411Z",
-      "updatedAt": "2026-09-16T20:24:19.411Z"
-    }
-  },
   "dismissed": {
     "findSkillsPrompt": true
   },
@@ -30,12 +8,48 @@
     "codex",
     "cursor",
     "droid",
+    "fx",
     "gemini-cli",
     "github-copilot",
+    "goose",
     "kilo",
     "kimi-code-cli",
     "opencode",
+    "pi",
     "warp",
-    "zed"
-  ]
+    "zed",
+    "zencoder"
+  ],
+  "skills": {
+    "nous": {
+      "installedAt": "2026-09-16T20:24:19.411Z",
+      "skillFolderHash": "08e721e82ab7136fc8fb69bb76202f53ce86350a",
+      "skillPath": "skills/nous/SKILL.md",
+      "source": "vtex/nous",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/vtex/nous.git",
+      "updatedAt": "2026-09-16T20:24:19.411Z"
+    },
+    "scena": {
+      "commit": "e17c4767ae12a4c8be6306f5d857818bb7be9fd2",
+      "installedAt": "2026-12-11T12:26:22.981Z",
+      "skillFolderHash": "120adc17e95e80adcdc993deb5b5bfdb16f04097",
+      "skillPath": ".agents/skills/scena/SKILL.md",
+      "source": "vmarcosp/scena",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/vmarcosp/scena.git",
+      "updatedAt": "2026-12-14T11:35:13.796Z"
+    },
+    "writing-great-skills": {
+      "installedAt": "2026-07-10T01:58:45.074Z",
+      "pluginName": "mattpocock-skills",
+      "skillFolderHash": "c84411b360fad91b8756e60fa17fd5b5761422dd",
+      "skillPath": "skills/productivity/writing-great-skills/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/mattpocock/skills.git",
+      "updatedAt": "2026-07-10T01:58:45.074Z"
+    }
+  },
+  "version": 3
 }
