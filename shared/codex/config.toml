@@ -1,8 +1,8 @@
 approval_policy = "never"
 sandbox_mode = "danger-full-access"
 service_tier = "default"
-model = "gpt-6.1-terra"
-model_reasoning_effort = "high"
+model = "gpt-6.3-astra"
+model_reasoning_effort = "medium"
 
 [features]
   hooks = true
@@ -21,6 +21,9 @@ trust_level = "trusted"
 trust_level = "trusted"
 
 [projects."/home/marcos/Work/dev/marcos.id"]
+trust_level = "trusted"
+
+[projects."/home/marcos/Work/dev/atlas"]
 trust_level = "trusted"
 
 [tui]
@@ -48,3 +51,6 @@ trusted_hash = "sha256:7e222295f1c9fd7b1edbf68fda0c95fb2fce8f22ee33cefb1bd0bc71e
 
 [hooks.state."/Users/marcosoliveira/.codex/hooks.json:stop:0:0"]
 trusted_hash = "sha256:1ac4959a4bb2dfb80dfb17c56be9035397f663192d020f0c0994915a7038ebe7" # aicodemetricsd:managed
+
+[notice]
+hide_rate_limit_model_nudge = true

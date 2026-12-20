@@ -44,3 +44,7 @@ host="$(host_name)"
 if [[ -f "$DOTFILES/$host/zsh.zsh" ]]; then
   source "$DOTFILES/$host/zsh.zsh"
 fi
+
+# Added by flyctl installer
+export FLYCTL_INSTALL="/home/marcos/.fly"
+export PATH="$FLYCTL_INSTALL/bin:$PATH"

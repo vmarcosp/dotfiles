@@ -1,6 +1,6 @@
 # Paper
 
-Paper comes from [The River Returns](https://github.com/vmarcosp/scena/blob/26abd40516add7f52deca8eefa3c815a84685a0b/docs/examples/the-river-returns.html),
+Paper comes from [The River Returns](https://github.com/hypo-labs/scena/blob/26abd40516add7f52deca8eefa3c815a84685a0b/docs/examples/the-river-returns.html),
 the example in the Scena README. Use Fraunces for headings, Instrument
 Sans for prose and controls, and thin rules to organize the page. Choose
 the layout and interactions for the reader's task.
