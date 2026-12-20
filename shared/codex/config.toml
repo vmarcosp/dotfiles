@@ -1,7 +1,7 @@
 approval_policy = "never"
 sandbox_mode = "danger-full-access"
 service_tier = "default"
-model = "gpt-6.3-astra"
+model = "gpt-6.2-sol"
 model_reasoning_effort = "medium"
 
 [features]
