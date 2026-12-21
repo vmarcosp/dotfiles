@@ -55,9 +55,16 @@ branch and whether a PR exists. Work in a worktree from the base, never in Marco
 4. **Fix.** The fixer applies, in one round: fix-now findings, review-bot comments per the PR policy
    (fix or answer each), and every red CI check; it answers each thread it addressed. Repeat 3–4 only
    within `rounds`.
-5. **QA** (when `qa` is not `none`): an agent with the repo's QA skill against the requirements, after a
-   preflight (sign-ins, model budget, services reachable). It reports; findings go back to step 4.
-6. **Verify and report.** `gh pr checks <n>`; `gh pr view <n> --json mergeable,headRefOid`; no
+5. **Proof of work.** Attach evidence to the PR itself. Use video whenever possible. For UI changes,
+   record a before/after video or demonstrate the change against the input. Record at different
+   resolutions (e.g. desktop and mobile). Use the repo's video skill if it has one. When video is not
+   possible, attach command output, build/e2e transcripts or screenshots, plus the tested SHA.
+   For each fix-now finding, include `file:line` and the command that proves the fix. As
+   orchestrator, check the evidence against the worker's claims before accepting the step.
+6. **QA** (when `qa` is not `none`): an agent with the repo's QA skill against the requirements, after a
+   preflight (sign-ins, model budget, services reachable). It posts the QA report as a Markdown PR
+   comment or in the PR body (not a chat-only summary); findings go back to step 4.
+7. **Verify and report.** `gh pr checks <n>`; `gh pr view <n> --json mergeable,headRefOid`; no
    unanswered threads. Tell Marcos in a few lines: PR, head SHA, checks, what is left for him (approval,
    manual checks, merge) and the follow-ups filed.
 
@@ -74,5 +81,5 @@ branch and whether a PR exists. Work in a worktree from the base, never in Marco
 - Review bots review the whole PR on every push. After the agreed `bots` rounds, stop chasing new
   findings: defer or contest them in their thread.
 
-Done when CI is green or every red check has a stated owner, the PR is mergeable, and Marcos has the
-summary.
+Done when CI is green or every red check has a stated owner, the PR is mergeable with proof of work
+attached, and Marcos has the PR summary including that evidence.
