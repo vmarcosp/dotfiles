@@ -6,7 +6,7 @@ Resolve each tier to a model and effort for the current agent environment:
 |---|---|---|---|
 | `low` | Sonnet + `high` | GPT-6.2 Sol + `medium` | Mechanical implementation, fixes, simple QA |
 | `medium` | Opus + `medium` | GPT-6.2 Sol + `high` | Planning, implementation with judgment, small reviews |
-| `high` | Opus + `high` | GPT-6.2 Astra + `high` | Large reviews, difficult decisions, complex RFCs |
+| `high` | Opus + `high` | GPT-6.3 Astra + `high` | Large reviews, difficult decisions, complex RFCs |
 
 Use the current environment's available model identifier and configure the listed effort when the
 agent tool supports it. Report the selected model and effort. If either is unavailable, report the
