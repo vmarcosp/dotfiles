@@ -55,7 +55,7 @@ credentials out of logs, screenshots and public reports.
   service. Check the VPN or firewall policy separately. For accounts or
   internet access, require authenticated hosting with two HTTPS names.
 - Keep sign-in codes, credentials and private URLs out of shared output.
-  Use the [server checklist](https://scena.marcos.id/docs/hardening/) before
+  Use the [server checklist](https://scena.hypolabs.co/docs/hardening/) before
   changing access or storage.
 
 ## Optional taste
@@ -139,7 +139,7 @@ artifact with `scena open --review <review-id> --expect-revision <digest>
 --allow-connect <origin>` after discovery and approval of that revision.
 Revoke local approval with `scena open --review <review-id> --deny-connect`. For hosted reviews,
 publish with `--review <review-id>` and omit any origins you wish to revoke.
-See the [API example](https://scena.marcos.id/docs/artifacts/#fetch-live-data-from-an-api).
+See the [API example](https://scena.hypolabs.co/docs/artifacts/#fetch-live-data-from-an-api).
 
 ## Send form values from an artifact
 
@@ -165,7 +165,7 @@ only when the user chooses unencrypted transport. To revoke the link, run
 `scena submissions revoke-local <review> <grant>`.
 Issue a fresh private network submission link after the local owner service
 restarts. Queued responses stay available.
-For a hosted review, follow the [server access steps](https://scena.marcos.id/docs/delivery/#send-and-process-on-a-hosted-review).
+For a hosted review, follow the [server access steps](https://scena.hypolabs.co/docs/delivery/#send-and-process-on-a-hosted-review).
 Give the intended sender submission access and the processing agent queue
 access. Keep credentials out of the HTML and out of shared output. Scena
 shows the destination and values and asks the user to confirm.
@@ -173,8 +173,8 @@ shows the destination and values and asks the user to confirm.
 Verify it on the requested destination. Follow **Receive a form submission
 from a review** below to list and read the saved response.
 Test the copyable fallback from the standalone file. See the
-[button example](https://scena.marcos.id/docs/artifacts/#send-a-form-response)
-and [field limits](https://scena.marcos.id/docs/delivery/#submission-api).
+[button example](https://scena.hypolabs.co/docs/artifacts/#send-a-form-response)
+and [field limits](https://scena.hypolabs.co/docs/delivery/#submission-api).
 
 ## Choose how to open the review
 

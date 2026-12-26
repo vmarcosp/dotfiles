@@ -59,6 +59,15 @@ branch and whether a PR exists. Work in a worktree from the base, never in Marco
    record a before/after video or demonstrate the change against the input. Record at different
    resolutions (e.g. desktop and mobile). Use the repo's video skill if it has one. When video is not
    possible, attach command output, build/e2e transcripts or screenshots, plus the tested SHA.
+   Whenever the proof includes video, deliver one responsive HTML page with every final clip,
+   including clips recorded during QA. Label each workflow, viewport and tested SHA. Use inline
+   players with controls, seeking and `playsinline`. Verify each clip on the served page.
+   Lead the proof section of the final reply with the page URL. Keep individual files optional.
+   For Marcos on iPad or another Tailnet device, use the Scena skill to serve a read-only page
+   and return its MagicDNS URL and Tailscale IP fallback. Verify both from a fresh browser.
+   If the embedded videos exceed Scena's limit, use a private page with adjacent MP4s served
+   over the Tailnet with byte-range support. Keep private URLs and credentials out of public PRs.
+   Keep the PR evidence accessible to reviewers independently of Marcos's private page.
    For each fix-now finding, include `file:line` and the command that proves the fix. As
    orchestrator, check the evidence against the worker's claims before accepting the step.
 6. **QA** (when `qa` is not `none`): an agent with the repo's QA skill against the requirements, after a
