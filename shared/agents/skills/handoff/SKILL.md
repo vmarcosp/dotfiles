@@ -1,7 +1,39 @@
 ---
 name: handoff
-description: Write or read the orchestrator's handoff note in Marcos's Brain so a long session survives /compact or a restart. Use before /compact or at the end of a session ("/handoff", "/handoff write"), and right after /compact or in a fresh session to resume ("/handoff read", "resume", "where were we"), and when an epic or task ends ("/handoff close").
+description: Save and resume session context using the project's handoff.md or the work Brain. Use before /compact or at the end of a session ("/handoff", "/handoff write"), right after /compact or in a fresh session ("/handoff read", "resume", "where were we"), and when a task ends ("/handoff close").
 ---
+
+## Select the handoff mode
+
+Read `~/.agents/AGENTS.local.md` if it exists. An explicit `Handoff mode: brain` or
+`Handoff mode: local` there overrides the machine default.
+
+- On the VTEX MacBook running macOS (`uname -s` is `Darwin`), use Brain mode.
+- On Omarchy and other hosts, use local mode.
+
+If Brain mode is selected but the vault is missing, report the missing path.
+Use only the selected workflow below.
+
+## Local mode
+
+Use a single `handoff.md` at the root of the current project. In Git, use the root
+of the current worktree (`git rev-parse --show-toplevel`). Outside Git, use the
+project root established in the session, or the current directory if none is known.
+
+- **`/handoff write`** (or `/handoff`): create or overwrite `handoff.md` with a short
+  Markdown note covering the goal, completed work, current state, relevant decisions
+  or blockers, and the next steps. Include file paths, commands, and running processes
+  only when needed to resume. Tell Marcos the path and that he can `/compact`.
+- **`/handoff read`**: read the note, check the relevant files and current Git state
+  when applicable, and verify any processes mentioned. Summarize the current state
+  and continue from the next step. If the note is missing, say so and use the available
+  project context.
+- **`/handoff close`**: remove the project's `handoff.md` when Marcos closes the task.
+
+Keep the note concise. No vault, epic folders, state files, run logs, or Jira workflow
+are required. Leave committing the note to the user's normal Git workflow.
+
+## Brain mode
 
 The handoff is one note per epic or task in the Brain, overwritten each time:
 `~/projects/brain/Agent/<Project>/<EPIC> <name>/handoff.md`. It holds "where I am now"; the epic's
@@ -11,7 +43,7 @@ the `brain` skill.
 Subagents started with the Agent tool keep running across `/compact` in the same session, but not into
 a new session. A handoff for a new session lists them as "to restart", not "running".
 
-## Find the note
+### Find the note
 
 1. List `~/projects/brain/Agent/*/*/handoff.md`. Pick the epic from the argument, from the folder this
    session already used, or by matching a Jira key: a story key (e.g. PROJ-123) maps to its epic
@@ -21,7 +53,7 @@ a new session. A handoff for a new session lists them as "to restart", not "runn
 
 Done when one path is chosen.
 
-## /handoff write
+### /handoff write
 
 1. Gather from this session, not from memory of older ones. For each item, write where it lives so a
    reader can check it:
@@ -42,7 +74,7 @@ Done when one path is chosen.
 
 Done when the file is written and every running item names its agent or process, worktree and push state.
 
-## /handoff read
+### /handoff read
 
 1. Read `handoff.md`, `State.md`, the tail (last ~80 lines) of the active run log and
    `~/projects/brain/Agent/Method/Working with Marcos.md`. After a `/compact` or in a new
@@ -62,7 +94,7 @@ Done when the file is written and every running item names its agent or process,
 
 Done when the summary is sent and `handoff.md` matches what step 2 found.
 
-## /handoff close
+### /handoff close
 
 When the epic or task ends (merged, released, or dropped):
 
