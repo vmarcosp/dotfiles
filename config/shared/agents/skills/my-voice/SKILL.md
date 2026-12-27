@@ -1,12 +1,14 @@
 ---
 name: my-voice
 description: >-
-  Writes Slack, documents, emails, PRs, and replies in Marcos's voice (pt-BR and
-  en-US) by wrapping humanizer. Use when drafting or rewriting prose the user will
-  send or ship; when they say /my-voice; when another skill needs voice.
+  Write or edit human-facing prose in Marcos's voice (pt-BR and en-US) using
+  humanizer. Use for Slack, documentation, emails, PR descriptions and replies.
+  Never apply to skills or AGENTS.md files.
 ---
 
 # my-voice
+
+Never apply my-voice to skill files or agent instructions, including `SKILL.md`, `AGENTS.md` and `AGENTS.local.md`. This applies even when another skill calls my-voice. For mixed changes, process only the human-facing prose.
 
 Wrapper around [`../humanizer/SKILL.md`](../humanizer/SKILL.md). Same flags. The overlay is Marcos's **voice** — bilingual, workplace-warm, specific.
 

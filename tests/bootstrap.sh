@@ -4,7 +4,10 @@ cd "$(dirname "$0")/.."
 for file in install.sh lib/*.sh config/*/*.sh; do bash -n "$file"; done
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
-mkdir -p "$tmp/bin"
+mkdir -p "$tmp/bin" "$tmp/repo"
+cp -R install.sh lib config games "$tmp/repo/"
+cd "$tmp/repo"
+rm -f config/shared/agents/AGENTS.local.md
 printf '%s\n' '#!/bin/sh' 'echo "$TEST_OS"' >"$tmp/bin/uname"
 printf '%s\n' '#!/bin/sh' 'exit 99' >"$tmp/bin/omarchy"
 chmod +x "$tmp/bin/"*
@@ -30,6 +33,24 @@ for profile in macos pc macbook; do
   run --links
   [ -L "$HOME/bin/pr-artifact" ]
   [ -L "$HOME/bin/worktree" ]
+  instructions="$HOME/.agents/AGENTS.md"
+  for dst in "$HOME/AGENTS.md" "$HOME/.claude/CLAUDE.md" "$HOME/.codex/AGENTS.md" "$HOME/.config/opencode/AGENTS.md"; do
+    [ "$instructions" -ef "$dst" ]
+  done
+  [ ! -e "$HOME/.agents/AGENTS.local.md" ]
+  [ -f "$HOME/.claude/commands/commit-sync.md" ]
+  [ -f "$HOME/.codex/skills/commit-sync/SKILL.md" ]
+  [ -d "$HOME/.claude/agents" ]
+  [ ! -L "$HOME/.claude/rules" ]
+  [ -f "$HOME/.agents/rules/context7.md" ]
+  if grep -q resolve-library-id "$instructions"; then exit 1; fi
+  if [ "$profile" = macos ]; then
+    grep -q VTEX "$instructions"
+    if grep -q omarchy- "$instructions"; then exit 1; fi
+  else
+    grep -q "omarchy-$profile" "$instructions"
+    if grep -q VTEX "$instructions"; then exit 1; fi
+  fi
   skills="$HOME/.agents/skills"
   [ "$skills" -ef "$HOME/.claude/skills" ]
   [ "$skills/my-private" -ef "$private/my-private" ]
@@ -92,6 +113,26 @@ for profile in macos pc macbook; do
   fi
   [ ! -L "$HOME/bin/notification" ]
   [ ! -L "$HOME/.local/bin/notification" ]
+  ln -s "$PWD/config/shared/agents/rules" "$HOME/.claude/rules"
+  echo private > config/shared/agents/AGENTS.local.md
+  ln -s "$PWD/config/shared/agents/AGENTS.local.md" "$HOME/.agents/AGENTS.local.md"
+  run --dry-run
+  [ -L "$HOME/.agents/AGENTS.local.md" ]
+  run --skills
+  [ ! -L "$HOME/.claude/rules" ]
+  [ ! -L "$HOME/.agents/AGENTS.local.md" ]
+  [ ! -e config/shared/agents/AGENTS.local.md ]
+  grep -qx private "$instructions"
+  echo conflict > config/shared/agents/AGENTS.local.md
+  if run --skills 2>/dev/null; then exit 1; fi
+  grep -qx conflict config/shared/agents/AGENTS.local.md
+  grep -qx private "$HOME/.agents/AGENTS.local.md"
+  rm config/shared/agents/AGENTS.local.md
+  echo updated > "$HOME/.agents/AGENTS.local.md"
+  if run --check; then exit 1; fi
+  run --skills
+  grep -qx updated "$instructions"
+  run --check
   echo "$profile OK"
 done
 mkdir -p "$HOME/.cursor" "$HOME/.gemini/config"

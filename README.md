@@ -6,7 +6,7 @@ Uso o mesmo repositório no Mac com macOS, no PC com Omarchy e no MacBook com Om
 
 ## Instalação do zero
 
-Comece com o sistema instalado, Git, Bash, acesso à internet e permissão para instalar pacotes. No macOS, instale as ferramentas de linha de comando do Xcode antes de clonar.
+Comece com o sistema instalado, Git, Bash, Python 3, acesso à internet e permissão para instalar pacotes. No macOS, instale as ferramentas de linha de comando do Xcode antes de clonar.
 
 ```sh
 git clone https://github.com/vmarcosp/dotfiles ~/dotfiles
@@ -51,7 +51,7 @@ O script faz um fast-forward da branch atual e executa a nova versão do instala
 | `./install.sh --dry-run` | Mostra os links pendentes sem gravar o perfil ou instalar pacotes. |
 | `./install.sh --check` | Verifica os links e retorna erro se algum divergir. |
 | `./install.sh --links` | Salva o perfil e aplica os links. Pula pacotes, MCP e serviços. |
-| `./install.sh --skills` | Atualiza os links dos agentes e das [skills por máquina](docs/tools.md#agentes). |
+| `./install.sh --skills` | Gera as instruções e atualiza os links dos agentes e das [skills por máquina](docs/tools.md#agentes). |
 | `./install.sh --inventory` | Lista pacotes, comandos e skills locais. |
 | `bash tests/bootstrap.sh` | Testa os três perfis em diretórios temporários. |
 

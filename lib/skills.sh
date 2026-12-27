@@ -34,9 +34,14 @@ link_local_skills() {
     fi
   done
 
-  for item in AGENTS.md AGENTS.local.md .skill-lock.json agents commands rules; do
+  for item in .skill-lock.json agents commands rules; do
     backup_then_link "$shared/$item" "$view/$item" generated
   done
+  for path in "$HOME/AGENTS.md" "$HOME/.codex/AGENTS.md" "$HOME/.claude/CLAUDE.md" "$HOME/.config/opencode/AGENTS.md"; do
+    backup_then_link "$view/AGENTS.md" "$path" generated
+  done
+  backup_then_link "$DOTFILES/config/shared/codex/skills/commit-sync" "$HOME/.codex/skills/commit-sync"
+  backup_then_link "$shared/commands/commit-sync.md" "$HOME/.config/opencode/commands/commit-sync.md"
   for src in "${sources[@]}"; do
     path="$view/skills/${src##*/}"
     if [ -L "$path" ] && [ "$(readlink "$path")" != "$src" ]; then

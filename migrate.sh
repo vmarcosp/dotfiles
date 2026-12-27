@@ -69,7 +69,7 @@ def restore(rows):
     for path, old, new in pending:
         if old:
             source = Path(new)
-            if source in (view, view / "skills"):
+            if source in (view, view / "skills", view / "AGENTS.md"):
                 source = shared / source.relative_to(view)
             bridge(Path(os.path.normpath(path.parent / old)), source)
         swap(path, new, old)
@@ -98,6 +98,7 @@ case "$HOST" in
     macos) ;;
     *) exit 1 ;;
 esac
+printf '%s\0' "$(machine_name)"
 log() { :; }
 backup_then_link() { printf '%s\0%s\0' "$1" "$2"; }
 link_shared
@@ -105,6 +106,7 @@ link_local_skills
 link_cs2_cfgs
 if [ "$HOST" = omarchy ]; then link_omarchy; fi
 ''']).decode().split("\0")
+machine = pairs.pop(0)
 rows = []
 seen = set()
 for src, dest in zip(pairs[::2], pairs[1::2]):
@@ -113,7 +115,7 @@ for src, dest in zip(pairs[::2], pairs[1::2]):
     if path in seen:
         continue
     seen.add(path)
-    generated = Path(src) in (view, view / "skills", shared / "AGENTS.local.md")
+    generated = Path(src) in (view, view / "skills", view / "AGENTS.md")
     if not generated and not Path(src).exists():
         raise SystemExit(f"Missing source: {src}")
     old = target(path)
@@ -122,7 +124,7 @@ for src, dest in zip(pairs[::2], pairs[1::2]):
     legacy = src.replace(str(root / "config") + "/", str(root) + "/", 1)
     legacy = legacy.replace(str(root / "games/cs2") + "/", str(root / "cs") + "/", 1)
     allowed = [legacy]
-    if Path(src) in (view, view / "skills"):
+    if Path(src) in (view, view / "skills", view / "AGENTS.md"):
         suffix = Path(src).relative_to(view)
         allowed.extend(str(base / suffix) for base in (shared, root / "shared/agents"))
     if old and os.path.normpath(str(path.parent / old)) not in allowed:
@@ -134,6 +136,8 @@ copies = []
 agents = root / "shared/agents"
 if agents.is_dir() and agents.resolve() != root / "config/shared/agents":
     for src in agents.rglob("*"):
+        if src == agents / "AGENTS.local.md":
+            continue
         if src.is_dir() and not src.is_symlink():
             continue
         if src in (agents / "skills/richview", agents / "skills/terminal-browser") and src.is_symlink():
@@ -206,6 +210,7 @@ try:
     for src, dst in copies:
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src, dst, follow_symlinks=False)
+    subprocess.run(["python3", "lib/agents.py", machine, "--links"], check=True)
     for dest, old, new in rows:
         swap(Path(dest), old, new)
         done.append((dest, old, new))

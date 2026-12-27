@@ -80,6 +80,9 @@ if [ "$MODE" = --install ]; then
   install_user_apps
 fi
 
+machine="$HOST"
+if [ "$HOST" = omarchy ]; then machine="omarchy-$OMARCHY_MACHINE"; fi
+python3 "$DOTFILES/lib/agents.py" "$machine" "$MODE"
 if [ "$MODE" = --skills ]; then link_local_skills; exit 0; fi
 link_shared
 link_local_skills

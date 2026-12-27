@@ -1,7 +1,3 @@
----
-alwaysApply: true
----
-
 ## Remote Dev / SSH Mode
 
 When the user mentions they are connected via SSH, working remotely, accessing from their iPhone/iPad/another device, or when the environment variable `SSH_CONNECTION` or `SSH_CLIENT` is present:

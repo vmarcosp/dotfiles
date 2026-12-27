@@ -58,7 +58,24 @@ A [lista do Omarchy](../config/omarchy/packages.sh) separa pacotes comuns, AUR e
 
 Os links compartilham instruções e skills entre Claude Code, Codex e OpenCode. O instalador preserva entradas existentes de Playwright e Context7 em `~/.config/opencode/mcp.local.json`. Defina `CONTEXT7_API_KEY` localmente.
 
-As [instruções globais](../config/shared/agents/AGENTS.md) leem `~/.agents/AGENTS.local.md`. Crie esse arquivo em cada máquina. Confira o diff de `config/shared/codex/config.toml` antes de enviar mudanças. O Codex pode gravar estado local nesse arquivo.
+### Instruções por máquina
+
+O instalador gera `~/.agents/AGENTS.md` para Codex, Claude Code e OpenCode. Ele combina as camadas nesta ordem.
+
+1. [Instruções compartilhadas](../config/shared/agents/AGENTS.md).
+2. [macOS](../config/macos/agents/AGENTS.md) ou [Omarchy](../config/omarchy/agents/AGENTS.md).
+3. No Omarchy, [PC](../config/omarchy/agents/pc/AGENTS.md) ou [MacBook](../config/omarchy/agents/macbook/AGENTS.md).
+4. Contexto privado opcional em `~/.agents/AGENTS.local.md`.
+
+Edite os arquivos de origem e rode `./install.sh --skills`. O arquivo gerado inclui o contexto privado. Mantenha os dois fora do Git. Se houver um arquivo local no clone antigo, o instalador salva uma cópia em `~/.local/share/dotfiles/local-backup-*/` e migra o conteúdo. Se as versões divergirem, ele para e preserva ambas.
+
+Os agentes consultam as [regras](../config/shared/agents/rules) de Context7, acesso remoto e modelos conforme a tarefa. Confira o diff de `config/shared/codex/config.toml` antes de enviar mudanças. O Codex pode gravar estado local nesse arquivo.
+
+### Commit e sincronização
+
+Use `$commit-sync` no Codex CLI e `/commit-sync` no Claude Code ou OpenCode. A [skill do Codex](../config/shared/codex/skills/commit-sync/SKILL.md) lê o [mesmo comando](../config/shared/agents/commands/commit-sync.md). Ele orienta o agente a revisar as mudanças, testar, criar o commit, sincronizar a branch e confirmar o SHA remoto. O agente combina alterações compatíveis e repete os testes antes do push. Se as versões exigirem comportamentos incompatíveis, ele pausa a sincronização e pede uma decisão. A função de mesmo nome no Zsh continua separada.
+
+### Skills
 
 O instalador reúne as skills em `~/.agents/skills/`. O Claude Code usa a mesma pasta por `~/.claude/skills`. Os links ficam em `~/.local/share/dotfiles/agents/`. Edite as fontes abaixo ou use `/skill-manager`.
 
