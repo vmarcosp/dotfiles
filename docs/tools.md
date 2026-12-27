@@ -1,4 +1,6 @@
-# Ferramentas e skills
+# Ferramentas por sistema
+
+Veja também [Agentes e skills](agents.md) e [Neovim](neovim.md).
 
 O [inventário do PC](omarchy-pc.txt) registra os pacotes explícitos na data da revisão. Rode `./install.sh --inventory` em cada máquina para conferir as versões atuais. O inventário inclui ferramentas fora da instalação padrão. Revise os caminhos locais antes de compartilhar a saída.
 
@@ -53,65 +55,6 @@ A [lista do Omarchy](../config/omarchy/packages.sh) separa pacotes comuns, AUR e
 - Configure os logins do GitHub, dos agentes, do Todoist (`td auth login`) e do Tailscale.
 - O script aplica os arquivos de `games/cs2/` se encontrar o diretório do jogo. Rode `./install.sh --links` depois de instalar CS2.
 - Os atalhos de conversão, portas e Hydrogen usam cwebp, lsof e o CLI local da Shopify.
-
-## Agentes
-
-### MCP
-
-Codex, Claude Code e OpenCode usam Context7 e Playwright nas três máquinas. O Playwright abre o Chromium sem janela e usa um perfil temporário. O Context7 funciona sem chave no PC.
-
-O [instalador](../lib/mcp.py) lê apenas as definições de Playwright e Context7 do [TOML do Codex](../config/shared/codex/config.toml). Ele usa Python 3.11 ou superior para atualizar `~/.claude.json` e `~/.config/opencode/mcp.local.json`. Os arquivos guardam referências às variáveis. As credenciais ficam fora do Git.
-
-Rode `./install.sh --mcp` para aplicar. O script faz backup dos arquivos que altera e migra as entradas antigas dos dotfiles para `mcp.servers` no OpenCode 2. Ele preserva configurações personalizadas. Rode `./install.sh --check-mcp` para identificar diferenças. Essa verificação confere os arquivos sem abrir uma conexão.
-
-### Credenciais locais
-
-Guarde as credenciais de cada máquina em `~/.config/dotfiles/secrets.env`. O arquivo fica fora do clone. Nunca envie o conteúdo ao Git, ao chat ou aos logs. Versione apenas o [modelo sem valores](../config/shared/zsh/secrets.example.env).
-
-1. Rode `./install.sh --secrets`. O comando cria o arquivo com permissão `600` e abre o Neovim ou o vi.
-2. Use uma variável por linha, no formato `NOME=valor`. Use letras maiúsculas, números e sublinhados no nome. Para configurar o Context7, remova o `# ` antes de `CONTEXT7_API_KEY=` e preencha o valor. A chave é opcional.
-3. Salve com `:wq`. O instalador valida o formato sem imprimir valores. Para repetir a verificação, rode `./install.sh --check-secrets`.
-4. Abra um novo terminal e reinicie os agentes. O Zsh mantém variáveis que já vieram do ambiente.
-
-O Zsh lê os valores literalmente. Aspas e espaços depois de `=` fazem parte do valor. Não use `export`, comandos ou referências a outras variáveis.
-
-Na primeira execução, o instalador importa atribuições simples de `~/env-vars.sh` e arquiva o original em `~/env-vars.sh.bak.dotfiles.*/`. Ele também faz isso durante a instalação, `--links` e `--mcp`. Se encontrar lógica de shell ou valores conflitantes, ele indica a linha e preserva os dois arquivos. Resolva o conflito ou mova a lógica para o arquivo de shell apropriado e repita o comando. O Zsh deixou de executar `~/env-vars.sh`.
-
-### Instruções por máquina
-
-O instalador gera `~/.agents/AGENTS.md` para Codex, Claude Code e OpenCode. Ele combina as camadas nesta ordem.
-
-1. [Instruções compartilhadas](../config/shared/agents/AGENTS.md).
-2. [macOS](../config/macos/agents/AGENTS.md) ou [Omarchy](../config/omarchy/agents/AGENTS.md).
-3. No Omarchy, [PC](../config/omarchy/agents/pc/AGENTS.md) ou [MacBook](../config/omarchy/agents/macbook/AGENTS.md).
-4. Contexto privado opcional em `~/.agents/AGENTS.local.md`.
-
-Edite os arquivos de origem e rode `./install.sh --skills`. O arquivo gerado inclui o contexto privado. Mantenha os dois fora do Git. Se houver um arquivo local no clone antigo, o instalador salva uma cópia em `~/.local/share/dotfiles/local-backup-*/` e migra o conteúdo. Se as versões divergirem, ele para e preserva ambas.
-
-Os agentes consultam as [regras](../config/shared/agents/rules) de Context7, acesso remoto e modelos conforme a tarefa. Confira o diff de `config/shared/codex/config.toml` antes de enviar mudanças. O Codex pode gravar estado local nesse arquivo.
-
-### Commit e sincronização
-
-Use `$commit-sync` no Codex CLI e `/commit-sync` no Claude Code ou OpenCode. A [skill do Codex](../config/shared/codex/skills/commit-sync/SKILL.md) lê o [mesmo comando](../config/shared/agents/commands/commit-sync.md). Ele orienta o agente a revisar as mudanças, testar, criar o commit, sincronizar a branch e confirmar o SHA remoto. O agente combina alterações compatíveis e repete os testes antes do push. Se as versões exigirem comportamentos incompatíveis, ele pausa a sincronização e pede uma decisão. A função de mesmo nome no Zsh continua separada.
-
-### Skills
-
-O instalador reúne as skills em `~/.agents/skills/`. O Claude Code usa a mesma pasta por `~/.claude/skills`. Os links ficam em `~/.local/share/dotfiles/agents/`. Edite as fontes abaixo ou use `/skill-manager`.
-
-| Escopo | Diretório | Skills |
-| --- | --- | --- |
-| Todas | [shared](../config/shared/agents/skills) | context7-mcp, deliberate, forge, junji, yokai, review, pr-explainer, humanizer, my-voice, impeccable, scena, scena-self-host, skill-manager, writing-great-skills, rex, todoist-cli |
-| macOS | [macos](../config/macos/agents/skills) | brain, feature-flow, orchestrate, handoff com o Brain |
-| Omarchy | [shared](../config/omarchy/agents/skills/shared) | handoff com o arquivo `handoff.md` na raiz do projeto |
-| PC | [pc](../config/omarchy/agents/skills/pc) | Nenhuma exclusiva |
-| MacBook com Omarchy | [macbook](../config/omarchy/agents/skills/macbook) | Nenhuma exclusiva |
-| Privadas | `~/.local/share/dotfiles/private-skills/` | Locais, fora do Git |
-
-O instalador inclui `terminal-browser` quando encontra a skill em `~/.local/share/terminal-browser/app/skills/default/terminal-browser`.
-
-Ao criar uma skill, o `/skill-manager` pergunta onde ela deve funcionar e usa `writing-great-skills` para escrever as instruções. Duas versões podem compartilhar o nome quando rodam em sistemas diferentes, como o `/handoff`. Se duas versões se aplicarem à mesma máquina, o instalador avisa e interrompe a montagem.
-
-Rode `./install.sh --skills` para atualizar os links dos agentes e `./install.sh --check` para conferir todos os links. Abra uma nova sessão do agente para carregar a lista atualizada.
 
 ## Scripts
 

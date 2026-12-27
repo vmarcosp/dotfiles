@@ -2,6 +2,10 @@
 
 O alias `vim` abre o Neovim. Sem argumentos, a tela inicial mostra as mãos de *A Criação de Adão*, de Michelangelo, em Braille. O desenho se adapta à janela. Para comparar outras obras, rode `./tools/braille.sh`. Com `vim arquivo.lua`, você entra direto no arquivo.
 
+![Dashboard do Neovim em uma janela do Rex Rune com tema claro](../assets/readme/neovim.png)
+
+A [capa do README](../assets/readme/hands.svg) usa os mesmos pontos da [arte do dashboard](../config/shared/nvim/art/maos.txt). Veja as [obras e fontes da galeria](../tools/braille/README.md#fontes).
+
 ## Atalhos
 
 | Tecla no modo normal | Ação |
