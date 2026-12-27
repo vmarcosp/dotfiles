@@ -1,6 +1,38 @@
 # shellcheck shell=bash
+inventory_runtimes() (
+  # A project can select a different Node. Report the same context as install.sh.
+  cd "$HOME" || exit 1
+  if command -v mise >/dev/null; then
+    log "Active mise tools at HOME (version, source, requested version)"
+    mise ls --current || warn "Cannot list active mise tools"
+    log "Installed mise versions"
+    mise ls --installed || warn "Cannot list installed mise tools"
+  fi
+  if ! command -v npm >/dev/null; then return 0; fi
+  log "Global packages for npm on PATH"
+  npm ls -g --depth=0 || warn "Cannot list global npm packages"
+  local node prefix
+  if command -v mise >/dev/null; then
+    node="$(mise which node 2>/dev/null || true)"
+    if [ -n "$node" ] && [ -x "$node" ]; then
+      prefix="${node%/bin/node}"
+      if [ "$prefix" != "$(npm prefix -g 2>/dev/null || true)" ]; then
+        log "Global packages for mise Node ($prefix)"
+        npm ls -g --depth=0 --prefix "$prefix" || warn "Cannot list mise Node packages"
+      fi
+    fi
+  fi
+  if [ "$HOST" = macos ]; then
+    for prefix in "${NVM_DIR:-$HOME/.nvm}"/versions/node/*; do
+      [ -d "$prefix/lib/node_modules" ] || continue
+      log "Global packages for nvm (${prefix##*/})"
+      npm ls -g --depth=0 --prefix "$prefix" || warn "Cannot list nvm packages"
+    done
+  fi
+)
+
 inventory() {
-  local tool skill
+  local tool skill app
   log "Shared mise tools"
   cat "$DOTFILES/config/shared/mise/dotfiles.toml"
   if [ "$HOST" = omarchy ]; then
@@ -20,7 +52,9 @@ inventory() {
       brew list --versions
     fi
     log "Applications"
-    printf '%s\n' /Applications/*.app "$HOME"/Applications/*.app
+    for app in /Applications/*.app "$HOME"/Applications/*.app; do
+      if [ -d "$app" ]; then printf '%s\n' "$app"; fi
+    done
   else
     printf 'Omarchy: %s\n' "${OMARCHY_PACKAGES[@]}"
     printf 'AUR: %s\n' "${OMARCHY_AUR_PACKAGES[@]}"
@@ -41,6 +75,5 @@ inventory() {
       printf 'Unavailable: %s\n' "$skill"
     fi
   done
-  if command -v mise >/dev/null; then mise ls --installed || warn "mise ls failed"; fi
-  if command -v npm >/dev/null; then npm ls -g --depth=0 || warn "npm ls failed"; fi
+  inventory_runtimes
 }

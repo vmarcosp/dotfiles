@@ -1,4 +1,4 @@
-# omarchy-pc, 2026-12-26, pacman -Qe
+# omarchy-pc, 2026-12-27, pacman -Qe
 1password 8.12.34-36
 1password-cli 2.39.0-1
 aether 4.29.8-1
@@ -44,7 +44,6 @@ fd 10.5.0-3
 ffmpegthumbnailer 2.3.1-1
 foot 1.28.0-1
 fzf 0.74.3-1
-ghostty 1.3.1-2
 git 2.55.0-1
 gnome-disk-utility 46.1-3
 gnome-keyring 1:50.0-1
@@ -114,9 +113,7 @@ nss-mdns 0.15.1-2
 nvidia-open-dkms 610.57.04-1
 nvidia-utils 610.57.04-1
 nvme-cli 2.16-2
-obs-studio 32.2.2-1
 obsidian 1.13.7-2
-ollama-cuda 0.33.3-1
 omacalc 0.2.2-1
 omacut 0.4.0-1
 omarchy 4.0.3-1
@@ -144,10 +141,6 @@ qrencode 4.1.1-4
 qt6-imageformats 6.11.2-1
 quickshell 0.3.1-1
 radarr-bin 6.3.0.10514-1
-retroarch 1.22.2-5
-retroarch-assets-glui 1:20260411.201626.gcd17f64cff4e-1
-retroarch-assets-ozone 1:20260411.201626.gcd17f64cff4e-1
-retroarch-joypad-autoconfig-git 1.22.0.r96.g0331510-1
 ripgrep 15.2.0-1
 ruby 3.4.10-1
 sddm 0.21.0-7
@@ -167,7 +160,6 @@ tensaku 0.29.0-1
 tesseract 5.5.3-1
 tesseract-data-eng 2:4.1.0-5
 tldr 3.4.4-1
-tmux 3.7_c-1
 tobi-try 1.8.1-3
 tree-sitter-cli 0.26.9-1
 ttf-ia-writer 20181225-1
@@ -184,6 +176,7 @@ uwsm 0.26.7-1
 v4l2loopback-dkms 0.15.4-2
 voxtype-bin 1.0.1-1
 vulkan-radeon 1:26.2.2-1
+wget 1.25.0-6
 whois 5.6.6-1
 wireless-regdb 2026.05.30-1
 wireplumber 0.5.17-1
