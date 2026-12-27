@@ -1,0 +1,3 @@
+#!/bin/sh
+# The standalone pnpm binary does not include npm's pnpx entry point.
+exec pnpm dlx "$@"

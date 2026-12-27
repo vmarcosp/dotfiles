@@ -18,61 +18,40 @@ Personal development environment for three machines on two hosts. One repo, equa
 
 From the shell, `echo $DOTFILES_MACHINE` gives the full answer. In scripts, source `lib/platform.sh` and call `machine_name`.
 
-Never assume macOS because this repo used to be Mac-only. Never assume macOS because the hardware is a MacBook. Never edit `/usr/share/omarchy/` (package-owned). User desktop config lives in `omarchy/` and is linked into `~/.config`.
+Never assume macOS because this repo used to be Mac-only. Never assume macOS because the hardware is a MacBook. Never edit `/usr/share/omarchy/` (package-owned). User desktop config lives in `config/omarchy/` and is linked into `~/.config`.
 
 ```
 dotfiles/
 ├── install.sh              # all machines: packages + symlinks (idempotent)
-├── remove.sh               # retire the old tmux setup on this machine
-├── lib/platform.sh         # host_name / machine_name / omarchy_profile / backup_then_link
-├── AGENTS.md               # this file (root CLAUDE.md points here)
-├── shared/                 # all machines
-│   ├── git/.gitconfig
-│   ├── zsh/.zshrc          # exports DOTFILES_MACHINE; sources macos/zsh.zsh or omarchy/zsh.zsh
-│   ├── nvim/               # this lazy.nvim config (not Omarchy LazyVim)
-│   ├── agents/             # global AI skills/rules → ~/.agents, ~/.claude, ~/.cursor, ~/.gemini
-│   ├── claude/
-│   ├── codex/              # shared Codex CLI configuration → ~/.codex/config.toml
-│   ├── cursor/             # hooks only; MCP is ~/.cursor/mcp.json (local)
-│   ├── opencode/           # global config; MCP overlay is ~/.config/opencode/mcp.local.json
-│   └── bin/
-├── macos/                  # macos machine only
-│   ├── zsh.zsh
-│   ├── packages.sh
-│   ├── ghostty/            # yugen
-│   └── bin/                # awake, notification (terminal-notifier)
-├── omarchy/                # omarchy-pc and omarchy-macbook
-│   ├── zsh.zsh
-│   ├── packages.sh
-│   ├── ghostty/            # config (both) + pc.conf / macbook.conf overrides
-│   ├── hypr/               # → ~/.config/hypr; machine.lua reads the profile
-│   ├── xcompose/           # XCompose (both; `'c` → `ç` for us-intl)
-│   ├── fcitx5/             # profile (both; keyboard-us-intl)
-│   ├── config/             # selected ~/.config/omarchy files
-│   └── bin/                # notification (desktop toast)
+├── lib/                    # platform, links, inventory, packages, MCP
+├── config/
+│   ├── shared/             # shell, mise, Neovim, Git, agents, bin
+│   ├── macos/              # packages.sh, setup.sh, shell, bin
+│   └── omarchy/            # packages.sh, setup.sh, desktop.sh, Hyprland, shell, bin
+├── games/cs2/              # Steam configs
+├── assets/                 # history and wallpapers
+├── docs/                   # tools, Neovim and backlog
+├── tools/                  # Braille previews
+├── tests/                  # bootstrap and editor checks
 └── .agents/                # rules for this repo only
 ```
 
 ## Omarchy profile
 
-Both Omarchy machines share `omarchy/`. The profile picks the per-machine parts.
+Both Omarchy machines share `config/omarchy/`. The profile picks the per-machine parts.
 
 ```
-install.sh ──asks pc|macbook──▶ ~/.config/omarchy/machine
-                                   │
-     ┌─────────────────┬───────────┴──────────────┐
-     ▼                 ▼                          ▼
-hypr/machine.lua   zsh                        Ghostty
-(monitors, input,  DOTFILES_                  machine.conf →
- looknfeel,        MACHINE                    pc.conf or
- autostart, rules)                            macbook.conf
+install.sh → ~/.config/omarchy/machine
+              ├─ hypr/machine.lua
+              ├─ zsh → DOTFILES_MACHINE
+              └─ config/omarchy/packages.sh
 ```
 
-Keyboard is the same on both: `us` + `intl` (dead keys for accents), `~/.XCompose` from `omarchy/xcompose/XCompose`, fcitx5 profile `keyboard-us-intl`.
+Keyboard is the same on both: `us` + `intl` (dead keys for accents), `~/.XCompose` from `config/omarchy/xcompose/XCompose`, fcitx5 profile `keyboard-us-intl`.
 
 - First run asks the question. Later runs default to the saved answer.
 - `OMARCHY_MACHINE=macbook ./install.sh` (or `pc`) skips the prompt.
-- To switch a machine's profile, re-run `install.sh` and answer again. Then `hyprctl reload` and restart Ghostty.
+- To switch a machine's profile, run `OMARCHY_MACHINE=pc ./install.sh` or use `macbook`. Then `hyprctl reload`.
 
 Current per-machine differences:
 
@@ -81,41 +60,40 @@ Current per-machine differences:
 | Monitors (`hypr/monitors.lua`) | `HDMI-A-1` 1080p at 240 Hz, scale 1, `GDK_SCALE=1` | `eDP-1` scale 2, `GDK_SCALE=2` |
 | Input (`hypr/input.lua`) | Beken ABNT2 board (TTY `br-abnt2`) | Apple internal trackpad sensitivity |
 | Look and feel (`hypr/looknfeel.lua`) | Tearing + direct scanout for games | Omarchy defaults |
-| Autostart / window rules | qBittorrent, CS2 rules, login layout (Chrome 1, Ghostty 2, Todoist 3, Discord 4, Hermes 5, Spotify 9) | Login layout (Chrome 1, Rex Rune 2, Todoist 3, Obsidian 4) |
-| Ghostty | `omarchy/ghostty/pc.conf` | `omarchy/ghostty/macbook.conf` |
+| Autostart / window rules | qBittorrent, CS2 rules, login layout (Chrome 1, Rex Rune 2, Todoist 3, Discord 4, Hermes 5, Spotify 9) | Login layout (Chrome 1, Rex Rune 2, Todoist 3, Obsidian 4) |
 
 ## Where to put a change
 
 | Change applies to | Edit |
 |-------------------|------|
-| All three machines | `shared/**` |
-| macos only | `macos/**` |
-| Both Omarchy machines | `omarchy/**` (shared parts) |
-| One Omarchy machine | Branch on the profile: `require("hypr.machine")` in Hyprland Lua, `omarchy/ghostty/<profile>.conf` for Ghostty, `$DOTFILES_MACHINE` in zsh, `OMARCHY_MACHINE` in `install.sh` |
+| All three machines | `config/shared/**` |
+| macos only | `config/macos/**` |
+| Both Omarchy machines | `config/omarchy/**` (shared parts) |
+| One Omarchy machine | Branch on the profile: `require("hypr.machine")` in Hyprland Lua, `$DOTFILES_MACHINE` in zsh, `OMARCHY_MACHINE` in `install.sh` |
 
-Do not edit `omarchy/**` from macOS or `macos/**` from Omarchy unless the user asks. Never touch `/usr/share/omarchy/**`.
+Do not edit `config/omarchy/**` from macOS or `config/macos/**` from Omarchy unless the user asks. Never touch `/usr/share/omarchy/**`.
 
 Omarchy still writes theme state under `~/.config/omarchy/themes`, `themed/`, `plugins/`, and `~/.local/state/omarchy/`. Those stay off git. `~/.config/omarchy/machine` is also local.
 
 ## Sync
 
 ```
-git pull && ./install.sh
+./install.sh --update
 ```
 
 ## Common tasks
 
-- Shell: edit `shared/zsh/` plus `macos/zsh.zsh` or `omarchy/zsh.zsh`, then `exec zsh`. Per-machine: `[[ $DOTFILES_MACHINE == omarchy-macbook ]]`.
-- Ghostty: `macos/ghostty/config` on macos. On Omarchy, `omarchy/ghostty/config` for both machines, `pc.conf` / `macbook.conf` for one. Reload with `Ctrl+Shift+,`.
-- Neovim: `shared/nvim/lua/`. yugen on macOS; on Omarchy, live theme from `~/.local/state/omarchy/current/theme/neovim.lua`.
-- Global skill/rule: `shared/agents/skills/` or `shared/agents/rules/`
-- Global Codex instructions: `shared/agents/AGENTS.md` is linked to `~/.codex/AGENTS.md`; machine-local context lives in the gitignored `shared/agents/AGENTS.local.md` (also accessible at `~/.agents/AGENTS.local.md`).
-- Codex CLI: edit `shared/codex/config.toml`; `install.sh` links it to `~/.codex/config.toml`. Codex may write project trust and other local state into this shared file, so review changes before committing.
-- Omarchy desktop: `omarchy/hypr/`, `omarchy/config/shell.json`, then `hyprctl reload` / `hyprctl configerrors`
-- New symlink: `install.sh`, then re-run it
+- Shell: edit `config/shared/zsh/` plus `config/macos/zsh.zsh` or `config/omarchy/zsh.zsh`, then `exec zsh`. Per-machine: `[[ $DOTFILES_MACHINE == omarchy-macbook ]]`.
+- Neovim: `config/shared/nvim/init.lua`. See `docs/neovim.md`.
+- Global skill/rule: `config/shared/agents/skills/` or `config/shared/agents/rules/`
+- Global Codex instructions: `config/shared/agents/AGENTS.md` is linked to `~/.codex/AGENTS.md`; machine-local context lives in the gitignored `config/shared/agents/AGENTS.local.md` (also accessible at `~/.agents/AGENTS.local.md`).
+- Codex CLI: edit `config/shared/codex/config.toml`; `install.sh` links it to `~/.codex/config.toml`. Codex may write project trust and other local state into this shared file, so review changes before committing.
+- Omarchy desktop: `config/omarchy/hypr/`, `config/omarchy/config/shell.json`, then `hyprctl reload` / `hyprctl configerrors`
+- New symlink: `lib/links.sh`, then run `./install.sh --links`
 
 ## Packages
 
-- macOS: Homebrew lists in `macos/packages.sh` (casks, nvm)
-- Omarchy (both machines): `omarchy pkg add` from `OMARCHY_PACKAGES` in `omarchy/packages.sh`; AUR extras via `omarchy pkg aur add` (`OMARCHY_AUR_PACKAGES`, currently Todoist AppImage and Spotifast). Todoist CLI (`td`) is `npm i -g @doist/todoist-cli` through mise Node. Neovim, tmux, Ghostty, lazygit, jq, mise ship with Omarchy. Rex is the multiplexer; use Rune as its client on Omarchy. Do not install `omarchy-zsh` (it would fight this `.zshrc`). Do not install nvm here (mise).
-- Koi (`koi`, `yokai`, and the `junji` and `yokai` skills) is one release at one version. `install_koi` in `install.sh` installs it into `~/.cargo/bin` with the release installer and runs `koi update`. The pin `KOI_VERSION` only seeds a fresh install. The skills land in `shared/agents/skills/`, so a new release shows up as a git diff to commit. Do not manage them with `npx skills` (no `.skill-lock.json` entries).
+- Development tools on all hosts: edit `config/shared/mise/dotfiles.toml`. Local `~/.config/mise/config.toml` overrides shared defaults. Use mise 2026.8.5 or newer for consistent precedence. Install td through the npm bundled with mise Node.
+- macOS: Homebrew lists in `config/macos/packages.sh`. Install mise via Homebrew. Load nvm on demand. Keep mise active by default.
+- Omarchy: use `config/omarchy/packages.sh` for common packages, AUR and profile extras. Match the apps in `config/omarchy/hypr/autostart.lua`. Omarchy provides mise. Do not install nvm or omarchy-zsh. Use Rex with Rune.
+- Koi (`koi`, `yokai`, and the `junji` and `yokai` skills) is one release at one version. `install_koi` in `lib/packages.sh` installs it into `~/.cargo/bin` with the release installer and runs `koi update`. The pin `KOI_VERSION` only seeds a fresh install. The skills land in `config/shared/agents/skills/`, so a new release shows up as a git diff to commit. Do not manage them with `npx skills` (no `.skill-lock.json` entries).

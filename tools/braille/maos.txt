@@ -1,0 +1,1 @@
+../../config/shared/nvim/art/maos.txt

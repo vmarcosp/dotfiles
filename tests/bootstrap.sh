@@ -1,0 +1,167 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+for file in install.sh lib/*.sh config/*/*.sh; do bash -n "$file"; done
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+mkdir -p "$tmp/bin"
+printf '%s\n' '#!/bin/sh' 'echo "$TEST_OS"' >"$tmp/bin/uname"
+printf '%s\n' '#!/bin/sh' 'exit 99' >"$tmp/bin/omarchy"
+chmod +x "$tmp/bin/"*
+
+export PATH="$tmp/bin:$PATH"
+unset OMARCHY_MACHINE MISE_CONFIG_DIR MISE_GLOBAL_CONFIG_FILE XDG_CONFIG_HOME
+for profile in macos pc macbook; do
+  export HOME="$tmp/home $profile"
+  mkdir -p "$HOME/.config/nvim" "$HOME/bin"
+  echo original > "$HOME/.config/nvim/init.lua"
+  ln -s missing "$HOME/bin/notification"
+  export TEST_OS=Linux
+  if [ "$profile" = macos ]; then export TEST_OS=Darwin; fi
+  run() { OMARCHY_MACHINE="$profile" ./install.sh "$@" </dev/null >/dev/null; }
+  ln -s "$PWD/shared/bin/pr-artifact" "$HOME/bin/pr-artifact"
+  run --dry-run
+  [ -L "$HOME/bin/pr-artifact" ]
+  [ ! -e "$HOME/.agents" ] && [ ! -e "$HOME/.config/omarchy" ] || exit 1
+  if run --check; then exit 1; fi
+  run --links
+  [ -L "$HOME/bin/pr-artifact" ]
+  [ -L "$HOME/bin/worktree" ]
+  [ ! -e "$HOME/.cursor" ]
+  [ ! -e "$HOME/.gemini" ]
+  ./install.sh --check </dev/null >/dev/null
+  ./install.sh --links </dev/null >/dev/null
+  [ "$(cat "$HOME"/.config/nvim.bak.dotfiles.*/nvim/init.lua)" = original ]
+  [ "$(readlink "$HOME"/bin/notification.bak.dotfiles.*/notification)" = missing ]
+  [ "$(readlink "$HOME/.config/nvim")" = "$PWD/config/shared/nvim" ]
+  [ "$(find "$HOME" -name '*.bak.dotfiles.*' | wc -l)" -eq 2 ]
+  if [ "$profile" = macos ]; then
+    [ ! -L "$HOME/Library/Application Support/com.mitchellh.ghostty/config" ]
+    [ ! -L "$HOME/.config/mise/conf.d/omarchy.toml" ]
+    [ ! -L "$HOME/bin/awake" ]
+    [ ! -e "$HOME/.config/hypr" ]
+  else
+    [ ! -L "$HOME/.config/ghostty/config" ]
+    [ -L "$HOME/.config/mise/conf.d/omarchy.toml" ]
+    if OMARCHY_MACHINE=invalid ./install.sh --links >/dev/null; then exit 1; fi
+    [ "$(cat "$HOME/.config/omarchy/machine")" = "$profile" ]
+  fi
+  [ "$(readlink "$HOME/.config/mise/conf.d/dotfiles.toml")" = "$PWD/config/shared/mise/dotfiles.toml" ]
+  if command -v mise >/dev/null; then
+    (
+      cd "$HOME"
+      export MISE_OFFLINE=1 MISE_LOG_LEVEL=error MISE_CONFIG_DIR="$HOME/.config/mise"
+      export MISE_DATA_DIR="$HOME/data/mise" MISE_CACHE_DIR="$HOME/cache/mise"
+      [ "$(mise current node)" = 26 ]
+      printf '[tools]\nnode = "24.1.0"\n' > "$MISE_CONFIG_DIR/config.toml"
+      [ "$(mise current node)" = 24.1.0 ]
+    )
+  fi
+  if [ "$profile" != macos ]; then
+    OMARCHY_MACHINE="$profile"
+    . config/omarchy/packages.sh
+    case "$profile:${OMARCHY_PACKAGES[*]}" in
+      pc:*obs-studio*|pc:*retroarch*|pc:*tmux*) exit 1 ;;
+      pc:*spotify*|macbook:*obs-studio*retroarch*tmux*) ;;
+      *) exit 1 ;;
+    esac
+    unset OMARCHY_MACHINE
+  fi
+  echo "$profile OK"
+done
+mkdir -p "$HOME/.cursor" "$HOME/.gemini/config"
+echo keep > "$HOME/.cursor/mcp.json"
+. lib/mcp.sh
+echo '{"mcp":{"context7":{"url":"local"}}}' > "$HOME/.config/opencode/mcp.local.json"
+ensure_local_mcp
+ensure_local_mcp
+grep -q '"local"' "$HOME/.config/opencode/mcp.local.json"
+[ "$(cat "$HOME/.cursor/mcp.json")" = keep ]
+if command -v nvim >/dev/null; then
+  XDG_CONFIG_HOME="$HOME/.config" XDG_DATA_HOME="$HOME/data" XDG_STATE_HOME="$HOME/state" \
+    nvim --headless -i NONE +'lua if vim.v.errmsg ~= "" or vim.fn.maparg("<C-p>", "n") ~= ":find " then vim.cmd("cquit") end' +qa
+fi
+
+# Simulate an update without touching the checkout, network or desktop.
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+mkdir "$tmp/upstream"
+cp -R install.sh lib "$tmp/upstream/"
+mkdir -p "$tmp/upstream/config/shared"
+cp -R config/shared/mise "$tmp/upstream/config/shared/"
+mkdir -p "$tmp/upstream/config/omarchy"
+cp -R config/omarchy/mise "$tmp/upstream/config/omarchy/"
+cp config/omarchy/{setup,desktop}.sh "$tmp/upstream/config/omarchy/"
+cd "$tmp/upstream"
+git init -q
+git add .
+git -c user.name=test -c user.email=test@example.org commit -qm initial
+git clone -q . "$tmp/client"
+echo 'echo updated; exit 0' > new.sh
+sed -n '1p' install.sh > entry
+cat new.sh >> entry
+mv entry install.sh
+chmod +x install.sh
+git -c user.name=test -c user.email=test@example.org commit -qam update
+"$tmp/client/install.sh" --update | grep -q updated
+echo "Update OK"
+. lib/platform.sh
+. lib/packages.sh
+failures=0
+install_failure test >/dev/null
+[ "$failures" -eq 1 ]
+echo "Failure reporting OK"
+
+# Exercise the installer from a different working directory with a mock Node prefix.
+(
+  HOST=omarchy
+  DOTFILES="$tmp/upstream"
+  mkdir -p "$HOME/node prefix/bin"
+  printf '#!/bin/sh\nexit 0\n' > "$HOME/node prefix/bin/node"
+  printf '#!/bin/sh\nprintf "%%s\\n" "$@" > "$HOME/npm-args"\n' > "$HOME/node prefix/bin/npm"
+  chmod +x "$HOME/node prefix/bin/"*
+  mise() {
+    [ "$PWD" = "$HOME" ] || return 1
+    case "$1" in
+      exec) shift 4; mise "$@" ;;
+      install) shift; printf '%s\n' "$@" > "$HOME/tools" ;;
+      which) echo "$HOME/node prefix/bin/node" ;;
+      *) return 1 ;;
+    esac
+  }
+  install_development_tools
+  grep -qx npm:playwright "$HOME/tools"
+  grep -qx flyctl "$HOME/tools"
+  grep -qx pnpm "$HOME/tools"
+  grep -qx opencode "$HOME/tools"
+  grep -Fxq "$HOME/node prefix" "$HOME/npm-args"
+  grep -Fxq -- '--allow-scripts=@doist/todoist-cli' "$HOME/npm-args"
+)
+echo "Shared tools OK"
+
+# No network, installs or writes outside the temporary home.
+(
+  export HOME="$tmp/apps"
+  mkdir -p "$HOME/.local/bin"
+  PATH="$HOME/.local/bin:/usr/bin:/bin"
+  curl() {
+    case "$*" in
+      *hypo-labs*) app=scena ;;
+      *terminal-browser*) app=terminal-browser ;;
+      *shuv1337*) app=rex-rune ;;
+      *superlogical*) app=rex ;;
+      *) return 1 ;;
+    esac
+    echo "$app" >> "$HOME/requests"
+    printf 'touch "$HOME/.local/bin/%s"; chmod +x "$HOME/.local/bin/%s"\n' "$app" "$app"
+  }
+  HOST=macos
+  install_user_apps
+  [ "$(wc -l < "$HOME/requests")" -eq 2 ]
+  HOST=omarchy
+  DOTFILES="$tmp/upstream"
+  . config/omarchy/setup.sh
+  install_user_apps
+  install_user_apps
+  [ "$(wc -l < "$HOME/requests")" -eq 4 ]
+)
+echo "App installers OK"

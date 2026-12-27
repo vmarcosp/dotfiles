@@ -11,3 +11,38 @@ shared/agents/skills/impeccable/scripts/bin/
 
 # Claude desktop creates this synced skills dir; never track it.
 shared/agents/skills/synced/
+
+# Per-machine skills and discarded installer state
+shared/agents/skills/.trash/
+shared/agents/skills/richview
+shared/agents/skills/terminal-browser
+/shared/cursor/hooks.json
+
+# Retired configs may still back live links until the next bootstrap.
+/macos/ghostty/
+/omarchy/ghostty
+/macos/bin/awake
+/macos/bin/theme
+/shared/bin/agent-dispatch
+/shared/bin/pr-artifact
+/shared/bin/vps-tunnel
+
+/.koi/
+/.playwright-mcp/
+/handoff.md
+
+# Local files in the new layout
+/config/shared/agents/AGENTS.local.md
+/config/shared/agents/skills/impeccable/scripts/bin/
+/config/shared/agents/skills/synced/
+/config/shared/agents/skills/.trash/
+/config/shared/agents/skills/richview
+/config/shared/agents/skills/terminal-browser
+/config/shared/cursor/hooks.json
+/config/macos/ghostty/
+/config/omarchy/ghostty/
+/config/macos/bin/awake
+/config/macos/bin/theme
+/config/shared/bin/agent-dispatch
+/config/shared/bin/pr-artifact
+/config/shared/bin/vps-tunnel

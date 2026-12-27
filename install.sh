@@ -6,436 +6,47 @@ DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck disable=SC1091
 . "$DOTFILES/lib/platform.sh"
 
+MODE="${1:---install}"
+if [ "$#" -gt 1 ]; then exit 2; fi
+case "$MODE" in
+  --update)
+    git -C "$DOTFILES" -c pull.rebase=false pull --ff-only
+    exec "$DOTFILES/install.sh" ;;
+  --install|--links|--check|--dry-run|--inventory) ;;
+  *)
+    echo 'Usage: ./install.sh [--update|--links|--check|--dry-run|--inventory]'
+    [ "$MODE" = --help ] && exit 0
+    exit 2 ;;
+esac
 HOST="$(host_name)"
-log "Dotfiles: $DOTFILES (host: $HOST)"
+case "$HOST" in
+  macos|omarchy) ;;
+  *) warn "Unsupported host: $HOST"; exit 1 ;;
+esac
+for module in links packages mcp inventory; do
+  . "$DOTFILES/lib/$module.sh"
+done
+. "$DOTFILES/config/$HOST/setup.sh"
+if [ "$MODE" = --inventory ]; then inventory; exit 0; fi
 
-install_oh_my_zsh() {
-  if [ ! -d "$HOME/.oh-my-zsh" ]; then
-    log "Installing oh-my-zsh"
-    RUNZSH=no CHSH=no KEEP_ZSHRC=yes sh -c \
-      "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" \
-      "" --unattended
-  fi
-  local custom="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}"
-  if [ ! -d "$custom/plugins/zsh-autosuggestions" ]; then
-    git clone https://github.com/zsh-users/zsh-autosuggestions \
-      "$custom/plugins/zsh-autosuggestions"
-  else
-    git -C "$custom/plugins/zsh-autosuggestions" pull --ff-only || true
-  fi
-}
-
-# Koi is one release: the koi CLI, the yokai driver, and the junji and yokai
-# skills, all at one version. https://github.com/getkoi/koi/releases
-# The 1.0 line is a prerelease, so GitHub's "latest" URL cannot find it. This
-# pin only seeds a fresh install; `koi update` then follows newer prereleases.
-KOI_VERSION="${KOI_VERSION:-1.0.0-alpha.2}"
-
-# Agents whose skill folder resolves into shared/agents/skills through the links
-# made by link_shared (~/.claude/skills, ~/.cursor/skills, ~/.agents/skills).
-# OpenCode and Gemini CLI read those same folders, so listing them would only
-# create duplicate copies outside the repo.
-KOI_SKILL_AGENTS=(claude cursor codex)
-
-install_koi() {
-  local fresh="" agent
-  local -a setup_args=(--yes)
-
-  # The release installers put koi and yokai in ~/.cargo/bin and would append
-  # to ~/.zshrc, which is a symlink into this repo. Skip that: shared/zsh/.zshrc
-  # already puts ~/.cargo/bin on PATH.
-  export KOI_NO_MODIFY_PATH=1 YOKAI_NO_MODIFY_PATH=1
-  export PATH="$HOME/.cargo/bin:$PATH"
-
-  # Older setups built Koi from source with cargo. Drop those copies so the
-  # release installer owns the binaries and `koi update` can move them.
-  if command -v cargo >/dev/null; then
-    for package in koi komori orihon yokai; do
-      cargo uninstall "$package" >/dev/null 2>&1 || true
-    done
-  fi
-
-  if ! command -v koi >/dev/null; then
-    fresh=1
-    log "Installing koi v$KOI_VERSION"
-    curl --proto '=https' --tlsv1.2 -LsSf \
-      "https://github.com/getkoi/koi/releases/download/v${KOI_VERSION}/koi-installer.sh" |
-      sh
-    hash -r
-  fi
-
-  # Moves koi and yokai to the newest release together, then re-copies any
-  # skill whose version differs.
-  log "Updating koi"
-  koi update || warn "koi update failed; run it by hand"
-
-  # Skills are tracked in this repo, so a pull already brings them. Setup runs
-  # for a fresh install, or when yokai is missing.
-  if [ -n "$fresh" ] || ! command -v yokai >/dev/null; then
-    for agent in "${KOI_SKILL_AGENTS[@]}"; do
-      setup_args+=(--agent "$agent")
-    done
-    log "Running koi setup"
-    koi setup "${setup_args[@]}" || warn "koi setup failed; run it by hand"
-  fi
-}
-
-link_shared() {
-  log "Linking shared config"
-  backup_then_link "$DOTFILES/shared/git/.gitconfig" "$HOME/.gitconfig"
-  backup_then_link "$DOTFILES/shared/zsh/.zshrc" "$HOME/.zshrc"
-  backup_then_link "$DOTFILES/shared/nvim" "$HOME/.config/nvim"
-  backup_then_link "$DOTFILES/shared/agents" "$HOME/.agents"
-  backup_then_link "$DOTFILES/shared/agents/AGENTS.md" "$HOME/AGENTS.md"
-  backup_then_link "$DOTFILES/shared/agents/AGENTS.md" "$HOME/.codex/AGENTS.md"
-  backup_then_link "$DOTFILES/shared/codex/config.toml" "$HOME/.codex/config.toml"
-  mkdir -p "$HOME/.claude"
-  backup_then_link "$DOTFILES/shared/agents/AGENTS.md" "$HOME/.claude/CLAUDE.md"
-  backup_then_link "$DOTFILES/shared/claude/settings.json" "$HOME/.claude/settings.json"
-  backup_then_link "$DOTFILES/shared/agents/agents" "$HOME/.claude/agents"
-  backup_then_link "$DOTFILES/shared/agents/skills" "$HOME/.claude/skills"
-  backup_then_link "$DOTFILES/shared/agents/commands" "$HOME/.claude/commands"
-  backup_then_link "$DOTFILES/shared/agents/rules" "$HOME/.claude/rules"
-  backup_then_link "$DOTFILES/shared/claude/workflows" "$HOME/.claude/workflows"
-
-  mkdir -p "$HOME/.cursor"
-  backup_then_link "$DOTFILES/shared/agents/skills" "$HOME/.cursor/skills"
-  backup_then_link "$DOTFILES/shared/agents/agents" "$HOME/.cursor/agents"
-  backup_then_link "$DOTFILES/shared/agents/commands" "$HOME/.cursor/commands"
-  backup_then_link "$DOTFILES/shared/agents/rules" "$HOME/.cursor/rules"
-  backup_then_link "$DOTFILES/shared/cursor/hooks.json" "$HOME/.cursor/hooks.json"
-  ensure_local_mcp
-
-  mkdir -p "$HOME/.gemini/config"
-  backup_then_link "$DOTFILES/shared/agents/skills" "$HOME/.gemini/config/skills"
-
-  mkdir -p "$HOME/.opencode" "$HOME/.config/opencode"
-  backup_then_link "$DOTFILES/shared/opencode/plugins" "$HOME/.opencode/plugins"
-  backup_then_link "$DOTFILES/shared/opencode/tui.jsonc" "$HOME/.config/opencode/tui.jsonc"
-  backup_then_link "$DOTFILES/shared/opencode/tui.jsonc" "$HOME/.config/opencode/tui.json"
-  backup_then_link "$DOTFILES/shared/opencode/themes" "$HOME/.config/opencode/themes"
-  backup_then_link "$DOTFILES/shared/opencode/opencode.json" "$HOME/.config/opencode/opencode.json"
-
-  link_bin_dir "$DOTFILES/shared/bin"
-}
-
-# CS2 reads cfgs from the game cfg dir and from userdata/.../730/local/cfg.
-# Neither path is XDG; skip silently if Steam/CS2 is not installed on this host.
-link_cs2_cfgs() {
-  local src name steam_root cfg dest linked=0
-  [ -d "$DOTFILES/cs" ] || return 0
-
-  for src in "$DOTFILES/cs/"*.cfg; do
-    [ -f "$src" ] || continue
-    name="$(basename "$src")"
-
-    for steam_root in \
-      "$HOME/.local/share/Steam" \
-      "$HOME/.steam/steam" \
-      "$HOME/Library/Application Support/Steam"
-    do
-      [ -d "$steam_root" ] || continue
-
-      cfg="$steam_root/steamapps/common/Counter-Strike Global Offensive/game/csgo/cfg"
-      if [ -d "$cfg" ]; then
-        backup_then_link "$src" "$cfg/$name"
-        linked=1
-      fi
-
-      for dest in "$steam_root"/userdata/*/730/local/cfg; do
-        [ -d "$dest" ] || continue
-        backup_then_link "$src" "$dest/$name"
-        linked=1
-      done
-    done
-  done
-
-  if [ "$linked" -eq 1 ]; then
-    log "Linked CS2 cfg files into Steam cfg dirs"
-  fi
-}
-
-link_macos() {
-  log "Linking macOS config"
-  local ghostty="$HOME/Library/Application Support/com.mitchellh.ghostty"
-  mkdir -p "$ghostty"
-  backup_then_link "$DOTFILES/macos/ghostty/config" "$ghostty/config"
-  backup_then_link "$DOTFILES/macos/ghostty/yugen.conf" "$ghostty/yugen.conf"
-
-  link_bin_dir "$DOTFILES/macos/bin"
-}
-
-configure_omarchy_chrome_font() {
-  [ -x /usr/bin/google-chrome-stable ] && command -v dconf >/dev/null || return 0
-
-  local config_dir="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/chrome"
-  local applications="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
-  local profile="$config_dir/dconf-profile"
-  local temporary
-  mkdir -p "$config_dir"
-  dconf compile "$config_dir/dconf" "$DOTFILES/omarchy/chrome/dconf"
-  temporary=$(mktemp "$config_dir/.dconf-profile.XXXXXX")
-  {
-    if [ -r /etc/dconf/profile/user ]; then
-      cat /etc/dconf/profile/user
-      printf '\n'
-    else
-      printf 'user-db:user\n'
-    fi
-    printf 'file-db:%s/dconf\n' "$config_dir"
-  } >"$temporary"
-  mv -f "$temporary" "$profile"
-
-  # Keep the packaged desktop entry and its actions, adding the font profile
-  # only to Chrome's launch commands. Desktop Exec uses two levels of escaping.
-  local profile_arg="$profile" name stock_desktop line
-  profile_arg="${profile_arg//%/%%}"
-  profile_arg="${profile_arg//\\/\\\\\\\\}"
-  profile_arg="${profile_arg//\"/\\\\\"}"
-  profile_arg="${profile_arg//\$/\\\\\$}"
-  profile_arg="${profile_arg//\`/\\\\\`}"
-  for name in google-chrome.desktop com.google.Chrome.desktop; do
-    stock_desktop="/usr/share/applications/$name"
-    [ -r "$stock_desktop" ] || continue
-    temporary=$(mktemp "$config_dir/.desktop.XXXXXX")
-    while IFS= read -r line; do
-      case "$line" in
-        'Exec=/usr/bin/google-chrome-stable'|'Exec=/usr/bin/google-chrome-stable '*)
-          printf 'Exec=env "DCONF_PROFILE=%s" %s\n' "$profile_arg" "${line#Exec=}"
-          ;;
-        *) printf '%s\n' "$line" ;;
-      esac
-    done <"$stock_desktop" >"$temporary"
-    mv -f "$temporary" "$config_dir/$name"
-    backup_then_link "$config_dir/$name" "$applications/$name"
-  done
-}
-
-link_omarchy() {
-  log "Linking Omarchy config"
-  mkdir -p "$HOME/.config/ghostty"
-  backup_then_link "$DOTFILES/omarchy/ghostty/config" "$HOME/.config/ghostty/config"
-  backup_then_link "$DOTFILES/omarchy/ghostty/${OMARCHY_MACHINE:-pc}.conf" \
-    "$HOME/.config/ghostty/machine.conf"
-
-  backup_then_link "$DOTFILES/omarchy/hypr" "$HOME/.config/hypr"
-
-  mkdir -p "$HOME/.config/omarchy/defaults" "$HOME/.config/omarchy/extensions"
-  backup_then_link "$DOTFILES/omarchy/config/shell.json" "$HOME/.config/omarchy/shell.json"
-  backup_then_link "$DOTFILES/omarchy/config/shell.toml" "$HOME/.config/omarchy/shell.toml"
-  backup_then_link "$DOTFILES/omarchy/config/defaults/agent" "$HOME/.config/omarchy/defaults/agent"
-  backup_then_link "$DOTFILES/omarchy/config/branding" "$HOME/.config/omarchy/branding"
-  backup_then_link "$DOTFILES/omarchy/config/extensions/omarchy-menu.jsonc" \
-    "$HOME/.config/omarchy/extensions/omarchy-menu.jsonc"
-
-  mkdir -p "$HOME/.config/omarchy/hooks/theme-set.d" \
-    "$HOME/.config/omarchy/hooks/font-set.d"
-  backup_then_link "$DOTFILES/omarchy/hooks/font-set.d/keep-split-fonts" \
-    "$HOME/.config/omarchy/hooks/font-set.d/keep-split-fonts"
-
-  mkdir -p "$HOME/.config/fontconfig/conf.d"
-  backup_then_link "$DOTFILES/omarchy/fontconfig/fonts.conf" \
-    "$HOME/.config/fontconfig/fonts.conf"
-  backup_then_link "$DOTFILES/omarchy/fontconfig/conf.d/51-ui-fonts.conf" \
-    "$HOME/.config/fontconfig/conf.d/51-ui-fonts.conf"
-
-  mkdir -p "$HOME/.config/gtk-3.0" "$HOME/.config/gtk-4.0"
-  backup_then_link "$DOTFILES/omarchy/gtk/settings.ini" "$HOME/.config/gtk-3.0/settings.ini"
-  backup_then_link "$DOTFILES/omarchy/gtk/settings.ini" "$HOME/.config/gtk-4.0/settings.ini"
-
-  if command -v gsettings >/dev/null; then
-    gsettings set org.gnome.desktop.interface font-name 'Inter 11'
-    gsettings set org.gnome.desktop.interface document-font-name 'Inter 11'
-    gsettings set org.gnome.desktop.interface text-scaling-factor 1.0
-  fi
-  configure_omarchy_chrome_font
-
-  backup_then_link "$DOTFILES/omarchy/xcompose/XCompose" "$HOME/.XCompose"
-  sync_fcitx5_profile
-
-  link_bin_dir "$DOTFILES/omarchy/bin"
-}
-
-# fcitx5 rewrites its profile on exit (replacing any symlink), so copy it with
-# the daemon stopped instead of linking.
-sync_fcitx5_profile() {
-  local src="$DOTFILES/omarchy/fcitx5/profile"
-  local dest="$HOME/.config/fcitx5/profile"
-  if [ -f "$dest" ] && cmp -s "$src" "$dest"; then
-    command -v omarchy-restart-xcompose >/dev/null && omarchy-restart-xcompose || true
-    return 0
-  fi
-  log "Writing fcitx5 profile (keyboard-us-intl)"
-  systemctl --user stop omarchy-fcitx5.service 2>/dev/null || true
-  pkill -x fcitx5 2>/dev/null || true
-  mkdir -p "$(dirname "$dest")"
-  cp "$src" "$dest"
-  systemctl --user start omarchy-fcitx5.service 2>/dev/null || true
-}
-
-install_macos() {
-  # shellcheck disable=SC1091
-  . "$DOTFILES/macos/packages.sh"
-
-  if ! command -v brew >/dev/null; then
-    log "Installing Homebrew"
-    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-  fi
-  if [ -x /opt/homebrew/bin/brew ]; then
-    eval "$(/opt/homebrew/bin/brew shellenv)"
-  elif [ -x /usr/local/bin/brew ]; then
-    eval "$(/usr/local/bin/brew shellenv)"
-  fi
-
-  log "Updating Homebrew"
-  brew update
-  brew upgrade || warn "brew upgrade had errors; continuing with remaining setup"
-  log "Installing formulae"
-  brew install "${MACOS_FORMULAE[@]}"
-  log "Installing casks"
-  brew install --cask "${MACOS_CASKS[@]}"
-  log "Installing Nerd Fonts"
-  brew install --cask "${MACOS_FONTS[@]}"
-
-  if [ ! -d "$HOME/.nvm" ]; then
-    log "Installing nvm + node"
-    curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash
-  fi
-  export NVM_DIR="$HOME/.nvm"
-  # shellcheck disable=SC1091
-  [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
-  nvm install --lts
-  nvm alias default 'lts/*'
-}
-
-install_todoist_cli_npm() {
-  # Pin to mise Node. Cursor (and similar) put their own node first on PATH,
-  # and npm then installs globals into that prefix — td never shows up in a
-  # normal shell.
-  local node_bin npm_bin prefix
-  if command -v mise >/dev/null; then
-    node_bin="$(mise which node 2>/dev/null || true)"
-  fi
-  if [ -z "${node_bin:-}" ] || [ ! -x "$node_bin" ]; then
-    warn "mise Node not found; skip Todoist CLI (mise install node)"
-    return 0
-  fi
-  prefix="$(cd "$(dirname "$node_bin")/.." && pwd)"
-  npm_bin="$(dirname "$node_bin")/npm"
-  if [ ! -x "$npm_bin" ]; then
-    warn "mise npm not found at $npm_bin; skip Todoist CLI"
-    return 0
-  fi
-  if [ -x "$prefix/bin/td" ] && [ -z "${TODOIST_CLI_FORCE:-}" ]; then
-    log "Todoist CLI already at $prefix/bin/td"
-    return 0
-  fi
-  log "Installing Todoist CLI (@doist/todoist-cli) into $prefix"
-  "$npm_bin" install -g --prefix "$prefix" --allow-scripts=@doist/todoist-cli \
-    @doist/todoist-cli
-}
-
-install_omarchy_pkgs() {
-  # shellcheck disable=SC1091
-  . "$DOTFILES/omarchy/packages.sh"
-  if ! command -v omarchy >/dev/null; then
-    warn "omarchy CLI not found; skip package install"
-    return 0
-  fi
-  log "Installing Omarchy packages: ${OMARCHY_PACKAGES[*]}"
-  if ! omarchy pkg add "${OMARCHY_PACKAGES[@]}"; then
-    warn "omarchy pkg add failed (sudo?). Run: omarchy pkg add ${OMARCHY_PACKAGES[*]}"
-  fi
-  if [ "${#OMARCHY_AUR_PACKAGES[@]}" -gt 0 ]; then
-    log "Installing Omarchy AUR packages: ${OMARCHY_AUR_PACKAGES[*]}"
-    if ! omarchy pkg aur add "${OMARCHY_AUR_PACKAGES[@]}"; then
-      warn "omarchy pkg aur add failed. Run: omarchy pkg aur add ${OMARCHY_AUR_PACKAGES[*]}"
-    fi
-  fi
-  install_todoist_cli_npm
-  install_voxtype
-}
-
-# Same steps as `omarchy voxtype install`, without the confirm prompt.
-# Hyprland already owns the hotkey (F9, Super+Ctrl+X, and Super+comma here).
-install_voxtype() {
-  local omarchy_path cfg
-  if ! command -v voxtype >/dev/null; then
-    warn "voxtype is not installed; skip dictation setup"
-    return 0
-  fi
-
-  omarchy_path="${OMARCHY_PATH:-/usr/share/omarchy}"
-  cfg="$HOME/.config/voxtype/config.toml"
-  mkdir -p "$HOME/.config/voxtype"
-  if [ ! -f "$cfg" ]; then
-    if [ -f "$omarchy_path/default/voxtype/config.toml" ]; then
-      log "Installing Voxtype config"
-      cp "$omarchy_path/default/voxtype/config.toml" "$cfg"
-    else
-      warn "Omarchy Voxtype config template missing"
-    fi
-  fi
-
-  # Omarchy's template is English-only (base.en). Dictation here is
-  # Brazilian Portuguese, and a compositor record start stops itself
-  # after a short silence instead of waiting for the key release.
-  if [ "$(voxtype config get whisper.model 2>/dev/null || true)" = "base.en" ]; then
-    voxtype config set whisper.model small
-    voxtype config set whisper.initial_prompt "Português do Brasil."
-  fi
-  voxtype config set whisper.language pt
-  voxtype config set whisper.translate false
-  voxtype config set audio.external_trigger_silence_timeout_secs 1.5
-
-  log "Downloading Voxtype model and enabling the user service"
-  voxtype setup --download --model "$(voxtype config get whisper.model)" --no-post-install
-  # The MacBook's Iris Plus is a weak Vulkan device. Enabling it replaces
-  # the AVX2 CPU binary. The PC still follows Omarchy and turns GPU on.
-  if [ "$(omarchy_profile)" != "macbook" ] &&
-    command -v omarchy-hw-vulkan >/dev/null && omarchy-hw-vulkan; then
-    voxtype setup gpu --enable || warn "Voxtype GPU setup failed; CPU binary stays active"
-  fi
-  if [ -f "$cfg" ] && ! grep -q 'pre_output_command' "$cfg"; then
-    python3 - "$cfg" <<'PY'
-import pathlib, sys
-path = pathlib.Path(sys.argv[1])
-text = path.read_text()
-needle = "type_delay_ms = 1\n"
-insert = (
-    'pre_output_command = "hyprctl eval \'hl.dispatch(hl.dsp.submap(\\"voxtype_suppress\\"))\'"\n'
-    'post_output_command = "hyprctl eval \'hl.dispatch(hl.dsp.submap(\\"reset\\"))\'"\n'
-)
-if needle not in text:
-    sys.exit("voxtype config has no type_delay_ms line")
-path.write_text(text.replace(needle, needle + insert, 1))
-PY
-  fi
-  voxtype setup systemd
-}
-
-# Ask which Omarchy box this is. hypr/machine.lua, zsh, and Ghostty read
-# ~/.config/omarchy/machine. OMARCHY_MACHINE=pc|macbook skips the prompt.
-# A saved answer is the default.
 resolve_omarchy_machine() {
   local saved="$OMARCHY_MACHINE_FILE"
   local choice="${OMARCHY_MACHINE:-}"
-  local default="" reply=""
+  local default=""
 
   if [ -z "$choice" ] && [ -f "$saved" ]; then
     default="$(tr -d '[:space:]' <"$saved")"
   fi
 
+  if [ -z "$choice" ]; then choice="$default"; fi
+  if [ -z "$choice" ]; then
+    case "$MODE:${DOTFILES_MACHINE:-}" in
+      --check:omarchy-*|--dry-run:omarchy-*) choice="${DOTFILES_MACHINE#omarchy-}" ;;
+    esac
+  fi
   if [ -z "$choice" ] && [ -t 0 ]; then
-    if [ -n "$default" ]; then
-      printf 'Esta máquina Omarchy é pc ou macbook? [%s] ' "$default"
-    else
-      printf 'Esta máquina Omarchy é pc ou macbook? '
-    fi
-    read -r reply || true
-    choice="${reply:-$default}"
-  elif [ -z "$choice" ]; then
-    choice="$default"
+    printf 'Esta máquina Omarchy é pc ou macbook? '
+    read -r choice || true
   fi
 
   case "$choice" in
@@ -446,31 +57,44 @@ resolve_omarchy_machine() {
       ;;
   esac
 
-  mkdir -p "$(dirname "$saved")"
-  printf '%s\n' "$choice" >"$saved"
   OMARCHY_MACHINE="$choice"
-  log "Omarchy machine: $OMARCHY_MACHINE"
+  log "Omarchy machine: $choice"
 }
 
+log "Dotfiles: $DOTFILES ($HOST)"
+failures=0
 if [ "$HOST" = omarchy ]; then
   resolve_omarchy_machine
+  if [ "$MODE" = --install ] || [ "$MODE" = --links ]; then
+    mkdir -p "$(dirname "$OMARCHY_MACHINE_FILE")"
+    printf '%s\n' "$OMARCHY_MACHINE" >"$OMARCHY_MACHINE_FILE"
+  fi
 fi
 
-case "$HOST" in
-  macos) install_macos ;;
-  omarchy) install_omarchy_pkgs ;;
-  *) warn "Unknown host '$HOST'. Shared links will still be applied." ;;
-esac
+if [ "$MODE" = --install ]; then
+  case "$HOST" in
+    macos) install_macos ;;
+    omarchy) install_omarchy_pkgs ;;
+  esac
+  install_oh_my_zsh
+  install_user_apps
+fi
 
-install_oh_my_zsh
 link_shared
+link_local_skills
 link_cs2_cfgs
+"link_$HOST"
+if [ "$MODE" != --install ]; then
+  exit "$((failures > 0))"
+fi
 
-case "$HOST" in
-  macos) link_macos ;;
-  omarchy) link_omarchy ;;
-esac
-
+install_development_tools
+log "Installing Neovim plugins and parsers"
+DOTFILES_NVIM_SETUP=1 nvim --headless -i NONE \
+  +'lua if vim.v.errmsg ~= "" or not vim.g.dotfiles_parsers_ready then vim.cmd("cquit") end' +qa ||
+  install_failure "Neovim setup incomplete. Check :Lazy and :checkhealth."
+ensure_local_mcp
+if [ "$HOST" = omarchy ]; then configure_desktop; fi
 
 install_koi
 
@@ -481,18 +105,20 @@ if [ "$HOST" = omarchy ] && ! command -v rex-rune >/dev/null 2>&1; then
   warn "Rex Rune is not on PATH; install the Rune client on this machine."
 fi
 
-log "Done. Machine=$(machine_name)"
+log "Machine=$(machine_name)"
 if command -v td >/dev/null; then
   log "Todoist CLI is installed. Sign in once with: td auth login"
 else
   warn "Todoist CLI (td) is not on PATH yet."
 fi
 if [ "$HOST" = omarchy ]; then
-  log "Ghostty uses the Omarchy theme file (not yugen) plus omarchy/ghostty/${OMARCHY_MACHINE:-pc}.conf. Restart terminals to reload."
-  log "Ghostty starts zsh via command = zsh. Login shell is still bash until: chsh -s /usr/bin/zsh"
   if command -v hyprctl >/dev/null; then
     hyprctl reload >/dev/null || true
     hyprctl configerrors || true
   fi
 fi
 log "Restart the shell (exec zsh) to pick up the new config."
+if [ "$failures" -gt 0 ]; then
+  warn "Incomplete installation ($failures failures). Review warnings above."
+  exit 1
+fi

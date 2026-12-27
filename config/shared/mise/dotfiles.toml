@@ -1,0 +1,11 @@
+[tools]
+pnpm = "10"
+node = "26"
+bun = "1"
+uv = "0"
+gh = "2"
+claude = "latest"
+codex = "latest"
+opencode = "latest"
+pi = "latest"
+"npm:playwright" = "latest"

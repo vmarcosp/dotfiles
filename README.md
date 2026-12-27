@@ -1,99 +1,68 @@
-<div align="center">
+# Dotfiles
 
-# ~/dotfiles
+Uso o mesmo repositório no Mac com macOS, no PC com Omarchy e no MacBook com Omarchy.
 
-Everything I use day to day on my macOS and Omarchy machines. From skills to tool configurations and custom scripts.
+[Softwares por sistema](docs/tools.md) · [Versões no mise](config/shared/mise/dotfiles.toml) · [Atalhos do Neovim](docs/neovim.md)
 
-[Overview](#overview) · [Tools](#tools) · [Skills](#skills) · [Install](#install) · [What's inside](#whats-inside)
+## Instalação do zero
 
-</div>
-
----
-
-## Overview
-
-One repo for the three machines I code on:
-
-| Machine | What it is |
-|:--------|:-----------|
-| `macos` | MacBook on macOS |
-| `omarchy-pc` | Desktop PC on Omarchy |
-| `omarchy-macbook` | MacBook Pro running Omarchy |
-
-Both Omarchy boxes share `omarchy/`. `install.sh` asks which one it's on (`pc` or `macbook`), saves the answer in `~/.config/omarchy/machine`, and Hyprland, Ghostty, and zsh (`$DOTFILES_MACHINE`) branch on it.
-
-Edit files here. `install.sh` symlinks them into place and installs packages. Idempotent — safe to run again after every `git pull`.
-
-## Tools
-
-What gets configured, not a full package dump:
-
-| Area | What |
-|:-----|:-----|
-| Shell | zsh, oh-my-zsh, host-specific extras in `macos/zsh.zsh` or `omarchy/zsh.zsh` |
-| Editor | Neovim — lazy.nvim, yugen on Mac, live Omarchy theme on Omarchy |
-| Terminal | Ghostty — yugen on Mac, Omarchy theme on Omarchy |
-| Multiplexer | Rex (Rune client on Omarchy) |
-| Git | `.gitconfig` |
-| Agents | Skills, rules, and hooks for Cursor, Claude Code, and opencode |
-| macOS | Homebrew formulae, casks, and Nerd Fonts via `macos/packages.sh` |
-
-MCP configs stay local (`~/.cursor/mcp.json`, `~/.config/opencode/mcp.local.json`). This repo does not ship secrets.
-
-## Skills
-
-Live in [`shared/agents/skills/`](shared/agents/skills/) and link into every agent home on install.
-
-| Skill | Use it for |
-|:------|:-----------|
-| `/adr` | Record an architecture decision |
-| `/review` | Review a delivered change against its contracts |
-| `/pr-explainer` | Walk a PR in rounds — overview, Q&A, quiz |
-| `/my-voice` | Rewrite prose in my voice |
-| `/humanizer` | Strip chatbot tells from a draft |
-| `/nous` | Act on Nous review threads on a local doc |
-| `/notification` | Desktop ping when an agent needs you |
-| `todoist-cli` | Tasks via the `td` CLI |
-| `context7-mcp` | Fetch current library docs via Context7 |
-| `writing-great-skills` | Reference for authoring skills well |
-
-## Install
+Comece com o sistema instalado, Git, Bash, acesso à internet e permissão para instalar pacotes. No macOS, instale as ferramentas de linha de comando do Xcode antes de clonar.
 
 ```sh
 git clone https://github.com/vmarcosp/dotfiles ~/dotfiles
-cd ~/dotfiles && ./install.sh
-```
-
-That installs packages for the detected host, clones oh-my-zsh plugins if needed, and links config into `~`. On Omarchy it asks `pc` or `macbook` the first time; `OMARCHY_MACHINE=macbook ./install.sh` skips the prompt.
-
-**Day to day:**
-
-```sh
-git pull && ./install.sh
+cd ~/dotfiles
+./install.sh
 exec zsh
 ```
 
-On Omarchy: `chsh -s /usr/bin/zsh` if you want zsh as login shell. Skip the `omarchy-zsh` package — it fights this `.zshrc`.
+O script detecta o sistema. No Omarchy, escolha `pc` ou `macbook` na primeira execução. O script salva a resposta em `~/.config/omarchy/machine`. Para trocar de perfil, use `OMARCHY_MACHINE=macbook ./install.sh` ou `OMARCHY_MACHINE=pc ./install.sh`. Abra uma nova sessão para aplicar o layout.
 
-Agent context for this repo: [AGENTS.md](AGENTS.md).
+O instalador configura o shell, os links e os agentes. O mise gerencia as ferramentas de desenvolvimento nos dois sistemas. O arquivo local `~/.config/mise/config.toml` tem prioridade sobre as versões compartilhadas. No Omarchy, também configura fontes, teclado e ditado. A instalação pode pedir a senha de administrador. Veja os [pacotes e passos manuais](docs/tools.md) antes de começar.
 
-## What's inside
+## Migração de uma instalação existente
 
-```
-dotfiles/
-├── install.sh              # packages + symlinks (all machines)
-├── lib/platform.sh         # host + machine detection
-├── shared/                 # all machines
-│   ├── zsh/ nvim/ git/
-│   ├── agents/             # skills, rules → ~/.agents, ~/.cursor, ~/.claude
-│   ├── claude/ cursor/ opencode/
-│   └── bin/
-├── macos/                  # Homebrew, Ghostty (yugen), mac scripts
-└── omarchy/                # both Omarchy machines: Hyprland, Ghostty, shell.json, desktop hooks
+Rode uma vez no macOS e em cada máquina com Omarchy. Use a mesma pasta do clone atual e mantenha o terminal aberto. A migração usa Python 3 e lê o perfil salvo no Omarchy.
+
+```sh
+git pull --ff-only
+./migrate.sh --dry-run
+./migrate.sh
+./install.sh --check
 ```
 
-MIT
+Se o Git avisar sobre alterações locais, preserve os arquivos antes de continuar. Se a prévia encontrar um arquivo ou link de outra origem, confira o caminho indicado. O script para antes de trocar os links.
 
-To retire the previous tmux setup on each machine, preview with `./remove.sh --dry-run`, then run `./remove.sh`. It saves old configuration and snapshots under `~/.local/state/dotfiles/` and disables the old autosave timer and matching cron entries. Omarchy may retain its system-provided tmux package.
+O script copia os arquivos locais dos agentes e recupera os rascunhos do Koi do histórico do Git. Ele salva os links anteriores e os arquivos locais em `~/.local/state/dotfiles/migrations/` ou no diretório definido por `XDG_STATE_HOME`. Para restaurar os links, use o comando `./migrate.sh --rollback` com a pasta que o script imprimiu. As cópias locais ficam no disco.
 
-Codex loads global instructions from `~/.codex/AGENTS.md`, linked by `install.sh` to `shared/agents/AGENTS.md`. Put machine-local context in the gitignored `shared/agents/AGENTS.local.md`; the shared instructions ask agents to read it through `~/.agents/AGENTS.local.md`. This file must be created separately on each machine.
+Execute `./cleanup.sh` separadamente para retirar os pacotes e links antigos. Depois da última máquina, podemos excluir os dois scripts temporários, o teste `tests/migration.sh` e o link de transição `shared/zsh/.zshrc`.
+
+## Atualização
+
+Na raiz do repositório, execute um comando.
+
+```sh
+./install.sh --update
+```
+
+O script faz um fast-forward da branch atual e executa a nova versão do instalador. Se o Git encontrar um conflito, a instalação para. Para aplicar mudanças locais sem buscar commits, use `./install.sh`. O instalador não atualiza todos os pacotes do sistema.
+
+| Comando | Efeito |
+| --- | --- |
+| `./install.sh --dry-run` | Mostra os links pendentes sem gravar o perfil ou instalar pacotes. |
+| `./install.sh --check` | Verifica os links e retorna erro se algum divergir. |
+| `./install.sh --links` | Salva o perfil e aplica os links. Pula pacotes, MCP e serviços. |
+| `./install.sh --inventory` | Lista pacotes, comandos e skills locais. |
+| `bash tests/bootstrap.sh` | Testa os três perfis em diretórios temporários. |
+
+Antes de substituir um arquivo, diretório ou link, o script guarda o original em uma pasta vizinha com sufixo `.bak.dotfiles.*`. Para restaurar, confira o destino com `readlink`, remova só o link novo e mova o original de volta. O backup cobre os links. Pacotes e serviços têm estado próprio.
+
+## Onde editar
+
+As configurações ficam em `config/`. Cada sistema tem um `packages.sh` com a lista de pacotes e um `setup.sh` com as etapas de instalação. Os arquivos do CS2 ficam em `games/cs2/`. Guardo os papéis de parede em `assets/wallpapers/` e as imagens antigas em `assets/history/`.
+
+- [Ferramentas e skills](docs/tools.md) documenta a stack e as dependências locais.
+- [Neovim](docs/neovim.md) reúne os atalhos do editor.
+- [Perfis](AGENTS.md) descreve as diferenças de hardware e os arquivos de cada máquina.
+- [Links](lib/links.sh) define os destinos em `$HOME`. Edite as fontes em `config/shared/`, `config/macos/` ou `config/omarchy/`.
+- [Pacotes](lib/packages.sh) usa as listas de [macOS](config/macos/packages.sh) e [Omarchy](config/omarchy/packages.sh).
+- [MCP](lib/mcp.sh) e [desktop](config/omarchy/desktop.sh) cuidam das configurações locais.
