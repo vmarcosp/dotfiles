@@ -1,4 +1,25 @@
 # shellcheck shell=bash
+# Write modes require an explicit profile on first use.
+resolve_omarchy_machine() {
+  if [ -z "${OMARCHY_MACHINE:-}" ] && [ -f "$OMARCHY_MACHINE_FILE" ]; then
+    OMARCHY_MACHINE="$(tr -d '[:space:]' < "$OMARCHY_MACHINE_FILE")"
+  fi
+  if [ -z "${OMARCHY_MACHINE:-}" ]; then
+    if [ "$MODE" = --check ] || [ "$MODE" = --dry-run ]; then
+      case "${DOTFILES_MACHINE:-}" in
+        omarchy-*) OMARCHY_MACHINE="${DOTFILES_MACHINE#omarchy-}" ;;
+      esac
+    elif [ -t 0 ]; then
+      printf 'Esta máquina Omarchy é pc ou macbook? '
+      read -r OMARCHY_MACHINE || true
+    fi
+  fi
+  case "${OMARCHY_MACHINE:-}" in
+    pc|macbook) log "Omarchy machine: $OMARCHY_MACHINE" ;;
+    *) warn "Set OMARCHY_MACHINE to pc or macbook."; return 1 ;;
+  esac
+}
+
 # Replace dest with a symlink to src. Real files/dirs are moved aside first.
 backup_then_link() {
   local src="$1" dest="$2"

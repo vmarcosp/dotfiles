@@ -14,6 +14,9 @@ chmod +x "$tmp/bin/"*
 
 export PATH="$tmp/bin:$PATH"
 unset OPENCODE_CONFIG CLAUDE_CONFIG_DIR CODEX_HOME OMARCHY_MACHINE MISE_CONFIG_DIR MISE_GLOBAL_CONFIG_FILE XDG_CONFIG_HOME
+./install.sh --help | grep -q -- '--check-mcp'
+if ./install.sh --bad-option >/dev/null 2>&1; then exit 1; fi
+if ./install.sh --links --check >/dev/null 2>&1; then exit 1; fi
 for profile in macos pc macbook; do
   export HOME="$tmp/home $profile"
   mkdir -p "$HOME/.config/nvim" "$HOME/bin"
@@ -29,7 +32,11 @@ for profile in macos pc macbook; do
   run --dry-run
   [ -L "$HOME/bin/pr-artifact" ]
   [ ! -e "$HOME/.agents" ] && [ ! -e "$HOME/.config/omarchy" ] || exit 1
-  if run --check; then exit 1; fi
+  if OMARCHY_MACHINE="$profile" ./install.sh --check >"$tmp/check" 2>&1; then exit 1; fi
+  grep -Fq "$HOME/.codex/config.toml" "$tmp/check"
+  grep -Fq "$HOME/.config/nvim" "$tmp/check"
+  grep -Fq "$HOME/.local/share/dotfiles/agents/AGENTS.md" "$tmp/check"
+  [ ! -e "$HOME/.codex" ]
   run --links
   codex="$HOME/.codex/config.toml"
   [ -f "$codex" ] && [ ! -L "$codex" ] || exit 1
