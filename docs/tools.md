@@ -52,11 +52,30 @@ A [lista do Omarchy](../config/omarchy/packages.sh) separa pacotes comuns, AUR e
 - O script busca [Rex para Linux](https://www.superlogical.com/rex/docs/linux/installation), [Rune](https://github.com/shuv1337/rex-rune), [Scena](https://github.com/hypo-labs/scena) e [terminal-browser](https://terminal-browser.com/) se faltarem. Scena e terminal-browser também entram no Mac.
 - Configure os logins do GitHub, dos agentes, do Todoist (`td auth login`) e do Tailscale.
 - O script aplica os arquivos de `games/cs2/` se encontrar o diretório do jogo. Rode `./install.sh --links` depois de instalar CS2.
-- O shell lê `~/env-vars.sh` se existir. Mantenha tokens e chaves fora do Git. Os atalhos de conversão, portas e Hydrogen usam cwebp, lsof e o CLI local da Shopify.
+- Os atalhos de conversão, portas e Hydrogen usam cwebp, lsof e o CLI local da Shopify.
 
 ## Agentes
 
-Os links compartilham instruções e skills entre Claude Code, Codex e OpenCode. O instalador preserva entradas existentes de Playwright e Context7 em `~/.config/opencode/mcp.local.json`. Defina `CONTEXT7_API_KEY` localmente.
+### MCP
+
+Codex, Claude Code e OpenCode usam Context7 e Playwright nas três máquinas. O Playwright abre o Chromium sem janela e usa um perfil temporário. O Context7 funciona sem chave no PC.
+
+O [instalador](../lib/mcp.py) lê apenas as definições de Playwright e Context7 do [TOML do Codex](../config/shared/codex/config.toml). Ele usa Python 3.11 ou superior para atualizar `~/.claude.json` e `~/.config/opencode/mcp.local.json`. Os arquivos guardam referências às variáveis. As credenciais ficam fora do Git.
+
+Rode `./install.sh --mcp` para aplicar. O script faz backup dos arquivos que altera e migra as entradas antigas dos dotfiles para `mcp.servers` no OpenCode 2. Ele preserva configurações personalizadas. Rode `./install.sh --check-mcp` para identificar diferenças. Essa verificação confere os arquivos sem abrir uma conexão.
+
+### Credenciais locais
+
+Guarde as credenciais de cada máquina em `~/.config/dotfiles/secrets.env`. O arquivo fica fora do clone. Nunca envie o conteúdo ao Git, ao chat ou aos logs. Versione apenas o [modelo sem valores](../config/shared/zsh/secrets.example.env).
+
+1. Rode `./install.sh --secrets`. O comando cria o arquivo com permissão `600` e abre o Neovim ou o vi.
+2. Use uma variável por linha, no formato `NOME=valor`. Use letras maiúsculas, números e sublinhados no nome. Para configurar o Context7, remova o `# ` antes de `CONTEXT7_API_KEY=` e preencha o valor. A chave é opcional.
+3. Salve com `:wq`. O instalador valida o formato sem imprimir valores. Para repetir a verificação, rode `./install.sh --check-secrets`.
+4. Abra um novo terminal e reinicie os agentes. O Zsh mantém variáveis que já vieram do ambiente.
+
+O Zsh lê os valores literalmente. Aspas e espaços depois de `=` fazem parte do valor. Não use `export`, comandos ou referências a outras variáveis.
+
+Na primeira execução, o instalador importa atribuições simples de `~/env-vars.sh` e arquiva o original em `~/env-vars.sh.bak.dotfiles.*/`. Ele também faz isso durante a instalação, `--links` e `--mcp`. Se encontrar lógica de shell ou valores conflitantes, ele indica a linha e preserva os dois arquivos. Resolva o conflito ou mova a lógica para o arquivo de shell apropriado e repita o comando. O Zsh deixou de executar `~/env-vars.sh`.
 
 ### Instruções por máquina
 

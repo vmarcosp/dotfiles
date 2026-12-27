@@ -46,3 +46,11 @@ shared/agents/skills/terminal-browser
 /config/shared/bin/agent-dispatch
 /config/shared/bin/pr-artifact
 /config/shared/bin/vps-tunnel
+
+# Machine-local credentials, including accidental copies and editor backups.
+secrets.env
+secrets.env.*
+.secrets.env.*
+secrets.env~
+env-vars.sh
+env-vars.sh.*

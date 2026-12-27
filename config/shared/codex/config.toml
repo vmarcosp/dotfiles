@@ -39,6 +39,11 @@ recap_2026_seen = true
 [tui.model_availability_nux]
 "gpt-6.1-sol" = 4
 
+# Shared MCP definitions read by lib/mcp.py.
+[mcp_servers.context7]
+url = "https://mcp.context7.com/mcp"
+env_http_headers = { CONTEXT7_API_KEY = "CONTEXT7_API_KEY" }
+
 [mcp_servers.playwright]
 command = "npx"
 args = ["-y", "@playwright/mcp@latest", "--headless", "--browser", "chromium", "--isolated"]

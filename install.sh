@@ -12,9 +12,9 @@ case "$MODE" in
   --update)
     git -C "$DOTFILES" -c pull.rebase=false pull --ff-only
     exec "$DOTFILES/install.sh" ;;
-  --install|--links|--skills|--check|--dry-run|--inventory) ;;
+  --install|--links|--skills|--secrets|--check-secrets|--mcp|--check-mcp|--check|--dry-run|--inventory) ;;
   *)
-    echo 'Usage: ./install.sh [--update|--links|--skills|--check|--dry-run|--inventory]'
+    echo 'Usage: ./install.sh [--update|--links|--skills|--secrets|--check-secrets|--mcp|--check-mcp|--check|--dry-run|--inventory]'
     [ "$MODE" = --help ] && exit 0
     exit 2 ;;
 esac
@@ -27,7 +27,24 @@ for module in links skills packages mcp inventory; do
   . "$DOTFILES/lib/$module.sh"
 done
 . "$DOTFILES/config/$HOST/setup.sh"
-if [ "$MODE" = --inventory ]; then inventory; exit 0; fi
+case "$MODE" in
+  --secrets|--check-secrets|--mcp|--links|--install)
+    python3 "$DOTFILES/lib/local_env.py" "$MODE" ;;
+esac
+case "$MODE" in
+  --check-secrets) exit 0 ;;
+  --secrets)
+    if [ -t 0 ] && [ -t 1 ]; then
+      editor=vi
+      if command -v nvim >/dev/null; then editor=nvim; fi
+      "$editor" -u NONE -n -i NONE "$HOME/.config/dotfiles/secrets.env"
+      python3 "$DOTFILES/lib/local_env.py" --check-secrets
+      echo "Open a new terminal and restart your agents."
+    fi
+    exit 0 ;;
+  --inventory) inventory; ensure_local_mcp --inventory; exit 0 ;;
+  --mcp|--check-mcp) ensure_local_mcp "$MODE"; exit 0 ;;
+esac
 
 resolve_omarchy_machine() {
   local saved="$OMARCHY_MACHINE_FILE"

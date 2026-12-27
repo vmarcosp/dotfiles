@@ -13,7 +13,7 @@ printf '%s\n' '#!/bin/sh' 'exit 99' >"$tmp/bin/omarchy"
 chmod +x "$tmp/bin/"*
 
 export PATH="$tmp/bin:$PATH"
-unset OMARCHY_MACHINE MISE_CONFIG_DIR MISE_GLOBAL_CONFIG_FILE XDG_CONFIG_HOME
+unset OPENCODE_CONFIG CLAUDE_CONFIG_DIR CODEX_HOME OMARCHY_MACHINE MISE_CONFIG_DIR MISE_GLOBAL_CONFIG_FILE XDG_CONFIG_HOME
 for profile in macos pc macbook; do
   export HOME="$tmp/home $profile"
   mkdir -p "$HOME/.config/nvim" "$HOME/bin"
@@ -133,14 +133,69 @@ for profile in macos pc macbook; do
   run --skills
   grep -qx updated "$instructions"
   run --check
+  ./install.sh --check-secrets >/dev/null
+  ./install.sh --secrets </dev/null >/dev/null
+  ./install.sh --mcp >/dev/null
+  ./install.sh --check-mcp >/dev/null
   echo "$profile OK"
 done
 mkdir -p "$HOME/.cursor" "$HOME/.gemini/config"
 echo keep > "$HOME/.cursor/mcp.json"
-. lib/mcp.sh
+echo '{"mcp":{"playwright":{"type":"local","command":["npx","-y","@playwright/mcp@latest"],"enabled":true},"context7":{"type":"remote","url":"https://mcp.context7.com/mcp","headers":{"CONTEXT7_API_KEY":"{env:CONTEXT7_API_KEY}"},"enabled":true}}}' > "$HOME/.config/opencode/mcp.local.json"
+echo '{"other":true,"mcpServers":{"custom":{"command":"untouched"}}}' > "$HOME/.claude.json"
+mkdir -p "$HOME/.config/dotfiles"
+echo 'CONTEXT7_API_KEY=demo-key-for-tests' > "$HOME/.config/dotfiles/secrets.env"
+./install.sh --mcp >/dev/null
+./install.sh --check-mcp >/dev/null
+./install.sh --mcp >/dev/null
+[ "$(find "$HOME" -name '.claude.json.bak.dotfiles.*' | wc -l)" -eq 1 ]
+grep -q untouched "$HOME/.claude.json"
+python3 - <<'CHECK'
+from pathlib import Path
+import json
+home = Path.home()
+mcp = json.loads((home/'.config/opencode/mcp.local.json').read_text())['mcp']
+assert set(mcp) == {'servers'}
+claude = json.loads((home/'.claude.json').read_text())['mcpServers']
+assert mcp['servers']['playwright']['command'][1:] == claude['playwright']['args']
+assert '--isolated' in claude['playwright']['args']
+assert (home/'.config/dotfiles/secrets.env').stat().st_mode & 0o777 == 0o600
+CHECK
+if grep -q demo-key-for-tests "$HOME/.claude.json" "$HOME/.config/opencode/mcp.local.json"; then exit 1; fi
+if command -v zsh >/dev/null; then
+  unset CONTEXT7_API_KEY
+  zsh -fc 'source "$HOME/.zshrc"; [[ "$CONTEXT7_API_KEY" == demo-key-for-tests ]]'
+  CONTEXT7_API_KEY=explicit zsh -fc 'source "$HOME/.zshrc"; [[ "$CONTEXT7_API_KEY" == explicit ]]'
+  secret="$HOME/.config/dotfiles/secrets.env"
+  cp "$secret" "$tmp/before"
+  echo 'export CONTEXT7_API_KEY=other-private-value' > "$HOME/env-vars.sh"
+  if ./install.sh --secrets </dev/null >"$tmp/log" 2>&1; then exit 1; fi
+  cmp "$secret" "$tmp/before"
+  if grep -qE 'other-private-value|demo-key-for-tests' "$tmp/log"; then exit 1; fi
+  echo 'export DYNAMIC=$(touch "$HOME/ran")' > "$HOME/env-vars.sh"
+  if ./install.sh --secrets </dev/null >/dev/null 2>&1; then exit 1; fi
+  zsh -fc 'source "$HOME/.zshrc"' 2>/dev/null
+  [ ! -e "$HOME/ran" ]
+  cmp "$secret" "$tmp/before"
+  echo 'export EXTRA_TOKEN="abc 123=foo"' > "$HOME/env-vars.sh"
+  ./install.sh --secrets </dev/null >/dev/null
+  [ ! -e "$HOME/env-vars.sh" ]
+  [ -f "$HOME"/env-vars.sh.bak.dotfiles.*/env-vars.sh ]
+  grep -qx 'EXTRA_TOKEN=abc 123=foo' "$secret"
+  grep -qx 'CONTEXT7_API_KEY=demo-key-for-tests' "$secret"
+  echo 'LITERAL_TEST=$(touch "$HOME/ran")' >> "$secret"
+  zsh -fc 'source "$HOME/.zshrc"; [[ "$EXTRA_TOKEN" == "abc 123=foo" && -n "$LITERAL_TEST" ]]'
+  [ ! -e "$HOME/ran" ]
+  ./install.sh --check-secrets >/dev/null
+  mv "$secret" "$tmp/original"
+  ln -s "$tmp/original" "$secret"
+  if ./install.sh --secrets </dev/null >/dev/null 2>&1; then exit 1; fi
+  unlink "$secret"
+  mv "$tmp/original" "$secret"
+fi
 echo '{"mcp":{"context7":{"url":"local"}}}' > "$HOME/.config/opencode/mcp.local.json"
-ensure_local_mcp
-ensure_local_mcp
+./install.sh --mcp >/dev/null
+if ./install.sh --check-mcp >/dev/null; then exit 1; fi
 grep -q '"local"' "$HOME/.config/opencode/mcp.local.json"
 [ "$(cat "$HOME/.cursor/mcp.json")" = keep ]
 if command -v nvim >/dev/null; then
