@@ -33,7 +33,7 @@ current session; `none` skips the role. A model override is `model:<name>:<effor
 
 No preset given: pick one from the diff size and risk, and say which and why in one line before
 starting. Overrides apply on top: `/forge standard review=high`, `/forge heavy qa=none`.
-Marcos can name a model and effort explicitly, for example `review=model:opus:high`.
+Marcos can name a model and effort explicitly, for example `review=model:<name>:high`.
 
 ## Steps
 

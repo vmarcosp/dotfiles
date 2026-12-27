@@ -1,6 +1,6 @@
 ---
 name: deliberate
-description: Get an unanchored outside opinion before a decision that is not obvious — a halt in a run, a red gate, a scope or design call, a fix with several valid paths — at one of three levels (quick, standard, council). The brief carries the situation, the evidence and the options, never the orchestrator's conclusion; the orchestrator decides and records both views. Use when the orchestrate skill or Marcos's mandate asks for a second opinion, or when Marcos says "deliberate", "/deliberate quick|standard|council", "get a second opinion", "ask Fable".
+description: Get an unanchored outside opinion before a decision that is not obvious — a halt in a run, a red gate, a scope or design call, a fix with several valid paths — at one of three levels (quick, standard, council). The brief carries the situation, the evidence and the options, never the orchestrator's conclusion; the orchestrator decides and records both views. Use when the orchestrate skill or Marcos's mandate asks for a second opinion, or when Marcos says "deliberate", "/deliberate quick|standard|council", "get a second opinion", "ask another model".
 ---
 
 `/deliberate [quick|standard|council] [model=<model>]`. An opinion is worth something only if the
@@ -27,7 +27,20 @@ because …". Resolve tiers through `~/.agents/rules/models.md`. Prefer distinct
 
 ## 1. Brief
 
-Spawn the consultant(s) with the Agent tool and this shape, nothing else. Without an Agent tool (Hermes/Atena), write the brief to a scratch file and pipe it to a fresh CLI session per consultant: `claude -p --model <alias> < brief.md` (aliases such as `fable` and `opus` work; run one call per model, same file, no cross-talk). Ask for a line limit in the Question so the answer stays short. Read the real code before the brief so Evidence cites paths and lines. To let a consultant check the code itself (a fix plan, not a sanity check), add `--add-dir <repo> --permission-mode default --allowedTools "Read Grep Glob"` and name the paths and the read-only rule in the brief; without those flags it does not see the repo. Verify its claims: it may state a fact you never gave it:
+Use the current harness's independent subagent capability when it can start a consultant with
+only the brief below and the resolved model and effort. Otherwise, use a fresh headless agent
+session for each consultant. Discover available backends and identifiers with `yokai turn --list`
+and `yokai turn --list <backend>`. Prefer the current backend when available; otherwise select a
+backend using the delegation rules in models.md. Resolve the tier for that backend through
+`~/.agents/rules/models.md`, honoring any explicit model override.
+
+For a text-only opinion, run each consultant in a separate scratch repository:
+`yokai turn <backend> --repo <scratch-repo> --model <id> --effort <effort> - < brief.md`.
+Initialize the scratch repository with Git and supply only the brief. Instruct each consultant
+to report its opinion and leave files unchanged. For code inspection, use
+a read-only harness session or provide the relevant source excerpts in the brief. Keep the
+consultants independent and verify their claims against the evidence. Ask for a line limit in
+the Question so the answer stays short.
 
 ```
 Situation   what is happening, in facts: phase, state, what failed or what is being chosen.

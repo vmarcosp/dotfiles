@@ -74,6 +74,11 @@ Use the [interactive starter](assets/interactive/index.html) to explain a sequen
 Copy the chosen starter into an author-chosen path before editing it.
 You can also open an existing standalone HTML file or write one from scratch.
 
+For a visual explainer, infographic or anything Marcos will read on his phone ("algo mais
+visual"), follow [references/visual-artifact.md](references/visual-artifact.md): mobile-first
+single-file HTML, headless-Chromium screenshot QA, publish to the hosted server and verify the
+link.
+
 Keep the artifact in one UTF-8 HTML file, up to 5 MiB. Inline its CSS and JavaScript.
 Use inline SVG or embedded data URLs for assets. Keep scripts and stylesheets self-contained.
 Use native controls and test the main interaction from a copied file with the browser offline.

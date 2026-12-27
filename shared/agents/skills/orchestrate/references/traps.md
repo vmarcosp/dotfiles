@@ -5,8 +5,9 @@ Read before accepting a phase as green.
 ## Evidence
 
 - **A phase's e2e is self-reported.** The Yokai gate runs the sensors (lint, typecheck, unit); the judge
-  runs nothing. Check the Build transcript (`~/.claude/projects/<worktree-slug>/<session>.jsonl`; the ids
-  are in the Yokai log, line `claude session …`) for the reporter line of each spec in Verify.
+  runs nothing. Check the Build transcript for the backend and session ID recorded in the Yokai log. Locate its
+  transcript through the backend's session storage or export facility and find the reporter line of
+  each spec in Verify. If the transcript is unavailable, rerun the relevant verification checks.
 - **Stale build.** In a monorepo, a package's e2e script may not rebuild (often only the root script
   does). A "green" e2e on an old build proves nothing.
 - **Specs that skip silently** for a missing env var count as "passed" in the summary. Read the
@@ -28,7 +29,7 @@ Read before accepting a phase as green.
 - **Shared resources**: debug ports, local service ports and build output folders. Two e2e or live
   agents in the same worktree collide; use another worktree and another port.
 - **Rex pane of the run**: closing the pane kills Yokai (there is no `nohup` in Rex mode); the watchdog
-  sees `DEAD` and its restart opens a new pane. `/compact` or restarting Claude does not kill the run:
+  sees `DEAD` and its restart opens a new pane. `/compact` or restarting the orchestrator harness does not kill the run:
   the pane belongs to Rex. Never type into the pane (Yokai runs with stdin on `/dev/null`).
 
 ## Subagents and sessions

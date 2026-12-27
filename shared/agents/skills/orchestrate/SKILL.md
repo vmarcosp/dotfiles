@@ -45,7 +45,7 @@ the handoff names the start command.
 1. Read the agreed iteration limit from the handoff or run log. If it is missing, ask Marcos before
    starting. Set `YOKAI_ARGS="--headless --max-iters <agreed-limit>"` for both the start command and
    the watchdog, so watchdog restarts retain the same limit. Start Yokai headless:
-   `~/.claude/skills/orchestrate/scripts/run-yokai.sh start <worktree> <log>`,
+   `~/.agents/skills/orchestrate/scripts/run-yokai.sh start <worktree> <log>`,
    with the log outside the repo (e.g. `~/.worktrees/yokai-<story>.log`). Inside Rex (`REX_SESSION` and
    `REX_BLOCK` set) it opens a pane to the right of the orchestrator's pane, without taking focus, and
    Marcos watches the run there; the output also goes to the log. Outside Rex (SSH, cloud) it runs
@@ -54,9 +54,10 @@ the handoff names the start command.
    `run-yokai.sh stop <log>` stops the run and leaves the pane open on its last output. The pane's
    block id is in `<log>.block`; read it with `rex capture -s "$REX_SESSION" -b <block> --trim`. Never
    type into the pane; closing it kills the run.
-2. Start the watchdog with the Bash tool in the background:
-   `~/.claude/skills/orchestrate/scripts/watchdog.sh <worktree> <log> [precheck]`.
-3. On each watchdog exit, act, log one entry (time, phase, what happened, decision, the consultant's view if
+2. Start the watchdog using the current harness's background command capability:
+   `~/.agents/skills/orchestrate/scripts/watchdog.sh <worktree> <log> [precheck]`.
+3. If the harness cannot deliver background completion events, poll the watchdog process and capture
+   its exit status and output. On each watchdog exit, act, log one entry (time, phase, what happened, decision, the consultant's view if
    asked, how to undo) and start the watchdog again:
    - `NEW_COMMIT` → review the phase: `git show --stat`, the phase plan's Outcome, the judge lines in the
      log; for e2e claims, the build transcript. Note follow-ups for the post-run list.

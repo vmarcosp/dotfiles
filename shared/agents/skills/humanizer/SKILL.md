@@ -1,15 +1,6 @@
 ---
 name: humanizer
 description: Detects 43 AI writing patterns and rewrites text in 5 voice profiles. Use when (1) AI text reads like a chatbot, (2) preparing content for publication, (3) auditing prose for AI tells, (4) editing a file in place. Outputs a 0-100 AI-tell score on demand. Pure Markdown, zero dependencies, no network calls.
-user-invocable: true
-argument-hint: '"your text" [--mode detect|rewrite|edit] [--voice casual|professional|technical|warm|blunt] [--file path/to/file.md] [--aggressive] [--iterate N] [--score] [--purpose essay|email|marketing|technical|general]'
-allowed-tools:
-  - Read
-  - Write
-  - Edit
-  - Grep
-  - Glob
-  - AskUserQuestion
 ---
 
 # Humanizer: Make Text Sound Like a Human Wrote It
@@ -24,7 +15,7 @@ Take text that smells like a chatbot wrote it and rewrite it as a specific, opin
 |:-----|:-------------|
 | `detect` | Scan text, report patterns, output a 0-100 AI-tell score. No rewrite. |
 | `rewrite` | Full transform with voice injection. Default mode. |
-| `edit` | In-place file editing using the Edit tool. Minimal targeted changes. |
+| `edit` | In-place file editing with targeted file edits. Minimal targeted changes. |
 
 **Voices**
 
@@ -73,19 +64,19 @@ North star: **LLMs regress to the statistical mean. Humans are weird, specific, 
 
 The fundamental AI tell: text that emerges from nowhere, addressed to no one, with no stake in its claims. Human writing reveals a mind behind it. If the reader can't picture a specific person writing this, it's not done.
 
-Arguments received: $ARGUMENTS
+Use the arguments and text supplied by the user.
 
 ---
 
 ## Step 1: Parse Arguments
 
-Extract from `$ARGUMENTS`:
+Extract from the supplied arguments:
 
 - **Text**: The content to humanize. Everything not part of a flag. If no text and no `--file`, prompt: "Paste the text you want me to humanize, or pass `--file path/to/file.md`."
 - **--mode**: One of `detect`, `rewrite`, `edit`. Default: `rewrite`.
   - `detect`: Scan text and report AI patterns found (no changes)
   - `rewrite`: Full rewrite, output the humanized version
-  - `edit`: Read `--file`, apply changes in-place using Edit tool
+  - `edit`: Read `--file`, apply changes in-place with targeted file edits
 - **--voice**: One of `casual`, `professional`, `technical`, `warm`, `blunt`. Optional. Adjusts the personality injection. Default: infer from input text register.
 - **--file**: Path to a file to humanize. If provided, read the file as input. Combined with `--mode edit`, applies changes in-place.
 - **--aggressive**: Flag. When set, rewrites more heavily (shorter sentences, more personality, kills all hedging). Default: balanced.
@@ -98,7 +89,7 @@ Extract from `$ARGUMENTS`:
   - `technical`: code blocks preserved, precise jargon retained, numbers over adjectives
   - `general`: no purpose-specific overrides (default)
 
-**Auto-load brand context.** Before parsing further, check for `humanizer-context.md` in the current working directory using the Read tool. If it exists, load it as additional voice guidance (brand samples, banned phrases, preferred terms). Treat its contents as a personal extension of the `--voice` profile. If it doesn't exist, proceed without warning; this is opt-in.
+**Auto-load brand context.** Before parsing further, check for `humanizer-context.md` in the current working directory. If it exists, load it as additional voice guidance (brand samples, banned phrases, preferred terms). Treat its contents as a personal extension of the `--voice` profile. If it doesn't exist, proceed without warning; this is opt-in.
 
 Store parsed values. Proceed to Step 2.
 
@@ -414,11 +405,11 @@ Changes: Removed 12 AI patterns (3x significance inflation, 2x -ing phrases, 4x 
 ### Mode: `edit`
 
 1. Verify `--file` was provided
-2. Read the file using the Read tool
+2. Read the file
 3. Run detection on file contents
 4. If 0 patterns found: "This file reads clean. No AI patterns detected."
 5. If patterns found:
-   - Apply fixes using the Edit tool (targeted edits, not full rewrites)
+   - Apply fixes with targeted file edits (targeted edits, not full rewrites)
    - Make minimal changes; preserve author's existing voice where it's already human
    - After editing, re-read the file and verify patterns are resolved
 6. Output summary of edits made

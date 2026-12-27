@@ -42,6 +42,11 @@ Infer defaults from the situation:
 
 Apply my-voice to the final draft, not to code or config. Replies in this chat still follow Chat above.
 
+## Artifacts
+
+- When I ask for an artifact, use the Scena skill to create it, with `--taste paper` by default.
+- Prefer visual artifacts with diagrams, illustrations, charts, and interactive elements where they help explain the content. Keep text concise.
+
 ## Working with me
 
 - **Modes.** A free session: you orchestrate subagents with the models I name. A Jira task: small ones the same way; large ones go RFC → Junji/Yokai run. Recommend run or no run; I decide.

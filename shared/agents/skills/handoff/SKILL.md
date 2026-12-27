@@ -40,8 +40,9 @@ The handoff is one note per epic or task in the Brain, overwritten each time:
 `State.md` holds the longer state and `Runs/* — decisions.md` the run logs. The Brain's rules are in
 the `brain` skill.
 
-Subagents started with the Agent tool keep running across `/compact` in the same session, but not into
-a new session. A handoff for a new session lists them as "to restart", not "running".
+Subagent lifetime depends on the harness. Check whether agents survive context compaction or a new
+session. Record their verified state and resumable identifiers; list agents that cannot be resumed
+as "to restart".
 
 ### Find the note
 
@@ -83,7 +84,7 @@ Done when the file is written and every running item names its agent or process,
    - each worktree: `git -C <wt> fetch -q` then `git -C <wt> status -sb` and `git -C <wt> log --oneline -3`;
    - each PR: `gh pr view <n> -R <repo> --json state,mergeable,headRefOid,statusCheckRollup`;
    - each process: `run-yokai.sh status <log>` for a Yokai run, `pgrep -fl "<command in the note>"` otherwise;
-   - each subagent: in the same session, its notification; in a new session, treat it as stopped;
+   - each subagent: check the harness's agent status or notification; restart only if the agent cannot be resumed;
    - each local service in Local state: its health check or port (`lsof -nP -iTCP:<port> -sTCP:LISTEN`);
    - each sign-in the work needs (CLIs, VPN): its status command; a machine reboot can sign CLIs out;
    - each worktree's uncommitted work (`git -C <wt> status -s`): a dead agent may have left edits

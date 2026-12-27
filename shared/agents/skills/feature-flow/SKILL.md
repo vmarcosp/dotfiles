@@ -1,6 +1,6 @@
 ---
 name: feature-flow
-description: Drive a large Jira story from the story to an approved, merged RFC (Mode B, steps 1–2 of Marcos's method) and hand it to /orchestrate. Checks the story, gathers context from pinned sources, has a named high-tier agent write the RFC with the repo's rfc skill, gets an independent high-tier review, publishes a technical artifact for Marcos and resolves the open questions one at a time. Use when Marcos starts a new phase or large story ("start phase N", "write the RFC", "feature-flow PROJ-123"), or asks for "the full flow" before a run.
+description: Drive a large Jira story from the story to an approved, merged RFC (Mode B, steps 1–2 of Marcos's method) and hand it to /orchestrate. Checks the story, gathers context from pinned sources, has a named high-tier agent write the RFC with the repo's rfc skill, gets an independent high-tier review, presents the reviewed RFC to Marcos and resolves the open questions one at a time. Use when Marcos starts a new phase or large story ("start phase N", "write the RFC", "feature-flow PROJ-123"), or asks for "the full flow" before a run.
 ---
 
 Method and reasons: `~/projects/brain/Agent/Method/` (`Working modes.md`, `Working with
@@ -9,7 +9,7 @@ Marcos.md`). State goes to the Brain epic folder (skill `brain`); context across
 Marcos only scope, deadlines, other people's dependencies and what is outside the mandate.
 
 ```
-story ✓ ──► context note ──► RFC (high, named) ──► high-tier review ──► artifact ──► Marcos's questions
+story ✓ ──► context note ──► RFC (high, named) ──► high-tier review ──► RFC summary ──► Marcos's questions
                                     ▲                    │                              │
                                     └──── fixes by rule ─┘◄──── answers ────────────────┘
                                                                     ──► Approved, merged ──► /orchestrate
@@ -52,11 +52,10 @@ call that is yours but not obvious, use `/deliberate`.
 
 Done when every finding is applied, rejected with a reason, or queued for Marcos.
 
-## 5. Artifact and questions
+## 5. RFC summary and questions
 
-Publish the RFC as a page with the `technical-artifact` skill: easier to read, not shallower. Marcos
-reads it instead of the RFC. Ask the queued questions one at a time; send each answer to the writer; if
-answers change the design, update the artifact.
+Share the RFC path and a concise summary of the design, decisions and unresolved questions. Ask the
+queued questions one at a time; send each answer to the writer and update the RFC when the design changes.
 
 Done when Marcos says the RFC is approved.
 

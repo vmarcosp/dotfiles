@@ -34,6 +34,7 @@ screen_reader_detection_done = true
 vim_mode_default = true
 status_line = ["model-with-reasoning", "project-name", "context-used"]
 status_line_use_colors = true
+recap_2026_seen = true
 
 [tui.model_availability_nux]
 "gpt-6.1-sol" = 4

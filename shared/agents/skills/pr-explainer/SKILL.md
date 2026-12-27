@@ -13,6 +13,8 @@ metadata:
 
 # PR Explainer
 
+Invoke only on explicit user request.
+
 A review finds faults. This finds shared understanding: what someone using the product now hits, can do, or still cannot do — and only then where that lives in the code. Prefer a picture over a paragraph.
 
 Outer loop: **1-4 rounds**, chosen from the size of the PR. Inner loop, every round, three sessions in the same chat. Do not skip a session. Do not start the next round until the current quiz is done (or the user skips it).

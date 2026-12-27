@@ -31,13 +31,11 @@ halt code and acts by a fixed table. That is the yokai skill's `steer` operation
    `sealing`, else the first `todo`). None left → step 4.
 2. A gated card → **halt for a human**, unless a human explicitly pre-authorized gated phases for
    this run (yokai: `--allow-gated`). Standing directives bind either way.
-3. Spawn a **fresh** agent process, for example:
+3. Spawn a **fresh** agent process. Resolve the assigned phase tier through the available backend's model configuration (or `~/.agents/rules/models.md` for Marcos's tiers). For example:
 
    ```bash
-   claude -p "Read .koi/run/METHOD.md and do the next task" \
-     --output-format json \
-     --permission-mode acceptEdits \
-     --max-turns 300
+   yokai turn <backend> --model <id> --effort <effort> \
+     "Read .koi/run/METHOD.md and do the next task"
    ```
 
    Then verify the contract held, all three:

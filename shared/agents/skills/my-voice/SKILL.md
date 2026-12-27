@@ -4,28 +4,19 @@ description: >-
   Writes Slack, documents, emails, PRs, and replies in Marcos's voice (pt-BR and
   en-US) by wrapping humanizer. Use when drafting or rewriting prose the user will
   send or ship; when they say /my-voice; when another skill needs voice.
-user-invocable: true
-argument-hint: '"your text" [--mode detect|rewrite|edit] [--voice casual|professional|technical|warm|blunt] [--file path/to/file.md] [--aggressive] [--iterate N] [--score] [--purpose essay|email|marketing|technical|general]'
-allowed-tools:
-  - Read
-  - Write
-  - Edit
-  - Grep
-  - Glob
-  - AskUserQuestion
 ---
 
 # my-voice
 
 Wrapper around [`../humanizer/SKILL.md`](../humanizer/SKILL.md). Same flags. The overlay is Marcos's **voice** — bilingual, workplace-warm, specific.
 
-Arguments received: $ARGUMENTS
+Use the arguments and text supplied by the user.
 
 This skill does not restate humanizer's pattern catalog. Humanizer still does detect / rewrite / edit. **Voice** sits on top of `--voice` and `--purpose`.
 
 ## Step 1: Parse arguments
 
-Parse `$ARGUMENTS` with the same flag contract as humanizer:
+Parse the supplied arguments with the same flag contract as humanizer:
 
 - **Text** — everything that is not a flag. If no text and no `--file`, ask for paste or `--file`.
 - `--mode` `detect` | `rewrite` | `edit` — default `rewrite`

@@ -39,7 +39,8 @@ the board, notes, or method templates by hand: copy them.
    - **Deliverable spec model**: detect host convention: scan `specs/`, `docs/adr/`, `rfcs/`, note any
      authoring skill (`specification`, `rfc-writer`, `prd-writer`). Record what you **found**; `plan` pins it.
    - **Skills (Skill scout).** Facts only: copy what the repo already says; do not invent Must rows.
-     1. **Catalog.** Walk `.claude/skills/`, `.cursor/skills/`, `.agents/skills/`, `skills/` for
+     1. **Catalog.** Walk the project skill directories (such as `.agents/skills/`, `.claude/skills/`,
+        `.codex/skills/`, `.cursor/skills/`, `skills/`) for
         `SKILL.md`. Skip folders named `junji` or `yokai`. Record repo-root-relative path, YAML `name`,
         one line from `description`.
      2. **Must.** Read project docs that exist: `AGENTS.md`, `CLAUDE.md`, `DESIGN.md`, `PRODUCT.md`,

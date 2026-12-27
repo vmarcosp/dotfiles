@@ -1,6 +1,6 @@
 # Humanizer
 
-A standalone Claude Code skill that transforms AI-generated text into natural human writing. Drop it into any plugin. No dependencies, no MCP server, no configuration.
+A standalone agent skill that transforms AI-generated text into natural human writing. Drop it into any plugin. No dependencies, no MCP server, no configuration.
 
 ## What it does
 
@@ -15,9 +15,11 @@ A standalone Claude Code skill that transforms AI-generated text into natural hu
 
 ### As a standalone skill
 
+Use the skill directory recognized by your harness. For harnesses that use the shared agent directory:
+
 ```bash
-mkdir -p ~/.claude/skills/humanizer
-cp SKILL.md ~/.claude/skills/humanizer/
+mkdir -p ~/.agents/skills/humanizer
+cp SKILL.md ~/.agents/skills/humanizer/
 ```
 
 ### Inside a plugin
