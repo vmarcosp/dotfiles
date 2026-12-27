@@ -53,6 +53,16 @@ A [lista do Omarchy](../config/omarchy/packages.sh) separa pacotes comuns, AUR e
 - Ditado em português. Voxtype e wtype.
 - O [início da sessão](../config/omarchy/hypr/autostart.lua) abre Rune no workspace 2. O Foot atende aos comandos de terminal do desktop. O PC abre Discord web. Crie o atalho `Discord.desktop` no Chrome.
 
+### Conferir o login
+
+Assim que os aplicativos abrirem, rode `./install.sh --inventory`. A seção `Login workspaces` usa a mesma [lista de aplicativos](../config/omarchy/hypr/login.lua) do Hyprland. A coluna `expected` indica o workspace de login. O campo `now` mostra onde as janelas estão naquele momento.
+
+- `launcher missing` indica que o arquivo `.desktop` não apareceu nos diretórios de aplicativos.
+- `no matching window` indica que nenhuma janela aberta tem a classe inicial esperada. Confira se o aplicativo abriu e se a classe mudou.
+- `session unavailable` indica que o inventário não conseguiu consultar o Hyprland.
+
+O comando não abre nem move janelas. As regras de login duram 30 segundos. Se você mover uma janela depois, o inventário mostra o novo workspace.
+
 ## Depois da instalação
 
 - O script busca [Rex para Linux](https://www.superlogical.com/rex/docs/linux/installation), [Rune](https://github.com/shuv1337/rex-rune), [Scena](https://github.com/hypo-labs/scena) e [terminal-browser](https://terminal-browser.com/) se faltarem. Scena e terminal-browser também entram no Mac.

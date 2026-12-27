@@ -40,6 +40,12 @@ inventory() {
     log "omarchy-$OMARCHY_MACHINE"
     cat "$DOTFILES/config/omarchy/mise/omarchy.toml"
     for tool in rex-rune flyctl; do command -v "$tool" || printf "Missing: %s\n" "$tool"; done
+    log "Login workspaces (current windows can move after login)"
+    if command -v lua >/dev/null; then
+      python3 "$DOTFILES/lib/login_inventory.py" "$OMARCHY_MACHINE" || warn "Cannot check login layout"
+    else
+      warn "Install Lua to check the login layout"
+    fi
   else
     log macos
   fi

@@ -41,25 +41,10 @@ local function restore_login_layout(startup_apps, focused_workspace)
   end)
 end
 
+local apps = require("hypr.login")
 if require("hypr.machine") == "pc" then
   o.launch_on_start("qbittorrent")
-
-  -- Snapshot of the open panels on 2026-11-20. Workspace 2 stays focused.
-  restore_login_layout({
-    { desktop = "google-chrome.desktop", class = "^google-chrome$", workspace = "1" },
-    { desktop = "dev.shuv.rex-rune.desktop", class = "^dev\\.shuv\\.rex-rune$", workspace = "2" },
-    { desktop = "todoist.desktop", class = "^todoist$", workspace = "3" },
-    { desktop = "Discord.desktop", class = "^chrome-discord\\.com__", workspace = "4" },
-    { desktop = "hermes-desktop.desktop", class = "^com\\.nousresearch\\.hermes$", workspace = "5" },
-    { desktop = "spotify.desktop", class = "^Spotify$", workspace = "9" },
-  }, "2")
-end
-
-if require("hypr.machine") == "macbook" then
-  restore_login_layout({
-    { desktop = "google-chrome.desktop", class = "^google-chrome$", workspace = "1" },
-    { desktop = "dev.shuv.rex-rune.desktop", class = "^dev\\.shuv\\.rex-rune$", workspace = "2" },
-    { desktop = "todoist.desktop", class = "^todoist$", workspace = "3" },
-    { desktop = "obsidian.desktop", class = "^md\\.obsidian\\.Obsidian$", workspace = "4" },
-  })
+  restore_login_layout(apps, "2")
+else
+  restore_login_layout(apps)
 end
