@@ -13,10 +13,15 @@ import subprocess
 import tarfile
 import tempfile
 
-parser = argparse.ArgumentParser(description="Migrate dotfiles links without installing packages.")
+parser = argparse.ArgumentParser(
+    prog="./migrate.sh",
+    description="Migrate an existing checkout without installing packages.",
+    epilog="Keep this terminal open. Run ./migrate.sh --dry-run, then ./migrate.sh. "
+           "Rollback restores links and keeps private copies. Use ./cleanup.sh --dry-run to review retired items.",
+)
 mode = parser.add_mutually_exclusive_group()
-mode.add_argument("--dry-run", action="store_true")
-mode.add_argument("--rollback", type=Path, metavar="BACKUP")
+mode.add_argument("--dry-run", action="store_true", help="preview changes without writing files")
+mode.add_argument("--rollback", type=Path, metavar="BACKUP", help="restore links from the printed backup directory")
 args = parser.parse_args()
 root = Path.cwd()
 shared = root / "config/shared/agents"
@@ -185,6 +190,8 @@ for dest, old, new in rows:
     print(f"{dest} -> {new}")
 print(f"{len(rows)} links, {len(copies)} local files")
 if args.dry_run or not (rows or copies):
+    # Some machines already have the current layout but still link Codex to Git.
+    subprocess.run(["python3", "lib/codex_config.py", "--dry-run" if args.dry_run else "--links"], check=True)
     raise SystemExit
 
 state = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state")
@@ -197,7 +204,7 @@ with tarfile.open(backup / "local.tar.gz", "w:gz") as archive:
         info = tarfile.TarInfo(str(path))
         info.size = len(data)
         archive.addfile(info, io.BytesIO(data))
-    for name in [".koi", ".playwright-mcp", "config/shared/agents", "config/shared/codex/config.toml", "shared/agents"]:
+    for name in [".koi", ".playwright-mcp", "config/shared/agents", "shared/agents"]:
         if Path(name).exists():
             archive.add(name)
 (backup / "links.json").write_text(json.dumps(dict(root=str(root), home=str(Path.home()), links=rows), indent=2))

@@ -1,37 +1,21 @@
 test/
 rename.sh
-shared/agents/AGENTS.local.md
 .DS_Store
 .claude/settings.local.json
 *.bak.dotfiles.*
 node_modules/
 
-# Host-specific Impeccable engine; the launcher downloads it on first run.
-shared/agents/skills/impeccable/scripts/bin/
-
-# Claude desktop creates this synced skills dir; never track it.
-shared/agents/skills/synced/
-
-# Per-machine skills and discarded installer state
-shared/agents/skills/.trash/
-shared/agents/skills/richview
-shared/agents/skills/terminal-browser
-/shared/cursor/hooks.json
-
-# Retired configs may still back live links until the next bootstrap.
-/macos/ghostty/
-/omarchy/ghostty
-/macos/bin/awake
-/macos/bin/theme
-/shared/bin/agent-dispatch
-/shared/bin/pr-artifact
-/shared/bin/vps-tunnel
+# Old checkouts can leave local files and rollback links behind.
+/shared/
+/macos/
+/omarchy/
+/config/shared/codex/config.toml
 
 /.koi/
 /.playwright-mcp/
 /handoff.md
 
-# Local files in the new layout
+# Local files
 /config/shared/agents/AGENTS.local.md
 /config/shared/agents/skills/impeccable/scripts/bin/
 /config/shared/agents/skills/synced/

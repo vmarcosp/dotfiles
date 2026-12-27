@@ -41,7 +41,7 @@ exec zsh
 
 ## <samp>Update</samp>
 
-<samp>If you're on the old layout, [migrate](docs/migration.md) first. Run updates from the repo root.</samp>
+<samp>Run this from the repo root.</samp>
 
 ```sh
 ./install.sh --update

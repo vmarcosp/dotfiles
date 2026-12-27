@@ -1,32 +1,51 @@
-"""Seed a private Codex config or detach a link created by the old installer."""
+"""Keep Codex state outside the checkout, including during an upgrade."""
 import os
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULTS = ROOT / "config/shared/codex/defaults.toml"
+CONFIG = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex") / "config.toml"
+
+
+def previous_config(target):
+    if target.is_file():
+        return target.read_bytes()
+    # A fast-forward can remove the tracked file before this installer runs.
+    name = str(target.relative_to(ROOT))
+
+    def git(*args):
+        return subprocess.check_output(["git", *args], cwd=ROOT, stderr=subprocess.DEVNULL)
+
+    try:
+        deleted = git("log", "-1", "--format=%H", "--diff-filter=D", "--", name).strip()
+        if deleted:
+            return git("show", f"{deleted.decode()}^:{name}")
+    except (OSError, subprocess.CalledProcessError):
+        pass
+    sys.exit(f"Cannot recover {name}. Restore the missing Git history or a private backup. Link preserved.")
+
 
 def prepare(mode):
-    root = Path(__file__).resolve().parents[1]
-    shared = root / "config/shared/codex"
-    dest = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex") / "config.toml"
-    legacy = shared / "config.toml"
-    old = root / "shared/codex/config.toml"
-    if root in dest.parent.resolve().parents or dest.parent.resolve() == root:
+    dest = CONFIG
+    parent = dest.parent.resolve()
+    if ROOT == parent or ROOT in parent.parents:
         sys.exit("Keep CODEX_HOME outside the dotfiles repository.")
-    linked = dest.is_symlink()
-    if linked:
-        target = dest.resolve()
-        if target not in (legacy, old):
+    target = dest.resolve() if dest.is_symlink() else None
+    if target:
+        if target not in (DEFAULTS.with_name("config.toml"), ROOT / "shared/codex/config.toml"):
             sys.exit(f"Preserved unrelated Codex link: {dest}")
-        source = target if target.exists() else legacy
+        data = previous_config(target)
     elif dest.is_file():
-        if (legacy.exists() and dest.samefile(legacy)) or dest.samefile(shared / "defaults.toml"):
+        if dest.stat().st_nlink > 1:
             sys.exit(f"Refusing a shared Codex hard link: {dest}")
         return
     elif dest.exists():
         sys.exit(f"Expected a file: {dest}")
     else:
-        source = shared / "defaults.toml"
+        data = DEFAULTS.read_bytes()
 
     print(f"Create private Codex config: {dest}")
     if mode in ("--check", "--dry-run"):
@@ -34,15 +53,14 @@ def prepare(mode):
     if mode not in ("--links", "--install", "--mcp"):
         sys.exit("Unknown Codex setup mode")
     os.umask(0o077)
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    data = source.read_bytes()
-    with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
-        pending = Path(tmp) / "config.toml"
+    parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=parent) as tmp:
+        pending = Path(tmp) / dest.name
         pending.write_bytes(data)
-        if linked:
-            if not dest.is_symlink() or dest.resolve() != target or source.read_bytes() != data:
+        if target:
+            if not dest.is_symlink() or dest.resolve() != target or previous_config(target) != data:
                 sys.exit("Codex config changed during setup. Retry.")
-            backup = Path(tempfile.mkdtemp(prefix="config.toml.bak.dotfiles.", dir=dest.parent))
+            backup = Path(tempfile.mkdtemp(prefix="config.toml.bak.dotfiles.", dir=parent))
             (backup / dest.name).write_bytes(data)
             pending.replace(dest)
         else:

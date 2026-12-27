@@ -5,10 +5,21 @@ DOTFILES="$(cd "$(dirname "$0")" && pwd)"
 . "$DOTFILES/lib/platform.sh"
 HOST="$(host_name)"
 MODE="${1:---apply}"
-if [ "$#" -gt 1 ] || { [ "$MODE" != --dry-run ] && [ "$MODE" != --apply ] && [ "$MODE" != --links ]; }; then
-  echo 'Usage: ./cleanup.sh [--dry-run|--links]'
-  exit 2
-fi
+usage() {
+  cat <<'EOF'
+Usage: ./cleanup.sh [--dry-run|--links]
+  --dry-run  List retired links and packages without making changes.
+  --links    Archive only links owned by this checkout.
+  No flag    Archive links and remove retired packages on Omarchy.
+             Without an interactive terminal, show a preview instead.
+EOF
+}
+if [ "$#" -gt 1 ]; then usage >&2; exit 2; fi
+case "$MODE" in
+  --help|-h) usage; exit 0 ;;
+  --dry-run|--links|--apply) ;;
+  *) usage >&2; exit 2 ;;
+esac
 if [ ! -t 0 ] && [ "$MODE" = --apply ]; then MODE=--dry-run; fi
 case "$HOST" in
   macos) profile=macos ;;

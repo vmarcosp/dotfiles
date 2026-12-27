@@ -6,9 +6,7 @@ Cada máquina tem seu próprio `~/.codex/config.toml`. O Codex grava ali os proj
 
 Na primeira instalação, o script copia [defaults.toml](../config/shared/codex/defaults.toml) com permissão `600`. Esse modelo mantém minhas opções de execução, inclusive `approval_policy = "never"` e `sandbox_mode = "danger-full-access"`. Revise essas opções antes de usar o Codex.
 
-Se você ainda usa o link antigo, rode `./install.sh --links`. A instalação completa também faz a migração. O script guarda uma cópia em `~/.codex/config.toml.bak.dotfiles.*/` e troca o link por um arquivo com o mesmo conteúdo. Ele preserva arquivos locais e interrompe a migração se o link apontar para outro lugar.
-
-Depois da migração, edite as preferências no arquivo local. O instalador só acrescenta servidores MCP que faltam. Se o Git ainda mostrar mudanças no antigo `config/shared/codex/config.toml`, confira o diff antes de qualquer commit. Mantenha os dados de confiança fora do Git.
+Edite as preferências no arquivo local. Nas próximas execuções, o instalador acrescenta os servidores MCP que faltam e preserva suas alterações.
 
 ## MCP
 

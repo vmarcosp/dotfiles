@@ -49,4 +49,28 @@ mv "$local_file" "$tmp/other"
 ln -s "$tmp/other" "$local_file"
 if python3 lib/codex_config.py --links 2>/dev/null; then exit 1; fi
 [ -L "$local_file" ]
+# An older checkout still links to a tracked file removed during a pull.
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+git init -q
+git add -f "$legacy"
+git -c user.name=test -c user.email=test@example.org commit -qm legacy
+git clone -q . "$tmp/client"
+git rm -q "$legacy"
+git -c user.name=test -c user.email=test@example.org commit -qm retire
+export CODEX_HOME="$tmp/upgrade"
+mkdir "$CODEX_HOME"
+ln -s "$tmp/client/config/shared/codex/config.toml" "$CODEX_HOME/config.toml"
+git -C "$tmp/client" pull -q --ff-only
+[ ! -e "$CODEX_HOME/config.toml" ]
+cp -R lib "$tmp/client/"
+python3 "$tmp/client/lib/codex_config.py" --dry-run
+[ -L "$CODEX_HOME/config.toml" ]
+python3 "$tmp/client/lib/codex_config.py" --links
+[ ! -L "$CODEX_HOME/config.toml" ]
+cmp "$tmp/before" "$CODEX_HOME/config.toml"
+cmp "$tmp/before" "$CODEX_HOME"/config.toml.bak.dotfiles.*/config.toml
+mkdir "$tmp/no-history"
+ln -s "$PWD/shared/codex/config.toml" "$tmp/no-history/config.toml"
+if CODEX_HOME="$tmp/no-history" python3 lib/codex_config.py --links 2>/dev/null; then exit 1; fi
+[ -L "$tmp/no-history/config.toml" ]
 echo 'Codex config OK'

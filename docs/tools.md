@@ -2,7 +2,7 @@
 
 Veja também [Agentes e skills](agents.md) e [Neovim](neovim.md).
 
-O [inventário do PC](omarchy-pc.txt) registra os pacotes explícitos na data da revisão. Rode `./install.sh --inventory` em cada máquina para conferir as versões atuais. O inventário inclui ferramentas fora da instalação padrão. Revise os caminhos locais antes de compartilhar a saída.
+Rode `./install.sh --inventory` em cada máquina para conferir as versões atuais. O inventário inclui ferramentas fora da instalação padrão. Revise os caminhos locais antes de compartilhar a saída.
 
 ## O que cada máquina recebe
 
@@ -20,13 +20,13 @@ O [inventário do PC](omarchy-pc.txt) registra os pacotes explícitos na data da
 | Voz e rede | Tailscale | Voxtype e Tailscale | Voxtype e Tailscale |
 | Senhas | 1Password e op | 1Password e op | 1Password e op |
 
-A tabela registra o uso declarado no Scena. O [inventário do PC](omarchy-pc.txt) também inclui drivers e ferramentas que instalei à parte. O script deixa esses pacotes sob controle do sistema. A instalação normal não desinstala os itens marcados como fora de uso.
+O inventário também inclui drivers e ferramentas que instalei à parte. O instalador mantém esses pacotes.
 
 ## Ferramentas compartilhadas
 
 O [manifesto do mise](../config/shared/mise/dotfiles.toml) define Node 26, pnpm 10, Bun 1, uv 0.x e GitHub CLI 2. Claude Code, Codex, Pi, Playwright e OpenCode usam `latest`. Esses intervalos permitem versões diferentes entre instalações. O npm do Node ativo no diretório pessoal instala o Todoist CLI (`td`).
 
-O instalador cria um link em `~/.config/mise/conf.d/dotfiles.toml`. O [mise](https://mise.jdx.dev/configuration.html) dá prioridade ao arquivo local `~/.config/mise/config.toml`. No PC, o arquivo local fixa Node 26.8.1 e OpenCode 2.0.32. O mise usa a instalação existente em `~/.opencode/bin`. Os projetos podem selecionar outra versão. O script instala apenas as ferramentas do manifesto.
+O instalador cria um link em `~/.config/mise/conf.d/dotfiles.toml`. O [mise](https://mise.jdx.dev/configuration.html) dá prioridade ao arquivo local `~/.config/mise/config.toml`. Os projetos podem selecionar outra versão. O script instala apenas as ferramentas do manifesto.
 
 No Mac, o Homebrew instala o mise. O shell carrega o nvm quando você chama `nvm`. O mise seleciona o Node por padrão. A migração preserva o nvm e os pacotes globais anteriores. Depois de abrir outro terminal, confira `mise current` e `type -a node pnpm bun uv gh td`. Pacotes npm globais pertencem à versão do Node em que foram instalados.
 

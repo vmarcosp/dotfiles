@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 import tempfile
 
-from codex_config import prepare
+from codex_config import CONFIG, DEFAULTS, prepare
 
 try:
     import tomllib
@@ -18,8 +18,7 @@ apply = mode == "--mcp"
 if mode not in ("--mcp", "--check-mcp", "--inventory"):
     sys.exit("Unknown MCP mode")
 os.umask(0o077)
-source = Path(__file__).resolve().parents[1] / "config/shared/codex/defaults.toml"
-template = source.read_text()
+template = DEFAULTS.read_text()
 servers = tomllib.loads(template)["mcp_servers"]
 pw = servers["playwright"]
 ctx = servers["context7"]
@@ -90,7 +89,7 @@ def save(path, original, content):
 def check_codex():
     if apply:
         prepare(mode)
-    path = Path(os.environ.get("CODEX_HOME") or home / ".codex") / "config.toml"
+    path = CONFIG
     if path.is_symlink() or not path.is_file():
         print("Codex: private config missing. Run ./install.sh --links.")
         issues.append("codex")

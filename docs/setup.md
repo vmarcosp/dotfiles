@@ -1,6 +1,6 @@
 # Instalação e manutenção
 
-Comece pelo [README](../README.md) para instalar do zero. Se você usa o layout antigo, siga o [guia de migração](migration.md).
+Comece pelo [README](../README.md) para instalar do zero.
 
 ## Primeira execução
 
