@@ -12,9 +12,9 @@ case "$MODE" in
   --update)
     git -C "$DOTFILES" -c pull.rebase=false pull --ff-only
     exec "$DOTFILES/install.sh" ;;
-  --install|--links|--check|--dry-run|--inventory) ;;
+  --install|--links|--skills|--check|--dry-run|--inventory) ;;
   *)
-    echo 'Usage: ./install.sh [--update|--links|--check|--dry-run|--inventory]'
+    echo 'Usage: ./install.sh [--update|--links|--skills|--check|--dry-run|--inventory]'
     [ "$MODE" = --help ] && exit 0
     exit 2 ;;
 esac
@@ -23,7 +23,7 @@ case "$HOST" in
   macos|omarchy) ;;
   *) warn "Unsupported host: $HOST"; exit 1 ;;
 esac
-for module in links packages mcp inventory; do
+for module in links skills packages mcp inventory; do
   . "$DOTFILES/lib/$module.sh"
 done
 . "$DOTFILES/config/$HOST/setup.sh"
@@ -80,10 +80,11 @@ if [ "$MODE" = --install ]; then
   install_user_apps
 fi
 
+if [ "$MODE" = --skills ]; then link_local_skills; exit 0; fi
 link_shared
 link_local_skills
 link_cs2_cfgs
-"link_$HOST"
+if [ "$HOST" = omarchy ]; then link_omarchy; fi
 if [ "$MODE" != --install ]; then
   exit "$((failures > 0))"
 fi

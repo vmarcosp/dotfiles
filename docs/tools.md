@@ -32,7 +32,7 @@ Git, zsh, Oh My Zsh, vi-mode e zsh-autosuggestions compõem o shell. Neovim usa 
 
 ## macOS
 
-A [lista do Homebrew](../config/macos/packages.sh) inclui Docker Desktop, container, Google Cloud CLI, wget, curl, jq, LazyGit, Python, GnuPG, WebP e as fontes JetBrains Mono e Symbols Only Nerd Font. O script usa AppleScript para notificações. O sistema fornece Safari, SSH e lsof.
+A [lista do Homebrew](../config/macos/packages.sh) inclui Docker Desktop, container, Google Cloud CLI, wget, curl, jq, LazyGit, Python, GnuPG, WebP e as fontes JetBrains Mono e Symbols Only Nerd Font. O sistema fornece Safari, SSH e lsof.
 
 Instale Rex para Mac separadamente. O Homebrew desativou [Arc](https://formulae.brew.sh/cask/arc) e [pidof](https://formulae.brew.sh/formula/pidof). O script preserva as cópias locais e avisa se faltarem.
 
@@ -60,15 +60,22 @@ Os links compartilham instruções e skills entre Claude Code, Codex e OpenCode.
 
 As [instruções globais](../config/shared/agents/AGENTS.md) leem `~/.agents/AGENTS.local.md`. Crie esse arquivo em cada máquina. Confira o diff de `config/shared/codex/config.toml` antes de enviar mudanças. O Codex pode gravar estado local nesse arquivo.
 
-| Uso | Skills de [config/shared/agents/skills](../config/shared/agents/skills) |
-| --- | --- |
-| Planejamento e execução | deliberate, feature-flow, forge, orchestrate, junji, yokai |
-| Revisão | review, pr-explainer, nous |
-| Escrita e design | my-voice, humanizer, impeccable, scena, scena-self-host |
-| Contexto e documentação | brain, handoff, context7-mcp, writing-great-skills |
-| Operação | notification, rex, todoist-cli |
+O instalador reúne as skills em `~/.agents/skills/`. O Claude Code usa a mesma pasta por `~/.claude/skills`. Os links ficam em `~/.local/share/dotfiles/agents/`. Edite as fontes abaixo ou use `/skill-manager`.
 
-No MacBook Omarchy, o instalador detecta richview em `~/vtex-agents-skills/skills/richview`. Em todas as máquinas, procura terminal-browser em `~/.local/share/terminal-browser/app/skills/default/terminal-browser`. Os links dessas skills ficam fora do Git.
+| Escopo | Diretório | Skills |
+| --- | --- | --- |
+| Todas | [shared](../config/shared/agents/skills) | context7-mcp, deliberate, forge, junji, yokai, review, pr-explainer, humanizer, my-voice, impeccable, scena, scena-self-host, skill-manager, writing-great-skills, rex, todoist-cli |
+| macOS | [macos](../config/macos/agents/skills) | brain, feature-flow, orchestrate, handoff com o Brain |
+| Omarchy | [shared](../config/omarchy/agents/skills/shared) | handoff com o arquivo `handoff.md` na raiz do projeto |
+| PC | [pc](../config/omarchy/agents/skills/pc) | Nenhuma exclusiva |
+| MacBook com Omarchy | [macbook](../config/omarchy/agents/skills/macbook) | Nenhuma exclusiva |
+| Privadas | `~/.local/share/dotfiles/private-skills/` | Locais, fora do Git |
+
+O instalador inclui `terminal-browser` quando encontra a skill em `~/.local/share/terminal-browser/app/skills/default/terminal-browser`.
+
+Ao criar uma skill, o `/skill-manager` pergunta onde ela deve funcionar e usa `writing-great-skills` para escrever as instruções. Duas versões podem compartilhar o nome quando rodam em sistemas diferentes, como o `/handoff`. Se duas versões se aplicarem à mesma máquina, o instalador avisa e interrompe a montagem.
+
+Rode `./install.sh --skills` para atualizar os links dos agentes e `./install.sh --check` para conferir todos os links. Abra uma nova sessão do agente para carregar a lista atualizada.
 
 ## Scripts
 
@@ -76,4 +83,3 @@ No MacBook Omarchy, o instalador detecta richview em `~/vtex-agents-skills/skill
 | --- | --- |
 | pnpx | Encaminha para `pnpm dlx` quando a distribuição do pnpm não fornece o comando. |
 | worktree | Gerencia worktrees, copia o ambiente e instala dependências. |
-| notification | Envia um aviso ao desktop. |

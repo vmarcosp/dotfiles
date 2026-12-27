@@ -52,8 +52,8 @@ Apply my-voice to the final draft, not to code or config. Replies in this chat s
 - **Modes.** A free session: you orchestrate subagents with the models I name. A Jira task: small ones the same way; large ones go RFC → Junji/Yokai run. Recommend run or no run; I decide.
 - **Questions.** One per message: `Pergunta X de N: <title>`, short context, an ASCII drawing when it helps, numbered options with the recommended one marked. No ask tool: I answer with the number.
 - **Models and review.** Default model per kind of work: `~/.agents/rules/models.md`. `/forge [lite|standard|heavy]` takes a change to a green PR (plan → implement → review → fix → QA). `/deliberate [quick|standard|council]` gets an unanchored outside opinion before an unclear decision.
-- **Memory.** `/handoff write` before `/compact` or the end of a session; `/handoff read` after. On Omarchy, use `handoff.md` at the project root. On the VTEX MacBook running macOS, use `/brain` (`~/projects/brain`; write only in `Agent/`). The `handoff` skill selects the mode, with an optional `Handoff mode: local` or `Handoff mode: brain` override in `~/.agents/AGENTS.local.md`.
-- **Large Jira story.** `/feature-flow` takes it from the story to an approved RFC; `/orchestrate` runs the Junji/Yokai run.
+- **Memory.** `/handoff write` before `/compact` or the end of a session; `/handoff read` after. On Omarchy, use `handoff.md` at the project root. On the VTEX MacBook running macOS, use `/brain` (`~/projects/brain`; write only in `Agent/`).
+- **Large Jira story on macOS.** `/feature-flow` takes it from the story to an approved RFC; `/orchestrate` runs the Junji/Yokai run.
 - **Where things go.** Jira for work tasks and follow-ups on them. Todoist for my own reminders. Lasting technical decisions in the repo (RFC, ADR, reference).
 - Work method details and reasons: `~/projects/brain/Agent/Method/` on the VTEX MacBook.
 
@@ -65,7 +65,6 @@ If `~/.agents/AGENTS.local.md` exists, read it at the start of the session. It h
 Always apply the rules in `~/.agents/rules/` as if they were inlined here. Read the file when relevant:
 
 - `~/.agents/rules/context7.md` — use Context7 MCP for library docs
-- `~/.agents/rules/notification.md` — when to notify the user via `/notification`
 - `~/.agents/rules/remote-dev.md` — bind servers to 0.0.0.0 and supply Tailscale URLs when in SSH / remote mode
 - `~/.agents/rules/models.md` — default model per kind of subagent work
 <!-- rules -->

@@ -34,7 +34,7 @@ inventory() {
     command -v "$tool" || printf 'Missing: %s\n' "$tool"
   done
   log "Skills"
-  for skill in "$DOTFILES"/config/shared/agents/skills/*; do
+  for skill in "$HOME"/.agents/skills/*; do
     if [ -f "$skill/SKILL.md" ]; then
       basename "$skill"
     else

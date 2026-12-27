@@ -26,8 +26,8 @@ dotfiles/
 ├── lib/                    # platform, links, inventory, packages, MCP
 ├── config/
 │   ├── shared/             # shell, mise, Neovim, Git, agents, bin
-│   ├── macos/              # packages.sh, setup.sh, shell, bin
-│   └── omarchy/            # packages.sh, setup.sh, desktop.sh, Hyprland, shell, bin
+│   ├── macos/              # packages.sh, setup.sh, shell
+│   └── omarchy/            # packages.sh, setup.sh, desktop.sh, Hyprland, shell
 ├── games/cs2/              # Steam configs
 ├── assets/                 # history and wallpapers
 ├── docs/                   # tools, Neovim and backlog
@@ -85,7 +85,7 @@ Omarchy still writes theme state under `~/.config/omarchy/themes`, `themed/`, `p
 
 - Shell: edit `config/shared/zsh/` plus `config/macos/zsh.zsh` or `config/omarchy/zsh.zsh`, then `exec zsh`. Per-machine: `[[ $DOTFILES_MACHINE == omarchy-macbook ]]`.
 - Neovim: `config/shared/nvim/init.lua`. See `docs/neovim.md`.
-- Global skill/rule: `config/shared/agents/skills/` or `config/shared/agents/rules/`
+- Use `/skill-manager` for skills. See `docs/tools.md` for the source directories. Run `./install.sh --skills` to rebuild the links in `~/.agents/skills`. Keep shared rules in `config/shared/agents/rules/`.
 - Global Codex instructions: `config/shared/agents/AGENTS.md` is linked to `~/.codex/AGENTS.md`; machine-local context lives in the gitignored `config/shared/agents/AGENTS.local.md` (also accessible at `~/.agents/AGENTS.local.md`).
 - Codex CLI: edit `config/shared/codex/config.toml`; `install.sh` links it to `~/.codex/config.toml`. Codex may write project trust and other local state into this shared file, so review changes before committing.
 - Omarchy desktop: `config/omarchy/hypr/`, `config/omarchy/config/shell.json`, then `hyprctl reload` / `hyprctl configerrors`

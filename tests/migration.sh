@@ -13,7 +13,7 @@ export PATH="$tmp/bin:$PATH"
 for profile in macos pc macbook; do (
   export HOME="$tmp/home $profile" TEST_OS=Linux
   mkdir -p "$HOME/repo/shared/agents" "$HOME/.config"
-  cp -R install.sh migrate.sh lib config games "$HOME/repo/"
+  cp -R install.sh cleanup.sh migrate.sh lib config games "$HOME/repo/"
   cd "$HOME/repo"
   if [ "$profile" = macos ]; then
     export TEST_OS=Darwin
@@ -48,9 +48,34 @@ for profile in macos pc macbook; do (
   [ "$(readlink "$HOME/.config/nvim")" = "$PWD/shared/nvim" ]
   [ -e "$HOME/.config/nvim/init.lua" ]
   [ -e "$HOME/.agents/AGENTS.md" ]
-  [ -e "$HOME/.agents/skills/notification/SKILL.md" ]
+  [ -e "$HOME/.agents/skills/forge/SKILL.md" ]
   [ ! -L "$HOME/.gitconfig" ]
   ./migrate.sh >/dev/null
   ./install.sh --check >/dev/null
+  if [ "$profile" = pc ]; then
+    for device in pc macbook; do
+      dir="config/omarchy/agents/skills/$device/only-$device"
+      mkdir -p "$dir"
+      touch "$dir/SKILL.md"
+    done
+    ./install.sh --skills >/dev/null
+    [ -f "$HOME/.agents/skills/only-pc/SKILL.md" ]
+    OMARCHY_MACHINE=macbook ./install.sh --links >/dev/null
+    [ ! -L "$HOME/.agents/skills/only-pc" ]
+    [ -f "$HOME/.agents/skills/only-macbook/SKILL.md" ]
+    ./install.sh --check >/dev/null
+  fi
+  host=omarchy
+  if [ "$profile" = macos ]; then host=macos; fi
+  ln -s "$PWD/config/$host/bin/notification" "$HOME/bin/notification"
+  ln -s "$PWD/$host/bin/notification" "$HOME/.local/bin/notification"
+  ./cleanup.sh --links >/dev/null
+  [ ! -L "$HOME/bin/notification" ]
+  [ ! -L "$HOME/.local/bin/notification" ]
+  ln -s /external/notification "$HOME/bin/notification"
+  echo local > "$HOME/.local/bin/notification"
+  ./cleanup.sh --links >/dev/null
+  [ "$(readlink "$HOME/bin/notification")" = /external/notification ]
+  [ "$(cat "$HOME/.local/bin/notification")" = local ]
   echo "Migration $profile OK"
 ); done

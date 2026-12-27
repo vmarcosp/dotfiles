@@ -19,6 +19,8 @@ mode.add_argument("--dry-run", action="store_true")
 mode.add_argument("--rollback", type=Path, metavar="BACKUP")
 args = parser.parse_args()
 root = Path.cwd()
+shared = root / "config/shared/agents"
+view = Path.home() / ".local/share/dotfiles/agents"
 os.umask(0o077)
 
 
@@ -66,7 +68,10 @@ def restore(rows):
         pending.append((path, old, new))
     for path, old, new in pending:
         if old:
-            bridge(Path(os.path.normpath(path.parent / old)), Path(new))
+            source = Path(new)
+            if source in (view, view / "skills"):
+                source = shared / source.relative_to(view)
+            bridge(Path(os.path.normpath(path.parent / old)), source)
         swap(path, new, old)
 
 
@@ -83,6 +88,8 @@ pairs = subprocess.check_output(["bash", "-euc", r'''
 DOTFILES="$PWD"
 . lib/platform.sh
 . lib/links.sh
+. lib/skills.sh
+MODE=--migration
 HOST=$(host_name)
 case "$HOST" in
     omarchy)
@@ -96,7 +103,7 @@ backup_then_link() { printf '%s\0%s\0' "$1" "$2"; }
 link_shared
 link_local_skills
 link_cs2_cfgs
-"link_$HOST"
+if [ "$HOST" = omarchy ]; then link_omarchy; fi
 ''']).decode().split("\0")
 rows = []
 seen = set()
@@ -106,14 +113,19 @@ for src, dest in zip(pairs[::2], pairs[1::2]):
     if path in seen:
         continue
     seen.add(path)
-    if not Path(src).exists():
+    generated = Path(src) in (view, view / "skills", shared / "AGENTS.local.md")
+    if not generated and not Path(src).exists():
         raise SystemExit(f"Missing source: {src}")
     old = target(path)
     if old == src:
         continue
     legacy = src.replace(str(root / "config") + "/", str(root) + "/", 1)
     legacy = legacy.replace(str(root / "games/cs2") + "/", str(root / "cs") + "/", 1)
-    if old and os.path.normpath(str(path.parent / old)) != legacy:
+    allowed = [legacy]
+    if Path(src) in (view, view / "skills"):
+        suffix = Path(src).relative_to(view)
+        allowed.extend(str(base / suffix) for base in (shared, root / "shared/agents"))
+    if old and os.path.normpath(str(path.parent / old)) not in allowed:
         raise SystemExit(f"Preserved unrelated link: {path} -> {old}")
     rows.append([str(path), old, src])
 
@@ -123,6 +135,8 @@ agents = root / "shared/agents"
 if agents.is_dir() and agents.resolve() != root / "config/shared/agents":
     for src in agents.rglob("*"):
         if src.is_dir() and not src.is_symlink():
+            continue
+        if src in (agents / "skills/richview", agents / "skills/terminal-browser") and src.is_symlink():
             continue
         dst = root / "config" / src.relative_to(root)
         if src.is_symlink() and src.resolve() == dst.resolve():

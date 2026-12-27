@@ -5,11 +5,11 @@ DOTFILES="$(cd "$(dirname "$0")" && pwd)"
 . "$DOTFILES/lib/platform.sh"
 HOST="$(host_name)"
 MODE="${1:---apply}"
-if [ "$#" -gt 1 ] || { [ "$MODE" != --dry-run ] && [ "$MODE" != --apply ]; }; then
-  echo 'Usage: ./cleanup.sh [--dry-run]'
+if [ "$#" -gt 1 ] || { [ "$MODE" != --dry-run ] && [ "$MODE" != --apply ] && [ "$MODE" != --links ]; }; then
+  echo 'Usage: ./cleanup.sh [--dry-run|--links]'
   exit 2
 fi
-if [ ! -t 0 ]; then MODE=--dry-run; fi
+if [ ! -t 0 ] && [ "$MODE" = --apply ]; then MODE=--dry-run; fi
 case "$HOST" in
   macos) profile=macos ;;
   omarchy)
@@ -39,6 +39,8 @@ retire_link() {
 retire_links() {
   local name dir
   for dir in bin .local/bin; do
+    retire_link "$dir/notification" "config/$HOST/bin/notification"
+    retire_link "$dir/notification" "$HOST/bin/notification"
     for name in agent-dispatch pr-artifact vps-tunnel; do
       retire_link "$dir/$name" "shared/bin/$name"
     done
@@ -108,4 +110,4 @@ cleanup_omarchy() {
 }
 
 retire_links
-if [ "$HOST" = omarchy ]; then cleanup_omarchy; fi
+if [ "$HOST" = omarchy ] && [ "$MODE" != --links ]; then cleanup_omarchy; fi

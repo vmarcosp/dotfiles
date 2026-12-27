@@ -34,7 +34,7 @@ Se o Git avisar sobre alterações locais, preserve os arquivos antes de continu
 
 O script copia os arquivos locais dos agentes e recupera os rascunhos do Koi do histórico do Git. Ele salva os links anteriores e os arquivos locais em `~/.local/state/dotfiles/migrations/` ou no diretório definido por `XDG_STATE_HOME`. Para restaurar os links, use o comando `./migrate.sh --rollback` com a pasta que o script imprimiu. As cópias locais ficam no disco.
 
-Execute `./cleanup.sh` separadamente para retirar os pacotes e links antigos. Depois da última máquina, podemos excluir os dois scripts temporários, o teste `tests/migration.sh` e o link de transição `shared/zsh/.zshrc`.
+Use `./cleanup.sh --links` para arquivar apenas os links antigos, inclusive os do comando `notification`. Execute `./cleanup.sh` separadamente para retirar os pacotes e links antigos. Depois da última máquina, podemos excluir os dois scripts temporários, o teste `tests/migration.sh` e o link de transição `shared/zsh/.zshrc`.
 
 ## Atualização
 
@@ -51,6 +51,7 @@ O script faz um fast-forward da branch atual e executa a nova versão do instala
 | `./install.sh --dry-run` | Mostra os links pendentes sem gravar o perfil ou instalar pacotes. |
 | `./install.sh --check` | Verifica os links e retorna erro se algum divergir. |
 | `./install.sh --links` | Salva o perfil e aplica os links. Pula pacotes, MCP e serviços. |
+| `./install.sh --skills` | Atualiza os links dos agentes e das [skills por máquina](docs/tools.md#agentes). |
 | `./install.sh --inventory` | Lista pacotes, comandos e skills locais. |
 | `bash tests/bootstrap.sh` | Testa os três perfis em diretórios temporários. |
 

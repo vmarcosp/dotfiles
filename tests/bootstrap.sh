@@ -15,11 +15,14 @@ for profile in macos pc macbook; do
   export HOME="$tmp/home $profile"
   mkdir -p "$HOME/.config/nvim" "$HOME/bin"
   echo original > "$HOME/.config/nvim/init.lua"
-  ln -s missing "$HOME/bin/notification"
+  ln -s missing "$HOME/bin/pnpx"
   export TEST_OS=Linux
   if [ "$profile" = macos ]; then export TEST_OS=Darwin; fi
   run() { OMARCHY_MACHINE="$profile" ./install.sh "$@" </dev/null >/dev/null; }
   ln -s "$PWD/shared/bin/pr-artifact" "$HOME/bin/pr-artifact"
+  private="$HOME/.local/share/dotfiles/private-skills"
+  mkdir -p "$private/my-private"
+  touch "$private/my-private/SKILL.md"
   run --dry-run
   [ -L "$HOME/bin/pr-artifact" ]
   [ ! -e "$HOME/.agents" ] && [ ! -e "$HOME/.config/omarchy" ] || exit 1
@@ -27,12 +30,32 @@ for profile in macos pc macbook; do
   run --links
   [ -L "$HOME/bin/pr-artifact" ]
   [ -L "$HOME/bin/worktree" ]
+  skills="$HOME/.agents/skills"
+  [ "$skills" -ef "$HOME/.claude/skills" ]
+  [ "$skills/my-private" -ef "$private/my-private" ]
+  [ -f "$skills/skill-manager/SKILL.md" ]
+  for name in notification richview nous; do [ ! -L "$skills/$name" ]; done
+  if [ "$profile" = macos ]; then
+    [ "$skills/handoff" -ef config/macos/agents/skills/handoff ]
+    for name in brain orchestrate feature-flow; do [ -e "$skills/$name/SKILL.md" ]; done
+  else
+    [ "$skills/handoff" -ef config/omarchy/agents/skills/shared/handoff ]
+    for name in brain orchestrate feature-flow; do [ ! -L "$skills/$name" ]; done
+  fi
+  mv "$private/my-private" "$private/forge"
+  if run --skills 2>/dev/null; then exit 1; fi
+  [ -L "$skills/my-private" ]
+  mv "$private/forge" "$HOME/saved"
+  if run --check; then exit 1; fi
+  run --skills
+  [ ! -L "$skills/my-private" ]
+  [ -f "$HOME/saved/SKILL.md" ]
   [ ! -e "$HOME/.cursor" ]
   [ ! -e "$HOME/.gemini" ]
   ./install.sh --check </dev/null >/dev/null
   ./install.sh --links </dev/null >/dev/null
   [ "$(cat "$HOME"/.config/nvim.bak.dotfiles.*/nvim/init.lua)" = original ]
-  [ "$(readlink "$HOME"/bin/notification.bak.dotfiles.*/notification)" = missing ]
+  [ "$(readlink "$HOME"/bin/pnpx.bak.dotfiles.*/pnpx)" = missing ]
   [ "$(readlink "$HOME/.config/nvim")" = "$PWD/config/shared/nvim" ]
   [ "$(find "$HOME" -name '*.bak.dotfiles.*' | wc -l)" -eq 2 ]
   if [ "$profile" = macos ]; then
@@ -67,6 +90,8 @@ for profile in macos pc macbook; do
     esac
     unset OMARCHY_MACHINE
   fi
+  [ ! -L "$HOME/bin/notification" ]
+  [ ! -L "$HOME/.local/bin/notification" ]
   echo "$profile OK"
 done
 mkdir -p "$HOME/.cursor" "$HOME/.gemini/config"

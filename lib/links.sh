@@ -2,7 +2,7 @@
 # Replace dest with a symlink to src. Real files/dirs are moved aside first.
 backup_then_link() {
   local src="$1" dest="$2"
-  if [ ! -e "$src" ]; then
+  if [ ! -e "$src" ] && [ "${3:-}" != generated ]; then
     warn "skip link, missing source: $src"
     return 1
   fi
@@ -35,14 +35,12 @@ link_shared() {
   backup_then_link "$DOTFILES/config/shared/git/.gitconfig" "$HOME/.gitconfig"
   backup_then_link "$DOTFILES/config/shared/zsh/.zshrc" "$HOME/.zshrc"
   backup_then_link "$DOTFILES/config/shared/nvim" "$HOME/.config/nvim"
-  backup_then_link "$DOTFILES/config/shared/agents" "$HOME/.agents"
   backup_then_link "$DOTFILES/config/shared/agents/AGENTS.md" "$HOME/AGENTS.md"
   backup_then_link "$DOTFILES/config/shared/agents/AGENTS.md" "$HOME/.codex/AGENTS.md"
   backup_then_link "$DOTFILES/config/shared/codex/config.toml" "$HOME/.codex/config.toml"
   backup_then_link "$DOTFILES/config/shared/agents/AGENTS.md" "$HOME/.claude/CLAUDE.md"
   backup_then_link "$DOTFILES/config/shared/claude/settings.json" "$HOME/.claude/settings.json"
   backup_then_link "$DOTFILES/config/shared/agents/agents" "$HOME/.claude/agents"
-  backup_then_link "$DOTFILES/config/shared/agents/skills" "$HOME/.claude/skills"
   backup_then_link "$DOTFILES/config/shared/agents/commands" "$HOME/.claude/commands"
   backup_then_link "$DOTFILES/config/shared/agents/rules" "$HOME/.claude/rules"
   backup_then_link "$DOTFILES/config/shared/claude/workflows" "$HOME/.claude/workflows"
@@ -93,11 +91,6 @@ link_cs2_cfgs() {
   fi
 }
 
-link_macos() {
-  log "Linking macOS config"
-  link_bin macos notification
-}
-
 link_omarchy() {
   log "Linking Omarchy config"
   backup_then_link "$DOTFILES/config/omarchy/config/xdg-terminals.list" "$HOME/.config/xdg-terminals.list"
@@ -123,19 +116,4 @@ link_omarchy() {
   backup_then_link "$DOTFILES/config/omarchy/gtk/settings.ini" "$HOME/.config/gtk-4.0/settings.ini"
 
   backup_then_link "$DOTFILES/config/omarchy/xcompose/XCompose" "$HOME/.XCompose"
-
-  link_bin omarchy notification
-}
-
-link_local_skills() {
-  local src
-  local -a paths=("$HOME/.local/share/terminal-browser/app/skills/default/terminal-browser")
-  if [ "$HOST" = omarchy ] && [ "$OMARCHY_MACHINE" = macbook ]; then
-    paths+=("$HOME/vtex-agents-skills/skills/richview")
-  fi
-  for src in "${paths[@]}"; do
-    if [ -f "$src/SKILL.md" ]; then
-      backup_then_link "$src" "$DOTFILES/config/shared/agents/skills/${src##*/}"
-    fi
-  done
 }
