@@ -1,0 +1,24 @@
+# Initial settings only. Codex writes project and hook trust to its local copy.
+approval_policy = "never"
+sandbox_mode = "danger-full-access"
+service_tier = "default"
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
+
+[features]
+hooks = true
+fast_mode = false
+
+[tui]
+vim_mode_default = true
+status_line = ["model-with-reasoning", "project-name", "context-used"]
+status_line_use_colors = true
+
+# Keep the two shared servers at the end. lib/mcp.py also reads these sections.
+[mcp_servers.context7]
+url = "https://mcp.context7.com/mcp"
+env_http_headers = { CONTEXT7_API_KEY = "CONTEXT7_API_KEY" }
+
+[mcp_servers.playwright]
+command = "npx"
+args = ["-y", "@playwright/mcp@latest", "--headless", "--browser", "chromium", "--isolated"]

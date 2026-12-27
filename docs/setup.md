@@ -37,8 +37,8 @@ O script faz um fast-forward da branch atual e executa a nova versão do instala
 | Comando | Efeito |
 | --- | --- |
 | `./install.sh --dry-run` | Mostra os links pendentes sem gravar o perfil ou instalar pacotes. |
-| `./install.sh --check` | Verifica os links e retorna erro se algum divergir. |
-| `./install.sh --links` | Salva o perfil e aplica os links. Pula pacotes, MCP e serviços. |
+| `./install.sh --check` | Confere os links e a presença do arquivo local do Codex. |
+| `./install.sh --links` | Salva o perfil, prepara o [arquivo local do Codex](agents.md#codex) e aplica os links. Pula pacotes, MCP e serviços. |
 | `./install.sh --skills` | Gera as instruções e atualiza os links dos agentes e das [skills por máquina](agents.md#skills). |
 | `./install.sh --secrets` | Prepara o arquivo privado e abre o editor em um terminal interativo. |
 | `./install.sh --check-secrets` | Confere o formato e as permissões sem exibir valores. |

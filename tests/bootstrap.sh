@@ -31,6 +31,14 @@ for profile in macos pc macbook; do
   [ ! -e "$HOME/.agents" ] && [ ! -e "$HOME/.config/omarchy" ] || exit 1
   if run --check; then exit 1; fi
   run --links
+  codex="$HOME/.codex/config.toml"
+  [ -f "$codex" ] && [ ! -L "$codex" ] || exit 1
+  cmp config/shared/codex/defaults.toml "$codex"
+  if grep -Eq '^\[(projects|hooks\.)|trusted_hash|trust_level' "$codex"; then exit 1; fi
+  python3 -c 'import os, sys; assert os.stat(sys.argv[1]).st_mode & 0o777 == 0o600' "$codex"
+  echo '# local preferences' >> "$codex"
+  run --links
+  grep -qx '# local preferences' "$codex"
   [ -L "$HOME/bin/pr-artifact" ]
   [ -L "$HOME/bin/worktree" ]
   instructions="$HOME/.agents/AGENTS.md"

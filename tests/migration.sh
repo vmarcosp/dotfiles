@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
-unset OMARCHY_MACHINE MISE_CONFIG_DIR XDG_CONFIG_HOME XDG_STATE_HOME
+unset CODEX_HOME OMARCHY_MACHINE MISE_CONFIG_DIR XDG_CONFIG_HOME XDG_STATE_HOME
 mkdir "$tmp/bin"
 printf '%s\n' '#!/bin/sh' 'echo "$TEST_OS"' >"$tmp/bin/uname"
 touch "$tmp/bin/omarchy"

@@ -5,6 +5,8 @@ from pathlib import Path
 import sys
 import tempfile
 
+from codex_config import prepare
+
 try:
     import tomllib
 except ImportError:
@@ -16,8 +18,9 @@ apply = mode == "--mcp"
 if mode not in ("--mcp", "--check-mcp", "--inventory"):
     sys.exit("Unknown MCP mode")
 os.umask(0o077)
-source = Path(__file__).resolve().parents[1] / "config/shared/codex/config.toml"
-servers = tomllib.loads(source.read_text())["mcp_servers"]
+source = Path(__file__).resolve().parents[1] / "config/shared/codex/defaults.toml"
+template = source.read_text()
+servers = tomllib.loads(template)["mcp_servers"]
 pw = servers["playwright"]
 ctx = servers["context7"]
 url = ctx["url"]
@@ -68,12 +71,10 @@ def merge(agent, current, expected):
             issues.append(name)
 
 
-def save(path, original, data):
-    if original is not None and json.loads(original) == data:
-        return
+def save(path, original, content):
     path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
-        tmp.write((json.dumps(data, indent=2, ensure_ascii=False) + "\n").encode())
+        tmp.write(content)
     pending = Path(tmp.name)
     try:
         if path.is_symlink() or (path.read_bytes() if path.exists() else None) != original:
@@ -86,13 +87,39 @@ def save(path, original, data):
         pending.unlink(missing_ok=True)
 
 
-codex = Path(os.environ.get("CODEX_HOME") or home / ".codex") / "config.toml"
-if codex.resolve() != source:
-    issues.append("codex")
-    print("Codex: expected the shared config link. Check ./install.sh --links.")
-else:
-    print("Codex/playwright: ok\nCodex/context7: ok")
+def check_codex():
+    if apply:
+        prepare(mode)
+    path = Path(os.environ.get("CODEX_HOME") or home / ".codex") / "config.toml"
+    if path.is_symlink() or not path.is_file():
+        print("Codex: private config missing. Run ./install.sh --links.")
+        issues.append("codex")
+        return
+    original = path.read_bytes()
+    text = original.decode()
+    try:
+        data = tomllib.loads(text)
+    except tomllib.TOMLDecodeError:
+        sys.exit(f"Invalid Codex TOML. Preserved {path}")
+    current = data.setdefault("mcp_servers", {})
+    missing = [name for name in ("context7", "playwright") if name not in current]
+    merge("Codex", current, {name: servers[name] for name in ("context7", "playwright")})
+    if not apply or not missing:
+        return
+    # Keep comments, custom settings and trust entries byte-for-byte.
+    for name in missing:
+        header = f"[mcp_servers.{name}]"
+        section = template.split(header, 1)[1].split("\n[", 1)[0]
+        text += "\n" + header + section.rstrip() + "\n"
+    try:
+        if tomllib.loads(text) != data:
+            sys.exit("Unexpected Codex MCP changes. Preserved local config.")
+    except tomllib.TOMLDecodeError:
+        sys.exit("Cannot append Codex MCP tables. Preserved local config.")
+    save(path, original, text.encode())
 
+
+check_codex()
 claude_dir = os.environ.get("CLAUDE_CONFIG_DIR")
 claude_file = Path(claude_dir) / ".claude.json" if claude_dir else home / ".claude.json"
 merge("Claude", load(claude_file).setdefault("mcpServers", {}), claude)
@@ -120,8 +147,9 @@ else:
     merge("OpenCode", entries, opencode)
 
 if apply:
-    for change in changes:
-        save(*change)
+    for path, original, data in changes:
+        if original is None or json.loads(original) != data:
+            save(path, original, (json.dumps(data, indent=2, ensure_ascii=False) + "\n").encode())
 print("CONTEXT7_API_KEY:", "present" if os.getenv("CONTEXT7_API_KEY") else "absent in this shell")
 if mode == "--check-mcp" and issues:
     sys.exit(1)

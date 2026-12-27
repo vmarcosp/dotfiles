@@ -85,10 +85,10 @@ Omarchy still writes theme state under `~/.config/omarchy/themes`, `themed/`, `p
 
 - Shell: edit `config/shared/zsh/` plus `config/macos/zsh.zsh` or `config/omarchy/zsh.zsh`, then `exec zsh`. Per-machine: `[[ $DOTFILES_MACHINE == omarchy-macbook ]]`.
 - Neovim: `config/shared/nvim/init.lua`. See `docs/neovim.md`.
-- Use `/skill-manager` for skills. See `docs/tools.md` for the source directories. Run `./install.sh --skills` to rebuild the links in `~/.agents/skills`. Keep shared rules in `config/shared/agents/rules/`.
+- Use `/skill-manager` for skills. See `docs/agents.md` for the source directories. Run `./install.sh --skills` to rebuild the links in `~/.agents/skills`. Keep shared rules in `config/shared/agents/rules/`.
 - Edit the shared instructions in `config/shared/agents/AGENTS.md`, the OS layer in `config/<host>/agents/AGENTS.md` and the Omarchy device layer in `config/omarchy/agents/<profile>/AGENTS.md`. Private overrides belong in `~/.agents/AGENTS.local.md`. Run `./install.sh --skills` to rebuild the local file. Keep its contents out of Git.
 - Keep command instructions in `config/shared/agents/commands/`. The Codex entry for commit-sync lives in `config/shared/codex/skills/commit-sync/`.
-- Codex CLI: edit `config/shared/codex/config.toml`; `install.sh` links it to `~/.codex/config.toml`. Codex may write project trust and other local state into this shared file, so review changes before committing.
+- Codex CLI: edit `config/shared/codex/defaults.toml` for fresh installs and shared MCP definitions. Keep `~/.codex/config.toml` private. Never link it to Git. Leave the legacy `config/shared/codex/config.toml` untouched until all three machines have migrated.
 - Omarchy desktop: `config/omarchy/hypr/`, `config/omarchy/config/shell.json`, then `hyprctl reload` / `hyprctl configerrors`
 - New symlink: `lib/links.sh`, then run `./install.sh --links`
 

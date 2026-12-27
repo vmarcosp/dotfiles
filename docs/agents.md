@@ -1,10 +1,20 @@
 # Agentes e skills
 
+## Codex
+
+Cada máquina tem seu próprio `~/.codex/config.toml`. O Codex grava ali os projetos e hooks que você autorizou. Se você definiu `CODEX_HOME`, o instalador usa esse diretório.
+
+Na primeira instalação, o script copia [defaults.toml](../config/shared/codex/defaults.toml) com permissão `600`. Esse modelo mantém minhas opções de execução, inclusive `approval_policy = "never"` e `sandbox_mode = "danger-full-access"`. Revise essas opções antes de usar o Codex.
+
+Se você ainda usa o link antigo, rode `./install.sh --links`. A instalação completa também faz a migração. O script guarda uma cópia em `~/.codex/config.toml.bak.dotfiles.*/` e troca o link por um arquivo com o mesmo conteúdo. Ele preserva arquivos locais e interrompe a migração se o link apontar para outro lugar.
+
+Depois da migração, edite as preferências no arquivo local. O instalador só acrescenta servidores MCP que faltam. Se o Git ainda mostrar mudanças no antigo `config/shared/codex/config.toml`, confira o diff antes de qualquer commit. Mantenha os dados de confiança fora do Git.
+
 ## MCP
 
 Codex, Claude Code e OpenCode usam Context7 e Playwright nas três máquinas. O Playwright abre o Chromium sem janela e usa um perfil temporário. Para usar uma chave do Context7, veja [Credenciais locais](setup.md#credenciais-locais).
 
-O [instalador](../lib/mcp.py) lê apenas as definições de Playwright e Context7 do [TOML do Codex](../config/shared/codex/config.toml). Ele usa Python 3.11 ou superior para atualizar `~/.claude.json` e `~/.config/opencode/mcp.local.json`. Os arquivos guardam referências às variáveis. As credenciais ficam fora do Git.
+O [instalador](../lib/mcp.py) lê apenas as definições de Playwright e Context7 do [modelo do Codex](../config/shared/codex/defaults.toml). Ele usa Python 3.11 ou superior para atualizar `~/.claude.json` e `~/.config/opencode/mcp.local.json`. Os arquivos guardam referências às variáveis. As credenciais ficam fora do Git.
 
 Rode `./install.sh --mcp` para aplicar. O script faz backup dos arquivos que altera e migra as entradas antigas dos dotfiles para `mcp.servers` no OpenCode 2. Ele preserva configurações personalizadas. Rode `./install.sh --check-mcp` para identificar diferenças. Essa verificação confere os arquivos sem abrir uma conexão.
 
@@ -19,7 +29,7 @@ O instalador gera `~/.agents/AGENTS.md` para Codex, Claude Code e OpenCode. Ele 
 
 Edite os arquivos de origem e rode `./install.sh --skills`. O arquivo gerado inclui o contexto privado. Mantenha os dois fora do Git. Se houver um arquivo local no clone antigo, o instalador salva uma cópia em `~/.local/share/dotfiles/local-backup-*/` e migra o conteúdo. Se as versões divergirem, ele para e preserva ambas.
 
-Os agentes consultam as [regras](../config/shared/agents/rules) de Context7, acesso remoto e modelos conforme a tarefa. Confira o diff de `config/shared/codex/config.toml` antes de enviar mudanças. O Codex pode gravar estado local nesse arquivo.
+Os agentes consultam as [regras](../config/shared/agents/rules) de Context7, acesso remoto e modelos conforme a tarefa.
 
 ## Commit e sincronização
 

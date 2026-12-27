@@ -210,6 +210,7 @@ try:
     for src, dst in copies:
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src, dst, follow_symlinks=False)
+    subprocess.run(["python3", "lib/codex_config.py", "--links"], check=True)
     subprocess.run(["python3", "lib/agents.py", machine, "--links"], check=True)
     for dest, old, new in rows:
         swap(Path(dest), old, new)

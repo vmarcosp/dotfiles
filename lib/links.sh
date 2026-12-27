@@ -35,7 +35,6 @@ link_shared() {
   backup_then_link "$DOTFILES/config/shared/git/.gitconfig" "$HOME/.gitconfig"
   backup_then_link "$DOTFILES/config/shared/zsh/.zshrc" "$HOME/.zshrc"
   backup_then_link "$DOTFILES/config/shared/nvim" "$HOME/.config/nvim"
-  backup_then_link "$DOTFILES/config/shared/codex/config.toml" "$HOME/.codex/config.toml"
   backup_then_link "$DOTFILES/config/shared/claude/settings.json" "$HOME/.claude/settings.json"
   backup_then_link "$DOTFILES/config/shared/agents/agents" "$HOME/.claude/agents"
   backup_then_link "$DOTFILES/config/shared/agents/commands" "$HOME/.claude/commands"
