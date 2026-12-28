@@ -1,0 +1,8 @@
+{
+  "name": "dotfiles-demo",
+  "private": true,
+  "dependencies": {
+    "@napi-rs/canvas": "1.2.1",
+    "playwright": "1.66.1"
+  }
+}

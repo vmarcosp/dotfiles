@@ -5,7 +5,7 @@ Resolve each tier to a model and effort for the current agent environment:
 | Tier | Claude Code | Codex | Typical work |
 |---|---|---|---|
 | `low` | Sonnet 5.6 + `high` | GPT-6.2 Sol + `medium` | Mechanical implementation, fixes, simple QA |
-| `medium` | Opus 5.6 + `medium` | GPT-6.2 Sol + `high` | Planning, implementation with judgment, small reviews |
+| `medium` | Opus 5.6 + `medium` | GPT-6.3 Astra + `medium` | Planning, implementation with judgment, small reviews |
 | `high` | Opus 5.6 + `high` | GPT-6.3 Astra + `high` | Large reviews, difficult decisions, complex RFCs |
 
 Use the current environment's available model identifier and configure the listed effort when the

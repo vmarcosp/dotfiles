@@ -1,0 +1,17 @@
+{
+  "language": "en-US",
+  "size": 1200,
+  "fps": 30,
+  "feedWidth": 390,
+  "palette": {
+    "ink": "#20241f",
+    "paper": "#f1eddf",
+    "rule": "#c9c5b8"
+  },
+  "fonts": {
+    "Instrument Serif": "instrument-regular.woff2",
+    "Instrument Serif Italic": "instrument-italic.woff2",
+    "DM Sans": "dm-sans.woff2",
+    "IBM Plex Mono": "ibm-plex-mono.woff2"
+  }
+}

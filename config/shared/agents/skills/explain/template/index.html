@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forge — Execution and verification</title>
+<link rel="stylesheet" href="./lume.css">
+<style>
+html,body{height:100%;margin:0;background:var(--ink)}
+body{display:grid;place-items:center;overflow:hidden}
+svg{display:block;width:min(100vw,100dvh);height:auto;user-select:none;font-family:var(--sans)}
+text{font-size:40px;fill:currentColor}
+.title{font:104px var(--serif);letter-spacing:-2px}
+.serif{font-family:var(--serif)}
+.mono{font-family:var(--mono);font-size:38px}
+.label{font-size:43px}
+.detail{font-size:38px}
+.hash{font-family:var(--mono);font-size:52px;letter-spacing:-2px}
+.trace{fill:none;stroke-linecap:round;stroke-linejoin:round}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080" role="img" aria-labelledby="title description">
+<title id="title">The Forge execution and verification loop</title>
+<desc id="description">A heavy Forge run plans and implements in one worktree. Independent review and CI find issues. A fix that changes design or touches unreviewed code triggers a second review. A local patch proceeds directly. Proof, QA, required CI, mergeability and review threads verify the current HEAD before the pull request is ready for approval.</desc>
+<defs>
+<pattern id="grain" width="144" height="144" patternUnits="userSpaceOnUse"><image width="144" height="144" href="./grain.png"/></pattern>
+<clipPath id="square"><rect width="1080" height="1080"/></clipPath>
+</defs>
+<rect width="1080" height="1080" fill="var(--paper)"/>
+<rect width="1080" height="1080" fill="url(#grain)" opacity=".15" style="mix-blend-mode:multiply"/>
+<rect id="dark" width="1080" height="1080" fill="var(--ink)" opacity="0"/>
+<rect id="darkgrain" width="1080" height="1080" fill="url(#grain)" opacity="0" style="mix-blend-mode:screen"/>
+<g id="plate" clip-path="url(#square)">
+  <g id="plan"></g>
+  <g id="review"></g>
+  <g id="fix"></g>
+  <g id="verify"></g>
+</g>
+<text id="signature" x="80" y="100" class="mono" fill="var(--ink)">/forge</text>
+</svg>
+<script src="./lume.js"></script>
+<script src="./scene.js"></script>
+<script src="./player.js"></script>
+</body>
+</html>

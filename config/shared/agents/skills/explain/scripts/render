@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+set -euo pipefail
+if [[ $# != 2 || ( $1 != preview && $1 != export ) ]]; then
+  echo "Usage: render preview|export <project>" >&2
+  exit 2
+fi
+src=$(cd "$(dirname "$0")" && pwd -P)
+root=$(cd "$HOME/Videos/explain" && pwd -P)
+project=$(cd "$2" && pwd -P)
+if [[ $project != "$root/"* || ! -f $project/scene.js ]]; then
+  echo "Expected an explain project under $root" >&2
+  exit 2
+fi
+for tool in node npm ffmpeg ffprobe; do
+  command -v "$tool" >/dev/null || { echo "Missing $tool" >&2; exit 1; }
+done
+key=$(cksum < "$src/package-lock.json" | cut -d' ' -f1)
+runtime="$root/.runtime/$key"
+if [[ ! -f $runtime/.ready ]]; then
+  mkdir -p "$runtime"
+  cp "$src"/package*.json "$runtime/"
+  (cd "$runtime" && npm ci --ignore-scripts --no-audit --no-fund >&2)
+  touch "$runtime/.ready"
+fi
+if [[ -z ${CHROMIUM:-} ]]; then
+  if command -v chromium >/dev/null; then
+    export CHROMIUM=$(command -v chromium)
+  else
+    "$runtime/node_modules/.bin/playwright" install chromium >&2
+  fi
+fi
+cd "$project"
+NODE_PATH="$runtime/node_modules" exec node "$src/render.cjs" "$1"

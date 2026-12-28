@@ -70,6 +70,15 @@ for profile in macos pc macbook; do
   [ "$skills" -ef "$HOME/.claude/skills" ]
   [ "$skills/my-private" -ef "$private/my-private" ]
   [ -f "$skills/skill-manager/SKILL.md" ]
+  [ "$skills/explain" -ef config/shared/agents/skills/explain ]
+  [ -x "$skills/explain/scripts/new" ]
+  [ -x "$skills/explain/scripts/render" ]
+  project=$("$skills/explain/scripts/new" forge)
+  [[ $project == "$HOME/Videos/explain/forge/"* ]]
+  [ -f "$project/scene.js" ]
+  [ -f "$project/fonts/dm-sans.woff2" ]
+  [ "$project" != "$("$skills/explain/scripts/new" forge)" ]
+  if "$skills/explain/scripts/new" ../escape 2>/dev/null; then exit 1; fi
   for name in notification richview nous; do [ ! -L "$skills/$name" ]; done
   if [ "$profile" = macos ]; then
     [ "$skills/handoff" -ef config/macos/agents/skills/handoff ]

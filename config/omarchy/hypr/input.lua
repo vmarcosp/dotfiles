@@ -31,6 +31,9 @@ apply_us_keyboard()
 hl.on("hyprland.start", apply_us_keyboard)
 
 hl.config({
+  misc = {
+    middle_click_paste = false,
+  },
   input = {
     touchpad = {
       scroll_factor = 0.3,

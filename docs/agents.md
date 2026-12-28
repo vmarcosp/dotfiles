@@ -39,12 +39,16 @@ O instalador reúne as skills em `~/.agents/skills/`. O Claude Code usa a mesma 
 
 | Escopo | Diretório | Skills |
 | --- | --- | --- |
-| Todas | [shared](../config/shared/agents/skills) | context7-mcp, deliberate, forge, junji, yokai, review, pr-explainer, humanizer, my-voice, impeccable, scena, scena-self-host, skill-manager, writing-great-skills, rex, todoist-cli |
+| Todas | [shared](../config/shared/agents/skills) | context7-mcp, deliberate, demo, explain, forge, junji, yokai, review, pr-explainer, humanizer, my-voice, impeccable, scena, scena-self-host, skill-manager, writing-great-skills, rex, todoist-cli |
 | macOS | [macos](../config/macos/agents/skills) | brain, feature-flow, orchestrate, handoff com o Brain |
 | Omarchy | [shared](../config/omarchy/agents/skills/shared) | handoff com o arquivo `handoff.md` na raiz do projeto |
 | PC | [pc](../config/omarchy/agents/skills/pc) | Nenhuma exclusiva |
 | MacBook com Omarchy | [macbook](../config/omarchy/agents/skills/macbook) | Nenhuma exclusiva |
 | Privadas | `~/.local/share/dotfiles/private-skills/` | Locais, fora do Git |
+
+No PC, a skill `demo` guarda os vídeos em `~/Videos/demo/` e os planos em `~/Videos/demo/plans/`. O Hermes usa a mesma skill. Na mesa de revisão, selecione o MP4 pelo nome.
+
+Use `/explain forge` para criar um vídeo técnico em inglês para o X. Nas três máquinas, a skill salva o MP4, o código da animação e as prévias em `~/Videos/explain/<tema>/<execução>/`.
 
 O instalador inclui `terminal-browser` quando encontra a skill em `~/.local/share/terminal-browser/app/skills/default/terminal-browser`.
 

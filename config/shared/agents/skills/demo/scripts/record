@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+src=$(cd "$(dirname "$0")" && pwd)
+for tool in node npm ffmpeg ffprobe; do
+  command -v "$tool" >/dev/null || { echo "Missing $tool" >&2; exit 1; }
+done
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles/demo"
+key=$(cksum < "$src/package-lock.json" | cut -d' ' -f1)
+runtime="$cache/$key"
+mkdir -p "$runtime"
+if [[ ! -f "$runtime/.ready" ]]; then
+  cp "$src"/package*.json "$runtime/"
+  (cd "$runtime" && npm ci --ignore-scripts --no-audit --no-fund)
+  touch "$runtime/.ready"
+fi
+cp "$src"/*.mjs "$runtime/"
+if [[ -z ${CHROMIUM:-} ]]; then
+  if command -v chromium >/dev/null; then
+    export CHROMIUM=$(command -v chromium)
+  else
+    "$runtime/node_modules/.bin/playwright" install chromium
+  fi
+fi
+exec node "$runtime/demo.mjs" "$@"

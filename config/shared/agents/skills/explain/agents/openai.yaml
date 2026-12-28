@@ -1,0 +1,6 @@
+interface:
+  display_name: "Explain"
+  short_description: "Create a technical explainer video for the X feed."
+  default_prompt: "Use $explain to show how this system works in a short English MP4."
+policy:
+  allow_implicit_invocation: false
