@@ -88,6 +88,9 @@ link_cs2_cfgs() {
 
 link_omarchy() {
   log "Linking Omarchy config"
+  if [ -d "$HOME/.local/share/Steam" ]; then
+    backup_then_link "$DOTFILES/config/omarchy/cs2/cs2-launch.sh" "$HOME/Work/config/scripts/cs2-launch.sh"
+  fi
   backup_then_link "$DOTFILES/config/omarchy/config/xdg-terminals.list" "$HOME/.config/xdg-terminals.list"
   backup_then_link "$DOTFILES/config/omarchy/mise/omarchy.toml" "${MISE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/mise}/conf.d/omarchy.toml"
   backup_then_link "$DOTFILES/config/omarchy/hypr" "$HOME/.config/hypr"
