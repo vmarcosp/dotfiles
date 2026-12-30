@@ -7,7 +7,7 @@ unset _zshrc
 # shellcheck disable=SC1091
 . "$DOTFILES/lib/platform.sh"
 
-# macos, omarchy-pc, or omarchy-macbook. Branch on this for per-machine shell bits.
+# macos or omarchy-pc. Branch on this for per-machine shell bits.
 export DOTFILES_MACHINE="$(machine_name)"
 
 if [[ -f "$HOME/env-vars.sh" ]]; then

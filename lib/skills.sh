@@ -7,12 +7,7 @@ link_local_skills() {
   local browser="$HOME/.local/share/terminal-browser/app/skills/default/terminal-browser"
   local src dir name path old item
   local -a roots=("$shared/skills") sources=()
-  if [ "$HOST" = macos ]; then
-    roots+=("$DOTFILES/config/macos/agents/skills")
-  else
-    roots+=("$DOTFILES/config/omarchy/agents/skills/shared" "$DOTFILES/config/omarchy/agents/skills/$OMARCHY_MACHINE")
-  fi
-  roots+=("$private")
+  roots+=("$DOTFILES/config/$HOST/agents/skills" "$private")
   for dir in "${roots[@]}"; do
     for src in "$dir"/*; do
       case "$src" in "$shared/skills/richview"|"$shared/skills/terminal-browser"|"$shared/skills/synced") continue ;; esac

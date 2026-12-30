@@ -2,7 +2,7 @@
 
 # <samp>dotfiles</samp>
 
-<samp>I use the same install script on two MacBooks and a desktop. One MacBook runs macOS. The other two machines run Omarchy.</samp>
+<samp>I use the same install script on my Omarchy desktop and my VTEX MacBook running macOS.</samp>
 
 ## <samp>What I use</samp>
 
@@ -31,7 +31,7 @@ cd ~/dotfiles
 exec zsh
 ```
 
-<samp>On Omarchy, pick `pc` or `macbook` when prompted. Log out and back in to load the desktop layout.</samp>
+<samp>On Omarchy, log out and back in to load the desktop layout.</samp>
 
 <samp>On macOS, I install Rex separately. I keep [credentials](docs/setup.md#credenciais-locais) local to each machine.</samp>
 

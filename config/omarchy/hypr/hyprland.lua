@@ -28,22 +28,24 @@ require("default.hypr.toggles")
 -- Add any other personal Hyprland configuration below.
 -- o.window("qemu", { workspace = "5" })
 
+-- Steam and CS2 share workspace 6.
+o.window("^steam$", { workspace = "6" })
+
 -- CS2 on the desktop: real fullscreen so tearing/scanout engage. Borderless
 -- only maximizes under the bar, and Hyprland then copies every frame.
-if require("hypr.machine") == "pc" then
-  o.window("cs2", {
-    tag = "-default-opacity",
-    opacity = "1 1 override",
-    opaque = true,
-    no_blur = true,
-    no_anim = true,
-    no_shadow = true,
-    rounding = 0,
-    border_size = 0,
-    content = "game",
-    immediate = true,
-    fullscreen = true,
-    sync_fullscreen = true,
-    idle_inhibit = "always",
-  })
-end
+o.window("^(cs2|steam_app_730)$", {
+  workspace = "6",
+  tag = "-default-opacity",
+  opacity = "1 1 override",
+  opaque = true,
+  no_blur = true,
+  no_anim = true,
+  no_shadow = true,
+  rounding = 0,
+  border_size = 0,
+  content = "game",
+  immediate = true,
+  fullscreen = true,
+  sync_fullscreen = true,
+  idle_inhibit = "always",
+})

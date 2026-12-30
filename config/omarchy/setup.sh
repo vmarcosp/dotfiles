@@ -55,10 +55,7 @@ install_voxtype() {
 
   log "Downloading Voxtype model and enabling the user service"
   voxtype setup --download --model "$(voxtype config get whisper.model)" --no-post-install
-  # The MacBook's Iris Plus is a weak Vulkan device. Enabling it replaces
-  # the AVX2 CPU binary. The PC still follows Omarchy and turns GPU on.
-  if [ "$(omarchy_profile)" != "macbook" ] &&
-    command -v omarchy-hw-vulkan >/dev/null && omarchy-hw-vulkan; then
+  if command -v omarchy-hw-vulkan >/dev/null && omarchy-hw-vulkan; then
     voxtype setup gpu --enable || warn "Voxtype GPU setup failed; CPU binary stays active"
   fi
   if [ -f "$cfg" ] && ! grep -q 'pre_output_command' "$cfg"; then

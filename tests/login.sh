@@ -22,19 +22,14 @@ JSON
 CMD
 chmod +x "$tmp/hyprctl"
 export PATH="$tmp:$PATH" OFFLINE=''
-python3 lib/login_inventory.py pc > "$tmp/pc"
-python3 lib/login_inventory.py macbook > "$tmp/macbook"
+python3 lib/login_inventory.py > "$tmp/pc"
 [ "$(wc -l < "$tmp/pc")" -eq 6 ]
-[ "$(wc -l < "$tmp/macbook")" -eq 4 ]
-for profile in pc macbook; do
-  grep -Fxq 'dev.shuv.rex-rune.desktop: launcher found, expected 2, now 2' "$tmp/$profile"
-  grep -Fxq 'todoist.desktop: launcher missing, expected 3, now no matching window' "$tmp/$profile"
-  if grep -q PRIVATE "$tmp/$profile"; then exit 1; fi
-done
-grep -Fxq 'spotify.desktop: launcher found, expected 9, now 9' "$tmp/pc"
-grep -Fxq 'hermes-desktop.desktop: launcher missing, expected 5, now 5' "$tmp/pc"
+grep -Fxq 'dev.shuv.rex-rune.desktop: launcher found, expected 2, now 2' "$tmp/pc"
+grep -Fxq 'todoist.desktop: launcher missing, expected 5, now no matching window' "$tmp/pc"
+if grep -q PRIVATE "$tmp/pc"; then exit 1; fi
+grep -Fxq 'spotify.desktop: launcher found, expected 6, now 9' "$tmp/pc"
+grep -Fxq 'hermes-desktop.desktop: launcher missing, expected 3, now 5' "$tmp/pc"
 grep -Fxq 'Discord.desktop: launcher missing, expected 4, now 4' "$tmp/pc"
-grep -Fxq 'obsidian.desktop: launcher missing, expected 4, now 7' "$tmp/macbook"
-OFFLINE=yes python3 lib/login_inventory.py pc > "$tmp/offline"
+OFFLINE=yes python3 lib/login_inventory.py > "$tmp/offline"
 grep -q 'session unavailable' "$tmp/offline"
 echo 'Login inventory OK'

@@ -19,12 +19,10 @@ def compose(machine, mode):
     output = view / "AGENTS.md"
     private = view / "AGENTS.local.md"
     old = [shared / private.name, root / "shared/agents" / private.name]
-    if machine not in ("macos", "omarchy-pc", "omarchy-macbook"):
+    if machine not in ("macos", "omarchy-pc"):
         raise SystemExit(f"Unknown profile: {machine}")
-    host, _, profile = machine.partition("-")
+    host = machine.partition("-")[0]
     layers = [shared / output.name, config / host / "agents" / output.name]
-    if profile:
-        layers.append(config / host / "agents" / profile / output.name)
 
     if view.is_symlink():
         raise SystemExit(f"Unexpected link: {view}")

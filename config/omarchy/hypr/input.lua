@@ -1,9 +1,7 @@
-local machine = require("hypr.machine")
-
 -- Keep only your personal input overrides here. Uncommented settings below
 -- replace Omarchy's defaults.
 
--- Keyboard layout and options (both machines).
+-- Keyboard layout and options.
 -- See https://wiki.hypr.land/Configuring/Basics/Variables/#input
 -- `intl` makes ' ` ~ ^ " dead keys for accents. Its locale compose table maps
 -- '+c to ć, so ~/.XCompose (omarchy/xcompose/XCompose) remaps it to ç. fcitx5
@@ -21,7 +19,8 @@ local function apply_us_keyboard()
       kb_layout = "us",
       kb_variant = "intl",
       kb_model = "",
-      kb_options = "compose:caps,shift:both_capslock_cancel",
+      -- Swap right Alt and right Super; keep left modifiers unchanged.
+      kb_options = "compose:caps,shift:both_capslock_cancel,altwin:swap_ralt_rwin",
     },
   })
 end
@@ -40,14 +39,6 @@ hl.config({
     },
   },
 })
-
--- Sensitivity range is -1.0..1.0; Omarchy default is 0.
-if machine == "macbook" then
-  hl.device({
-    name = "apple-inc.-apple-internal-keyboard-/-trackpad-1",
-    sensitivity = 0.27,
-  })
-end
 
 -- Other input overrides (repeat, mouse, touchpad) stay commented so Omarchy
 -- defaults remain. Example:

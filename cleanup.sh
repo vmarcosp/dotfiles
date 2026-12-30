@@ -22,16 +22,10 @@ case "$MODE" in
 esac
 if [ ! -t 0 ] && [ "$MODE" = --apply ]; then MODE=--dry-run; fi
 case "$HOST" in
-  macos) profile=macos ;;
-  omarchy)
-    profile="$(cat "$OMARCHY_MACHINE_FILE" 2>/dev/null || true)"
-    case "$profile" in
-      pc|macbook) ;;
-      *) warn "Run ./install.sh --links to save the machine profile first."; exit 1 ;;
-    esac ;;
+  macos|omarchy) ;;
   *) warn "Unsupported host"; exit 1 ;;
 esac
-log "Cleanup $profile ($MODE)"
+log "Cleanup $(machine_name) ($MODE)"
 
 # Retire only links created by this checkout. Leave local files and other targets alone.
 retire_link() {
@@ -65,9 +59,7 @@ retire_links() {
     done
   else
     retire_link .config/ghostty/config omarchy/ghostty/config
-    for name in pc macbook; do
-      retire_link .config/ghostty/machine.conf "omarchy/ghostty/$name.conf"
-    done
+    retire_link .config/ghostty/machine.conf omarchy/ghostty/pc.conf
   fi
   for name in agents commands rules skills; do
     retire_link ".cursor/$name" "shared/agents/$name"
@@ -84,14 +76,12 @@ cleanup_omarchy() {
   elif pacman -Qq ghostty >/dev/null 2>&1; then
     warn "Keeping Ghostty while running or until Foot is the default."
   fi
-  if [ "$profile" = pc ]; then
-    candidates+=(obs-studio)
-    if ! pgrep -x 'tmux(: server|: client)?' >/dev/null && [ -z "${TMUX:-}" ]; then
-      candidates+=(tmux)
-    fi
-    if ! pgrep -x retroarch >/dev/null; then
-      candidates+=(retroarch retroarch-assets-glui retroarch-assets-ozone retroarch-assets-xmb retroarch-joypad-autoconfig-git)
-    fi
+  candidates+=(obs-studio)
+  if ! pgrep -x 'tmux(: server|: client)?' >/dev/null && [ -z "${TMUX:-}" ]; then
+    candidates+=(tmux)
+  fi
+  if ! pgrep -x retroarch >/dev/null; then
+    candidates+=(retroarch retroarch-assets-glui retroarch-assets-ozone retroarch-assets-xmb retroarch-joypad-autoconfig-git)
   fi
   for pkg in "${candidates[@]}"; do
     if pacman -Qq "$pkg" >/dev/null 2>&1; then installed+=("$pkg"); fi
@@ -101,7 +91,7 @@ cleanup_omarchy() {
   if [ "$MODE" = --dry-run ]; then return 0; fi
 
   sudo -v
-  if [ "$profile" = pc ] && pacman -Qq obs-studio >/dev/null 2>&1; then
+  if pacman -Qq obs-studio >/dev/null 2>&1; then
     if systemctl --user cat iphone-webcam.service 2>/dev/null | grep 'ExecStart=/usr/bin/obs ' >/dev/null; then
       systemctl --user disable --now iphone-webcam.service
     fi

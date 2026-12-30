@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-for file in install.sh lib/*.sh config/*/*.sh; do bash -n "$file"; done
+for file in install.sh cleanup.sh migrate.sh lib/*.sh config/*/*.sh; do bash -n "$file"; done
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/bin" "$tmp/repo"
@@ -13,18 +13,18 @@ printf '%s\n' '#!/bin/sh' 'exit 99' >"$tmp/bin/omarchy"
 chmod +x "$tmp/bin/"*
 
 export PATH="$tmp/bin:$PATH"
-unset OPENCODE_CONFIG CLAUDE_CONFIG_DIR CODEX_HOME OMARCHY_MACHINE MISE_CONFIG_DIR MISE_GLOBAL_CONFIG_FILE XDG_CONFIG_HOME
+unset OPENCODE_CONFIG CLAUDE_CONFIG_DIR CODEX_HOME MISE_CONFIG_DIR MISE_GLOBAL_CONFIG_FILE XDG_CONFIG_HOME
 ./install.sh --help | grep -q -- '--check-mcp'
 if ./install.sh --bad-option >/dev/null 2>&1; then exit 1; fi
 if ./install.sh --links --check >/dev/null 2>&1; then exit 1; fi
-for profile in macos pc macbook; do
+for profile in macos pc; do
   export HOME="$tmp/home $profile"
   mkdir -p "$HOME/.config/nvim" "$HOME/bin"
   echo original > "$HOME/.config/nvim/init.lua"
   ln -s missing "$HOME/bin/pnpx"
   export TEST_OS=Linux
   if [ "$profile" = macos ]; then export TEST_OS=Darwin; fi
-  run() { OMARCHY_MACHINE="$profile" ./install.sh "$@" </dev/null >/dev/null; }
+  run() { ./install.sh "$@" </dev/null >/dev/null; }
   ln -s "$PWD/shared/bin/pr-artifact" "$HOME/bin/pr-artifact"
   private="$HOME/.local/share/dotfiles/private-skills"
   mkdir -p "$private/my-private"
@@ -32,7 +32,7 @@ for profile in macos pc macbook; do
   run --dry-run
   [ -L "$HOME/bin/pr-artifact" ]
   [ ! -e "$HOME/.agents" ] && [ ! -e "$HOME/.config/omarchy" ] || exit 1
-  if OMARCHY_MACHINE="$profile" ./install.sh --check >"$tmp/check" 2>&1; then exit 1; fi
+  if ./install.sh --check >"$tmp/check" 2>&1; then exit 1; fi
   grep -Fq "$HOME/.codex/config.toml" "$tmp/check"
   grep -Fq "$HOME/.config/nvim" "$tmp/check"
   grep -Fq "$HOME/.local/share/dotfiles/agents/AGENTS.md" "$tmp/check"
@@ -84,7 +84,7 @@ for profile in macos pc macbook; do
     [ "$skills/handoff" -ef config/macos/agents/skills/handoff ]
     for name in brain orchestrate feature-flow; do [ -e "$skills/$name/SKILL.md" ]; done
   else
-    [ "$skills/handoff" -ef config/omarchy/agents/skills/shared/handoff ]
+    [ "$skills/handoff" -ef config/omarchy/agents/skills/handoff ]
     for name in brain orchestrate feature-flow; do [ ! -L "$skills/$name" ]; done
   fi
   mv "$private/my-private" "$private/forge"
@@ -111,8 +111,7 @@ for profile in macos pc macbook; do
   else
     [ ! -L "$HOME/.config/ghostty/config" ]
     [ -L "$HOME/.config/mise/conf.d/omarchy.toml" ]
-    if OMARCHY_MACHINE=invalid ./install.sh --links >/dev/null; then exit 1; fi
-    [ "$(cat "$HOME/.config/omarchy/machine")" = "$profile" ]
+    [ ! -e "$HOME/.config/omarchy/machine" ]
   fi
   [ "$(readlink "$HOME/.config/mise/conf.d/dotfiles.toml")" = "$PWD/config/shared/mise/dotfiles.toml" ]
   if command -v mise >/dev/null; then
@@ -126,14 +125,12 @@ for profile in macos pc macbook; do
     )
   fi
   if [ "$profile" != macos ]; then
-    OMARCHY_MACHINE="$profile"
     . config/omarchy/packages.sh
     case "$profile:${OMARCHY_PACKAGES[*]}" in
       pc:*obs-studio*|pc:*retroarch*|pc:*tmux*) exit 1 ;;
-      pc:*spotify*|macbook:*obs-studio*retroarch*tmux*) ;;
+      pc:*spotify*) ;;
       *) exit 1 ;;
     esac
-    unset OMARCHY_MACHINE
   fi
   [ ! -L "$HOME/bin/notification" ]
   [ ! -L "$HOME/.local/bin/notification" ]

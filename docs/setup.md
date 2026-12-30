@@ -7,7 +7,7 @@ Comece pelo [README](../README.md) para instalar do zero.
 Tenha acesso à internet e permissão para instalar pacotes. O instalador configura o shell, o mise, o Neovim e os agentes. Ele também cria os links em `$HOME`.
 
 - **macOS** — Instale as ferramentas de linha de comando do Xcode antes de clonar. O script instala o Homebrew se faltar. Instale o Rex separadamente.
-- **Omarchy** — Escolha `pc` ou `macbook` na primeira execução. O instalador salva o perfil em `~/.config/omarchy/machine` e configura teclado, fontes e ditado. Para trocar, rode `OMARCHY_MACHINE=macbook ./install.sh` ou `OMARCHY_MACHINE=pc ./install.sh`. Inicie uma nova sessão gráfica para aplicar o layout.
+- **Omarchy** — O instalador configura o teclado, as fontes e o ditado do PC. Inicie uma nova sessão gráfica para aplicar o layout.
 
 Confira os [logins e os passos manuais](tools.md#depois-da-instalação). O [manifesto compartilhado](../config/shared/mise/dotfiles.toml) define as versões das ferramentas gerenciadas pelo mise. Os ajustes locais em `~/.config/mise/config.toml` têm prioridade.
 
@@ -36,16 +36,16 @@ O script faz um fast-forward da branch atual e executa a nova versão do instala
 
 | Comando | Efeito |
 | --- | --- |
-| `./install.sh --dry-run` | Mostra os links pendentes sem gravar o perfil ou instalar pacotes. |
+| `./install.sh --dry-run` | Mostra os links pendentes sem alterar arquivos ou instalar pacotes. |
 | `./install.sh --check` | Confere os links e a presença do arquivo local do Codex. |
-| `./install.sh --links` | Salva o perfil, prepara o [arquivo local do Codex](agents.md#codex) e aplica os links. Pula pacotes, MCP e serviços. |
+| `./install.sh --links` | Prepara o [arquivo local do Codex](agents.md#codex) e aplica os links. Pula pacotes, MCP e serviços. |
 | `./install.sh --skills` | Gera as instruções e atualiza os links dos agentes e das [skills por máquina](agents.md#skills). |
 | `./install.sh --secrets` | Prepara o arquivo privado e abre o editor em um terminal interativo. |
 | `./install.sh --check-secrets` | Confere o formato e as permissões sem exibir valores. |
 | `./install.sh --mcp` | Configura [Context7 e Playwright](agents.md#mcp) sem reinstalar pacotes. |
 | `./install.sh --check-mcp` | Confere as definições dos três agentes sem iniciar servidores. |
 | `./install.sh --inventory` | Lista pacotes, comandos e skills locais. |
-| `bash tests/bootstrap.sh` | Testa os três perfis em diretórios temporários. |
+| `bash tests/bootstrap.sh` | Testa a instalação do PC e do Mac em diretórios temporários. |
 
 Antes de substituir um arquivo, diretório ou link, o script guarda o original em uma pasta vizinha com sufixo `.bak.dotfiles.*`. Para restaurar, confira o destino com `readlink`, remova só o link novo e mova o original de volta. Restaurar os arquivos não reverte alterações em pacotes ou serviços.
 

@@ -6,19 +6,19 @@ Rode `./install.sh --inventory` em cada máquina para conferir as versões atuai
 
 ## O que cada máquina recebe
 
-| Grupo | macOS | Omarchy PC | Omarchy MacBook |
-| --- | --- | --- | --- |
-| Pacotes do sistema | Homebrew | Omarchy e AUR | Omarchy e AUR |
-| Desenvolvimento | mise | mise | mise |
-| Terminal e editor | Rex e Neovim | Rex, Rune, Foot e Neovim | Rex, Rune, Foot, Neovim e tmux |
-| Navegador | Arc, Chrome e Safari | Chrome e Chromium | Chrome e Chromium |
-| Tarefas e notas | Todoist, td e Obsidian | Todoist, td e Obsidian | Todoist, td e Obsidian |
-| Comunicação | Discord | Discord web e Hermes Desktop | Discord web e Hermes Desktop |
-| Desktop | Raycast, Rectangle e HiddenBar | Hyprland e qBittorrent | Hyprland e qBittorrent |
-| Mídia | Moonlight e Spotify | Moonlight, Spotify e Jellyfin | Moonlight, Spotify, Jellyfin e OBS Studio |
-| Jogos | Moonlight | Steam | Steam e RetroArch |
-| Voz e rede | Tailscale | Voxtype e Tailscale | Voxtype e Tailscale |
-| Senhas | 1Password e op | 1Password e op | 1Password e op |
+| Grupo | macOS | Omarchy PC |
+| --- | --- | --- |
+| Pacotes do sistema | Homebrew | Omarchy e AUR |
+| Desenvolvimento | mise | mise |
+| Terminal e editor | Rex e Neovim | Rex, Rune, Foot e Neovim |
+| Navegador | Arc, Chrome e Safari | Chrome e Chromium |
+| Tarefas e notas | Todoist, td e Obsidian | Todoist, td e Obsidian |
+| Comunicação | Discord | Discord web e Hermes Desktop |
+| Desktop | Raycast, Rectangle e HiddenBar | Hyprland e qBittorrent |
+| Mídia | Moonlight e Spotify | Moonlight, Spotify e Jellyfin |
+| Jogos | Moonlight | Steam |
+| Voz e rede | Tailscale | Voxtype e Tailscale |
+| Senhas | 1Password e op | 1Password e op |
 
 O inventário também inclui drivers e ferramentas que instalei à parte. O instalador mantém esses pacotes.
 
@@ -44,7 +44,7 @@ Instale Rex para Mac separadamente. O Homebrew desativou [Arc](https://formulae.
 
 ## Omarchy
 
-A [lista do Omarchy](../config/omarchy/packages.sh) separa pacotes comuns, AUR e extras do MacBook. O [manifesto do Omarchy](../config/omarchy/mise/omarchy.toml) instala flyctl.
+A [lista do Omarchy](../config/omarchy/packages.sh) separa pacotes do sistema e do AUR. O [manifesto do Omarchy](../config/omarchy/mise/omarchy.toml) instala flyctl.
 
 - Terminal e desktop. eza, zoxide, fzf, fd, bat, btop, fastfetch, tldr, dua, Starship, wl-clipboard, fcitx5 e fontes Space Mono, Inter e IBM Plex.
 - Desenvolvimento. Docker, Compose, Buildx, LazyDocker, Python, Clang, Ruby, Lua, LuaRocks, tree-sitter-cli, GnuPG, OpenSSH e UFW.
@@ -55,13 +55,13 @@ A [lista do Omarchy](../config/omarchy/packages.sh) separa pacotes comuns, AUR e
 
 ### Conferir o login
 
-Assim que os aplicativos abrirem, rode `./install.sh --inventory`. A seção `Login workspaces` usa a mesma [lista de aplicativos](../config/omarchy/hypr/login.lua) do Hyprland. A coluna `expected` indica o workspace de login. O campo `now` mostra onde as janelas estão naquele momento.
+Assim que os aplicativos abrirem, rode `./install.sh --inventory`. A seção `Login workspaces` usa a mesma [lista de aplicativos](../config/omarchy/hypr/login.lua) do Hyprland. A coluna `expected` indica o workspace configurado. O campo `now` mostra onde as janelas estão naquele momento.
 
 - `launcher missing` indica que o arquivo `.desktop` não apareceu nos diretórios de aplicativos.
 - `no matching window` indica que nenhuma janela aberta tem a classe inicial esperada. Confira se o aplicativo abriu e se a classe mudou.
 - `session unavailable` indica que o inventário não conseguiu consultar o Hyprland.
 
-O comando não abre nem move janelas. As regras de login duram 30 segundos. Se você mover uma janela depois, o inventário mostra o novo workspace.
+O comando não abre nem move janelas. As regras de workspace se aplicam sempre que uma janela abre. Se você mover uma janela depois, o inventário mostra o novo workspace.
 
 ## Depois da instalação
 

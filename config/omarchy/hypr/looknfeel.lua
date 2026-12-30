@@ -1,5 +1,3 @@
-local machine = require("hypr.machine")
-
 -- Launcher / polkit / clipboard popups (bar still follows fontconfig monospace).
 hl.env("OMARCHY_MENU_FONT", "Inter")
 
@@ -74,13 +72,11 @@ hl.config({
 
 -- Tearing only applies to windows with immediate = true (CS2 on the desktop).
 -- direct_scanout 2 turns on only for content type "game".
-if machine == "pc" then
-  hl.config({
-    general = {
-      allow_tearing = true,
-    },
-    render = {
-      direct_scanout = 2,
-    },
-  })
-end
+hl.config({
+  general = {
+    allow_tearing = true,
+  },
+  render = {
+    direct_scanout = 2,
+  },
+})

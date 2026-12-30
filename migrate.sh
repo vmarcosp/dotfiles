@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-time layout migration. Delete after all three machines have moved.
+# One-time layout migration. Delete after both machines have moved.
 set -euo pipefail
 cd "$(dirname "$0")"
 exec python3 - "$@" <<'PY'
@@ -97,10 +97,7 @@ DOTFILES="$PWD"
 MODE=--migration
 HOST=$(host_name)
 case "$HOST" in
-    omarchy)
-        OMARCHY_MACHINE=$(tr -d '[:space:]' < "$OMARCHY_MACHINE_FILE")
-        case "$OMARCHY_MACHINE" in pc|macbook) ;; *) exit 1 ;; esac ;;
-    macos) ;;
+    omarchy|macos) ;;
     *) exit 1 ;;
 esac
 printf '%s\0' "$(machine_name)"

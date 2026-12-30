@@ -4,18 +4,12 @@ import os
 from pathlib import Path
 import re
 import subprocess
-import sys
-
-profile = sys.argv[1]
-if profile not in ("pc", "macbook"):
-    sys.exit("Unknown Omarchy profile")
 
 # Read the same table as Hyprland without running any startup commands.
 rules = subprocess.check_output(
-    ["lua", "-E", "-", profile],
+    ["lua", "-E", "-"],
     cwd=Path(__file__).resolve().parents[1] / "config/omarchy",
     input="""
-package.loaded["hypr.machine"] = arg[1]
 for _, app in ipairs(require("hypr.login")) do
   print(app.desktop, app.class, app.workspace)
 end

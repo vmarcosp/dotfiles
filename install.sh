@@ -70,11 +70,7 @@ esac
 . "$DOTFILES/lib/skills.sh"
 log "Dotfiles: $DOTFILES ($HOST)"
 failures=0
-machine="$HOST"
-if [ "$HOST" = omarchy ]; then
-  resolve_omarchy_machine
-  machine="omarchy-$OMARCHY_MACHINE"
-fi
+machine="$(machine_name)"
 
 # Report all drift in check mode. Stop on the first failed write.
 run_config() {
@@ -88,10 +84,6 @@ run_config() {
 if [ "$MODE" != --skills ]; then run_config "$DOTFILES/lib/codex_config.py"; fi
 if [ "$MODE" = --install ] || [ "$MODE" = --links ]; then
   python3 "$DOTFILES/lib/local_env.py" "$MODE"
-  if [ "$HOST" = omarchy ]; then
-    mkdir -p "$(dirname "$OMARCHY_MACHINE_FILE")"
-    printf '%s\n' "$OMARCHY_MACHINE" >"$OMARCHY_MACHINE_FILE"
-  fi
 fi
 
 if [ "$MODE" = --install ]; then
@@ -133,7 +125,7 @@ if [ "$HOST" = omarchy ] && ! command -v rex-rune >/dev/null 2>&1; then
   warn "Rex Rune is not on PATH; install the Rune client on this machine."
 fi
 
-log "Machine=$(machine_name)"
+log "Machine=$machine"
 if command -v td >/dev/null; then
   log "Todoist CLI is installed. Sign in once with: td auth login"
 else

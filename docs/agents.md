@@ -10,7 +10,7 @@ Edite as preferências no arquivo local. Nas próximas execuções, o instalador
 
 ## MCP
 
-Codex, Claude Code e OpenCode usam Context7 e Playwright nas três máquinas. O Playwright abre o Chromium sem janela e usa um perfil temporário. Para usar uma chave do Context7, veja [Credenciais locais](setup.md#credenciais-locais).
+Codex, Claude Code e OpenCode usam Context7 e Playwright nas duas máquinas. O Playwright abre o Chromium sem janela e usa um perfil temporário. Para usar uma chave do Context7, veja [Credenciais locais](setup.md#credenciais-locais).
 
 O [instalador](../lib/mcp.py) lê apenas as definições de Playwright e Context7 do [modelo do Codex](../config/shared/codex/defaults.toml). Ele usa Python 3.11 ou superior para atualizar `~/.claude.json` e `~/.config/opencode/mcp.local.json`. Os arquivos guardam referências às variáveis. As credenciais ficam fora do Git.
 
@@ -22,8 +22,7 @@ O instalador gera `~/.agents/AGENTS.md` para Codex, Claude Code e OpenCode. Ele 
 
 1. [Instruções compartilhadas](../config/shared/agents/AGENTS.md).
 2. [macOS](../config/macos/agents/AGENTS.md) ou [Omarchy](../config/omarchy/agents/AGENTS.md).
-3. No Omarchy, [PC](../config/omarchy/agents/pc/AGENTS.md) ou [MacBook](../config/omarchy/agents/macbook/AGENTS.md).
-4. Contexto privado opcional em `~/.agents/AGENTS.local.md`.
+3. Contexto privado opcional em `~/.agents/AGENTS.local.md`.
 
 Edite os arquivos de origem e rode `./install.sh --skills`. O arquivo gerado inclui o contexto privado. Mantenha os dois fora do Git. Se houver um arquivo local no clone antigo, o instalador salva uma cópia em `~/.local/share/dotfiles/local-backup-*/` e migra o conteúdo. Se as versões divergirem, ele para e preserva ambas.
 
@@ -41,14 +40,12 @@ O instalador reúne as skills em `~/.agents/skills/`. O Claude Code usa a mesma 
 | --- | --- | --- |
 | Todas | [shared](../config/shared/agents/skills) | context7-mcp, deliberate, demo, explain, forge, junji, yokai, review, pr-explainer, humanizer, my-voice, impeccable, scena, scena-self-host, skill-manager, writing-great-skills, rex, todoist-cli |
 | macOS | [macos](../config/macos/agents/skills) | brain, feature-flow, orchestrate, handoff com o Brain |
-| Omarchy | [shared](../config/omarchy/agents/skills/shared) | handoff com o arquivo `handoff.md` na raiz do projeto |
-| PC | [pc](../config/omarchy/agents/skills/pc) | Nenhuma exclusiva |
-| MacBook com Omarchy | [macbook](../config/omarchy/agents/skills/macbook) | Nenhuma exclusiva |
+| PC com Omarchy | [omarchy](../config/omarchy/agents/skills) | handoff com o arquivo `handoff.md` na raiz do projeto |
 | Privadas | `~/.local/share/dotfiles/private-skills/` | Locais, fora do Git |
 
 No PC, a skill `demo` guarda os vídeos em `~/Videos/demo/` e os planos em `~/Videos/demo/plans/`. O Hermes usa a mesma skill. Na mesa de revisão, selecione o MP4 pelo nome.
 
-Use `/explain forge` para criar um vídeo técnico em inglês para o X. Nas três máquinas, a skill salva o MP4, o código da animação e as prévias em `~/Videos/explain/<tema>/<execução>/`.
+Use `/explain forge` para criar um vídeo técnico em inglês para o X. Nas duas máquinas, a skill salva o MP4, o código da animação e as prévias em `~/Videos/explain/<tema>/<execução>/`.
 
 O instalador inclui `terminal-browser` quando encontra a skill em `~/.local/share/terminal-browser/app/skills/default/terminal-browser`.
 

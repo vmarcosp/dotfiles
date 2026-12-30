@@ -19,9 +19,3 @@ OMARCHY_AUR_PACKAGES=(
   google-chrome todoist-appimage
   bazarr prowlarr-bin radarr-bin sonarr-bin sunshine-bin
 )
-
-case "${OMARCHY_MACHINE:?select the Omarchy profile first}" in
-  pc) ;;
-  macbook) OMARCHY_PACKAGES+=(obs-studio retroarch tmux) ;;
-  *) return 1 ;;
-esac

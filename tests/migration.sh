@@ -4,22 +4,19 @@ cd "$(dirname "$0")/.."
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
-unset CODEX_HOME OMARCHY_MACHINE MISE_CONFIG_DIR XDG_CONFIG_HOME XDG_STATE_HOME
+unset CODEX_HOME MISE_CONFIG_DIR XDG_CONFIG_HOME XDG_STATE_HOME
 mkdir "$tmp/bin"
 printf '%s\n' '#!/bin/sh' 'echo "$TEST_OS"' >"$tmp/bin/uname"
 touch "$tmp/bin/omarchy"
 chmod +x "$tmp/bin/"*
 export PATH="$tmp/bin:$PATH"
-for profile in macos pc macbook; do (
+for profile in macos pc; do (
   export HOME="$tmp/home $profile" TEST_OS=Linux
   mkdir -p "$HOME/repo/shared/agents" "$HOME/.config"
   cp -R install.sh cleanup.sh migrate.sh lib config games "$HOME/repo/"
   cd "$HOME/repo"
   if [ "$profile" = macos ]; then
     export TEST_OS=Darwin
-  else
-    mkdir -p "$HOME/.config/omarchy"
-    echo "$profile" > "$HOME/.config/omarchy/machine"
   fi
   git init -q
   mkdir .koi
@@ -53,16 +50,14 @@ for profile in macos pc macbook; do (
   ./migrate.sh >/dev/null
   ./install.sh --check >/dev/null
   if [ "$profile" = pc ]; then
-    for device in pc macbook; do
-      dir="config/omarchy/agents/skills/$device/only-$device"
-      mkdir -p "$dir"
-      touch "$dir/SKILL.md"
-    done
+    dir=config/omarchy/agents/skills/only-pc
+    mkdir -p "$dir"
+    touch "$dir/SKILL.md"
     ./install.sh --skills >/dev/null
     [ -f "$HOME/.agents/skills/only-pc/SKILL.md" ]
-    OMARCHY_MACHINE=macbook ./install.sh --links >/dev/null
+    rm "$dir/SKILL.md"
+    ./install.sh --skills >/dev/null
     [ ! -L "$HOME/.agents/skills/only-pc" ]
-    [ -f "$HOME/.agents/skills/only-macbook/SKILL.md" ]
     ./install.sh --check >/dev/null
   fi
   host=omarchy
