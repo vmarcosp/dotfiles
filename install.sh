@@ -12,6 +12,7 @@ Usage: ./install.sh [option]
   (no option)      Install packages and apply this checkout
   --update         Fast-forward the current branch and run the new installer
   --links          Apply links and local configuration without packages
+  --yugen          Install or update the pinned Yugen themes
   --skills         Rebuild agent instructions and skill links
   --secrets        Set up local credentials and open the editor
   --mcp            Add missing MCP servers
@@ -41,6 +42,7 @@ esac
 
 # Handle standalone commands before loading any package or desktop code.
 case "$MODE" in
+  --yugen) exec python3 "$DOTFILES/lib/yugen.py" "$HOST" ;;
   --check-secrets) exec python3 "$DOTFILES/lib/local_env.py" "$MODE" ;;
   --secrets)
     python3 "$DOTFILES/lib/local_env.py" "$MODE"
@@ -109,6 +111,7 @@ if [ "$MODE" != --install ]; then
 fi
 
 install_development_tools
+python3 "$DOTFILES/lib/yugen.py" "$HOST" || install_failure "Yugen setup incomplete. Retry ./install.sh --yugen."
 log "Installing Neovim plugins and parsers"
 DOTFILES_NVIM_SETUP=1 nvim --headless -i NONE \
   +'lua if vim.v.errmsg ~= "" or not vim.g.dotfiles_parsers_ready then vim.cmd("cquit") end' +qa ||

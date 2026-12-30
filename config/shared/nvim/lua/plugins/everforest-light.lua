@@ -40,7 +40,7 @@ local function watch()
 	local current = platform.macos_theme()
 	local handle = uv.new_fs_event()
 	-- Watch the directory to catch atomic replacements.
-	uv.fs_event_start(handle, dir, {}, vim.schedule_wrap(function(err)
+	local function refresh(err)
 		local name = platform.macos_theme()
 		if err or name == current then
 			return
@@ -48,7 +48,11 @@ local function watch()
 		current = name
 		activate(name)
 		vim.cmd("redraw!")
-	end))
+	end
+	uv.fs_event_start(handle, dir, {}, vim.schedule_wrap(refresh))
+	vim.api.nvim_create_autocmd("FocusGained", { callback = function()
+		refresh()
+	end })
 end
 
 return {

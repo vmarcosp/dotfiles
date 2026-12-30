@@ -27,9 +27,22 @@ No Telescope, digite para filtrar, pressione Enter para abrir e Esc para voltar.
 
 O Surround edita pares de delimitadores. Por exemplo, `ysiw"` coloca a palavra atual entre aspas e `ds"` remove as aspas.
 
+## Yugen
+
+O `./install.sh` instala o [Yugen](https://github.com/bettervim/yugen.nvim). Para atualizar só o tema, altere o [commit fixado](../config/shared/nvim/yugen-revision) e rode `./install.sh --yugen`. O Lazy e os terminais usam a mesma revisão. O `--links` mantém a instalação offline.
+
+No PC, a primeira instalação ativa Yugen Light com a pintura Still Water. Se Yugen Dark já estiver ativo, o instalador mantém essa escolha. Depois disso, as atualizações preservam o tema selecionado, inclusive de outras famílias.
+
+- Para trocar de tema no Omarchy e no Neovim, rode `omarchy theme set yugen-dark` ou `omarchy theme set yugen-light`.
+- O Rune acompanha a aparência clara ou escura do sistema. O terminal segue a interface do Rune.
+- No Mac, o Neovim consulta a aparência do sistema ao abrir e ao recuperar o foco. Para fixar um tema, grave `yugen-light`, `yugen-dark` ou `everforest-light` em `${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/theme`. Use `yugen` para voltar ao modo automático.
+- Se o Ghostty já tiver configuração própria, o instalador preserva o arquivo. No Mac, use `theme = light:Yugen Light,dark:Yugen Dark`. No PC, use `config-file = ?"~/.local/state/omarchy/current/theme/ghostty.conf"`.
+
+Para testar só no editor, use `:colorscheme yugen-light` ou `:colorscheme yugen-dark`. O comando `:colorscheme yugen` carrega o padrão escuro do plugin.
+
 ## Como funciona
 
-O [init.lua](../config/shared/nvim/init.lua) carrega as opções, os atalhos e o tema. No Omarchy, o editor acompanha o tema do sistema. No macOS, usa Yugen por padrão e respeita a preferência anterior por Everforest claro.
+O [init.lua](../config/shared/nvim/init.lua) carrega as opções, os atalhos e o tema.
 
 O lazy.nvim carrega Telescope e nvim-tree no primeiro uso. Gitsigns, Surround e Tree-sitter entram ao abrir um arquivo. O Gitsigns mostra mudanças na margem. O Tree-sitter pula arquivos acima de 1 MiB.
 

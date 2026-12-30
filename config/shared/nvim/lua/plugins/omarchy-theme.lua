@@ -50,6 +50,13 @@ end
 
 local function load_current_theme()
 	local path = platform.omarchy_theme_lua()
+	-- Omarchy generates an Aether spec even for native Yugen ports.
+	local current = vim.fn.fnamemodify(path, ":h:h")
+	local ok, lines = pcall(vim.fn.readfile, current .. "/theme.name", "", 1)
+	local name = ok and lines[1]
+	if name == "yugen-light" or name == "yugen-dark" then
+		return name, nil
+	end
 	local ok, theme_spec = pcall(dofile, path)
 	if not ok or type(theme_spec) ~= "table" then
 		return nil, nil
@@ -78,7 +85,7 @@ table.insert(specs, {
 	lazy = false,
 	priority = 900,
 	config = function()
-		apply_colorscheme(colorscheme)
+		apply_colorscheme(colorscheme or "yugen-light")
 
 		local uv = vim.uv or vim.loop
 		local watch_dir = vim.fn.expand("~/.local/state/omarchy/current")
@@ -95,6 +102,10 @@ table.insert(specs, {
 				return
 			end
 			colorscheme = new_colorscheme
+			if colorscheme == "yugen-light" or colorscheme == "yugen-dark" then
+				apply_colorscheme(colorscheme)
+				return
+			end
 
 			vim.cmd("highlight clear")
 			if vim.fn.exists("syntax_on") == 1 then
@@ -124,11 +135,13 @@ table.insert(specs, {
 			end
 
 			vim.defer_fn(function()
-				apply_colorscheme(new_colorscheme)
+				apply_colorscheme(colorscheme)
 				vim.cmd("redraw!")
 			end, 5)
 		end
 
+		-- The desktop replaces theme/ before writing theme.name.
+		local timer = uv.new_timer()
 		local handle = uv.new_fs_event()
 		uv.fs_event_start(
 			handle,
@@ -138,10 +151,10 @@ table.insert(specs, {
 				if err then
 					return
 				end
-				if filename and not filename:match("neovim%.lua") and filename ~= "theme" then
+				if filename and filename ~= "theme.name" and filename ~= "theme" and filename ~= "neovim.lua" then
 					return
 				end
-				reload()
+				timer:start(40, 0, vim.schedule_wrap(reload))
 			end)
 		)
 	end,

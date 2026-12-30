@@ -13,9 +13,6 @@ end)
 vim.o.smartcase = true
 vim.o.undofile = true
 vim.o.termguicolors = true
-if not require("config.platform").is_omarchy() then
-	vim.o.background = "dark"
-end
 vim.o.cursorline = true
 vim.o.syntax = "on"
 vim.o.wrap = true
