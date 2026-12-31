@@ -10,11 +10,13 @@ printf '%s\n' '#!/bin/sh' 'echo "$TEST_OS"' >"$tmp/bin/uname"
 touch "$tmp/bin/omarchy"
 chmod +x "$tmp/bin/"*
 export PATH="$tmp/bin:$PATH"
+. tests/scena-fixture.sh
 for profile in macos pc; do (
   export HOME="$tmp/home $profile" TEST_OS=Linux
   mkdir -p "$HOME/repo/shared/agents" "$HOME/.config"
   cp -R install.sh cleanup.sh migrate.sh lib config games "$HOME/repo/"
   cd "$HOME/repo"
+  prepare_scena_fixture "$tmp/scena-$profile"
   if [ "$profile" = macos ]; then
     export TEST_OS=Darwin
   fi
@@ -34,7 +36,11 @@ for profile in macos pc; do (
   if ./migrate.sh >/dev/null 2>&1; then exit 1; fi
   [ "$(cat "$HOME/.gitconfig")" = original ]
   rm "$HOME/.gitconfig"
+  view="$HOME/.local/share/dotfiles/agents/skills"
+  mkdir -p "$view"
+  ln -s "$PWD/config/shared/agents/skills/scena-self-host" "$view/scena-self-host"
   ./migrate.sh --dry-run >/dev/null
+  [ ! -e "$HOME/.local/share/dotfiles/scena-skills" ]
   [ ! -e "$HOME/.local/state" ] && [ ! -e .koi/test ] || exit 1
   ./migrate.sh >/dev/null
   [ "$(cat .koi/test)" = draft ]
@@ -47,6 +53,7 @@ for profile in macos pc; do (
   [ -e "$HOME/.agents/AGENTS.md" ]
   [ -e "$HOME/.agents/skills/forge/SKILL.md" ]
   [ ! -L "$HOME/.gitconfig" ]
+  [ ! -L config/shared/agents/skills/scena-self-host ]
   ./migrate.sh >/dev/null
   ./install.sh --check >/dev/null
   if [ "$profile" = pc ]; then
