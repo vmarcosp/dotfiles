@@ -72,7 +72,8 @@ def restore(rows):
             raise SystemExit(f"Link changed since migration: {dest}")
         pending.append((path, old, new))
     for path, old, new in pending:
-        if old:
+        # Bridging the old in-repo skill would recreate a duplicate source.
+        if old and path != view / "skills/scena-self-host":
             source = Path(new)
             if source in (view, view / "skills", view / "AGENTS.md"):
                 source = shared / source.relative_to(view)
@@ -118,7 +119,8 @@ for src, dest in zip(pairs[::2], pairs[1::2]):
         continue
     seen.add(path)
     generated = Path(src) in (view, view / "skills", view / "AGENTS.md")
-    if not generated and not Path(src).exists():
+    external = path == view / "skills/scena-self-host"
+    if not generated and not external and not Path(src).exists():
         raise SystemExit(f"Missing source: {src}")
     old = target(path)
     if old == src:
@@ -126,6 +128,8 @@ for src, dest in zip(pairs[::2], pairs[1::2]):
     legacy = src.replace(str(root / "config") + "/", str(root) + "/", 1)
     legacy = legacy.replace(str(root / "games/cs2") + "/", str(root / "cs") + "/", 1)
     allowed = [legacy]
+    if external:
+        allowed.extend(str(base / "skills/scena-self-host") for base in (shared, root / "shared/agents"))
     if Path(src) in (view, view / "skills", view / "AGENTS.md"):
         suffix = Path(src).relative_to(view)
         allowed.extend(str(base / suffix) for base in (shared, root / "shared/agents"))
@@ -215,6 +219,7 @@ try:
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src, dst, follow_symlinks=False)
     subprocess.run(["python3", "lib/codex_config.py", "--links"], check=True)
+    subprocess.run(["python3", "lib/scena_skill.py", "--links"], check=True, stdout=subprocess.DEVNULL)
     subprocess.run(["python3", "lib/agents.py", machine, "--links"], check=True)
     for dest, old, new in rows:
         swap(Path(dest), old, new)
