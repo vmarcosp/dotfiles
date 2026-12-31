@@ -1,6 +1,6 @@
 ---
 name: scena-self-host
-description: Set up, diagnose, upgrade, or recover a private or authenticated Scena server with Compose, Portainer, or Fly.io and a separate preview origin.
+description: Create an instance theme, set up, diagnose, upgrade, or recover a private or authenticated Scena server with Compose, Portainer, or Fly.io and a separate preview origin.
 ---
 
 # Run a Scena instance
@@ -8,6 +8,36 @@ description: Set up, diagnose, upgrade, or recover a private or authenticated Sc
 Use the installed CLI as the source of truth. Run `scena --version` and
 `scena hosted setup --help`. If setup is missing, install the current CLI with the [installer](https://github.com/vmarcosp/scena#install). For other platforms, use the
 [deployment guides](https://github.com/vmarcosp/scena/blob/main/docs/misc/howto-self-host.md).
+
+## theme
+
+Use `scena-self-host theme` to turn brand inputs into a single deployable
+`theme.css`. This is a skill verb. Do not invoke it as a CLI command.
+
+1. Inspect the target release, access mode and existing deployment. Check
+   support for `SCENA_THEME_FILE`. Preserve existing overrides. Use the matching
+   hosting archive's `deploy/theme/orbit.css` and
+   [contract](https://github.com/hypo-labs/scena/blob/main/docs/misc/howto-self-host.md#brand-a-hosted-instance).
+2. Collect the approved name, square symbol, horizontal logo, dark variants,
+   fonts, palette, button states, shape and elevation from supplied files or
+   brand guidelines. Ask only for missing decisions. Identify inferred values.
+   Use licensed fonts with system fallbacks. Never import untrusted CSS.
+3. Write UTF-8 CSS under 1 MiB. Start with `/* name: Example */` and optional
+   `icon`, `logo`, `icon-dark`, `logo-dark` comments, one per line with inline
+   base64 PNG data URLs. Check image decoding. Remove all sample names and
+   artwork. Map light and dark values with `light-dark()` on `:root`. Cover
+   type, borders, shadows, focus, hover, pressed, selected, disabled and errors.
+4. Test on a disposable matching server. Set `SCENA_THEME_FILE` to the absolute
+   path or mount the file read-only with `compose.theme.yaml`. Check startup,
+   health, stylesheet, browser errors, computed styles, tab title and icons.
+   Exercise sign-in, Home, administration, review, canvas, embeds, menus,
+   dialogs and public sharing in both modes on desktop and touch. Check text
+   contrast (4.5:1), keyboard focus, long names and unchanged artifact content.
+   Restart without the theme and confirm the default UI returns.
+5. Return the file, deployment diff, screenshots, checks and untested paths.
+   Apply to a live service only within the authorized scope. Preserve its
+   storage, URLs and access settings. Recreate the service after changes.
+   Keep the previous file and deployment definition for rollback.
 
 ## Inspect first
 
