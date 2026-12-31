@@ -4,6 +4,9 @@ import { execFile } from 'node:child_process'
 import { once } from 'node:events'
 import {
   mkdtempSync,
+  readdirSync,
+  readFileSync,
+  statSync,
   mkdirSync,
   writeFileSync,
   existsSync,
@@ -36,6 +39,9 @@ const style = `<meta charset=utf-8><style>
 </style>`
 
 function fixture(path) {
+  if (path === '/startup')
+    return `<button hidden onclick="this.textContent='Saved'">Save</button>
+      <script>setTimeout(() => document.querySelector('button').hidden = false, 1200)</script>`
   if (path === '/slow-link')
     return `<a href="/slow" onclick="event.preventDefault();fetch('/network').then(()=>location.href='/slow')">Go slow</a>`
   if (path === '/slow')
@@ -185,13 +191,14 @@ const canvas = {
   ],
 }
 
-async function run(data, path) {
+async function run(data, path, ...options) {
   writeFileSync(plan, JSON.stringify(data))
-  const args = path ? [plan, path] : ['--rehearse', plan]
+  const args = path ? [plan, path] : ['--rehearse', plan, ...options]
   const env = path
     ? process.env
     : { ...process.env, PATH: temp + ':' + process.env.PATH }
-  const { stdout } = await exec(record, args, { env, timeout: 80000 })
+  const { stdout, stderr } = await exec(record, args, { env, timeout: 80000 })
+  for (const value of [message, 'private-preference']) assert(!(stdout + stderr).includes(value))
   console.log(stdout.trim())
   return stdout
 }
@@ -205,6 +212,35 @@ try {
       { mode: 0o755 },
     )
   }
+  const startup = {
+    url: url + '/startup',
+    ready: 'button',
+    steps: [{ seconds: 0.1, target: 'button', click: true, expect: 'text=Saved' }],
+  }
+  await run(startup)
+  await run({ ...startup, clock: false })
+  await assert.rejects(run({ ...startup, ready: true }), /nonempty ready/)
+  await assert.rejects(run({ ...startup, ready: '#missing' }), /Timed out waiting for ready/)
+  const shots = join(temp, 'screenshots')
+  const preview = { ...comments, preferences: { theme: 'blue', sample: 'private-preference' } }
+  await run(preview, null, '--screenshots', shots)
+  assert.equal(statSync(shots).mode & 0o777, 0o700)
+  assert.deepEqual(readdirSync(shots).sort(), ['001.png', '002.png', '003.png', '004.png', '005.png', '006.png'])
+  for (const name of readdirSync(shots)) {
+    const file = join(shots, name)
+    assert.equal(statSync(file).mode & 0o777, 0o600)
+    assert.equal(readFileSync(file).readUInt32BE(), 0x89504e47)
+  }
+  await assert.rejects(run(preview, null, '--screenshots', shots), /EEXIST/)
+  const partial = join(temp, 'partial')
+  await assert.rejects(
+    run({ ...preview, steps: [...preview.steps.slice(0, 3),
+      { seconds: 1, type: message, expect: 'text=' + message + ' private-preference' },
+    ] }, null, '--screenshots', partial),
+    error => /TimeoutError/.test(error.stderr) && !error.stderr.includes(message) &&
+      !error.stderr.includes('private-preference'),
+  )
+  assert.equal(readdirSync(partial).length, 3)
   for (const [name, data, frames] of [
     ['comments', comments, 132],
     ['canvas', canvas, 96],

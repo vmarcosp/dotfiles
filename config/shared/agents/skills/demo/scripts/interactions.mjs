@@ -136,7 +136,7 @@ export async function checkHit(page, step, target, pose) {
           style.rotate !== 'none' ||
           Number(style.zoom) !== 1
         )
-          throw Error('Unsupported iframe transform or zoom')
+          return { unsupported: true }
       }
       const rect = frame.getBoundingClientRect()
       const style = getComputedStyle(frame)
@@ -145,6 +145,7 @@ export async function checkHit(page, step, target, pose) {
         y: y - rect.top - frame.clientTop - parseFloat(style.paddingTop),
       }
     }, pose)
+    if (point?.unsupported) throw Error('Unsupported iframe transform or zoom')
   }
   if (
     !point ||

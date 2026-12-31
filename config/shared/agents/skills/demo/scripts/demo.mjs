@@ -1,7 +1,8 @@
 import { chromium } from 'playwright'
 import { spawn, execFileSync } from 'node:child_process'
 import { once } from 'node:events'
-import { readFileSync, existsSync } from 'node:fs'
+import { join } from 'node:path'
+import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import {
   validate,
   seed,
@@ -12,29 +13,47 @@ import {
   typer,
 } from './interactions.mjs'
 
-const [, , first, second] = process.argv
+const [, , first, second, flag, screenshots] = process.argv
 const rehearse = first === '--rehearse'
 const plan = rehearse ? second : first
 const output = rehearse ? undefined : second
-if (process.argv.length !== 4 || !plan || (!rehearse && !output?.endsWith('.mp4')))
-  throw Error('Usage: record plan.json output.mp4 | record --rehearse plan.json')
+const extra = process.argv.length !== 4
+if (
+  !plan ||
+  (!rehearse && (!output?.endsWith('.mp4') || extra)) ||
+  (rehearse && extra && (process.argv.length !== 6 || flag !== '--screenshots' || !screenshots))
+)
+  throw Error('Usage: record plan.json output.mp4 | record --rehearse plan.json [--screenshots NEW_DIRECTORY]')
 if (!rehearse && existsSync(output)) throw Error('Choose a new output path')
+function readPlan() {
+  const data = readFileSync(plan, 'utf8')
+  try {
+    return JSON.parse(data)
+  } catch {
+    // SyntaxError can include an excerpt of the plan.
+    throw Error('Invalid plan JSON')
+  }
+}
 const {
   url,
+  ready,
   steps,
   fps = 60,
   clock = true,
   preferences = {},
   sessionStorage = {},
-} = JSON.parse(readFileSync(plan, 'utf8'))
+} = readPlan()
 if (
   !/^https?:$/.test(new URL(url).protocol) ||
   ![30, 60].includes(fps) ||
   !Array.isArray(steps) || !steps.length
 )
   throw Error('Expected HTTP(S) URL, 30 or 60 fps and at least one step')
+if (ready !== undefined && (typeof ready !== 'string' || !ready.trim()))
+  throw Error('Expected a nonempty ready selector')
 const settings = { preferences, sessionStorage }
 validate(steps, fps, settings)
+if (screenshots) mkdirSync(screenshots, { mode: 0o700 })
 const { render } = rehearse ? {} : await import('./frame.mjs')
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM,
@@ -96,7 +115,23 @@ try {
     await seed(page, url, settings)
   if (steps.some((step) => step.drag)) await installDragGuard(page)
   await page.goto(url)
-  await settle()
+  if (ready) {
+    const target = page.locator(ready)
+    const deadline = performance.now() + 10000
+    // Playwright polls in real time. Keep page timers moving between checks.
+    for (let elapsed = 0; ; elapsed += 100) {
+      try {
+        await target.waitFor({ state: 'visible', timeout: clock ? 50 : 10000 })
+        break
+      } catch (error) {
+        if (error.name !== 'TimeoutError') throw Error('Invalid ready selector')
+        if (!clock || elapsed >= 10000 || performance.now() >= deadline)
+          throw Error('Timed out waiting for ready selector')
+        await page.clock.runFor(100)
+      }
+    }
+    await page.evaluate(() => document.fonts.ready)
+  } else await settle()
   let pose = { x: 800, y: 440, cx: 800, cy: 440, z: 1 }
   const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n))
   for (const step of steps) {
@@ -116,11 +151,11 @@ try {
     if (target) {
       const box = await target.boundingBox({ timeout: 5000 })
       if (!box || !(await target.isVisible()))
-        throw Error('Hidden target: ' + step.target)
+        throw Error('Hidden target')
       const x = box.x + box.width / 2,
         y = box.y + box.height / 2 + start - end
       if (x < 0 || x >= 1600 || y < 0 || y >= 880)
-        throw Error('Scroll to ' + step.target + ' first')
+        throw Error('Scroll to the target first')
       next.x = x
       next.y = y
       if (step.zoom) {
@@ -200,9 +235,17 @@ try {
       const root = frame ? page.frameLocator(frame) : page
       await root.locator(selector).waitFor({ state, timeout: 5000 })
     }
+    if (screenshots) {
+      const path = join(screenshots, String(index).padStart(3, '0') + '.png')
+      writeFileSync(path, await page.screenshot(), { mode: 0o600, flag: 'wx' })
+    }
   }
 } catch (error) {
-  if (index) throw Error('Step ' + index + ' failed', { cause: error })
+  // Playwright call logs can contain selectors, DOM excerpts and input values.
+  if (index) {
+    const detail = error.message.split(':')[0].split('\n')[0]
+    throw Error('Step ' + index + ' failed (' + error.name + '): ' + detail)
+  }
   throw error
 } finally {
   if (ff) ff.stdin.end()

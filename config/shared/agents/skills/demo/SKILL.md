@@ -44,6 +44,14 @@ Adapt selectors and timings to the inspected page. A step interpolates from the 
 - Default output is H.264 MP4, 1920×1080 at 60 fps. Capture steps the browser clock per frame, so rendering can take longer than playback. Native media and CSS animations may run at a different cadence. Use `"clock": false` for sites incompatible with controlled time. Review timing again. Use 30 fps if necessary and report why. Never duplicate a 30 fps recording to claim 60 fps.
 - Requires Node.js, npm, FFmpeg with libx264 and ffprobe. The launcher caches pinned dependencies outside the checkout. It uses CHROMIUM if set, system chromium if available, or downloads Playwright Chromium.
 
+## Startup and rehearsal
+
+Set a top-level `"ready": "main[data-loaded]"` to wait for a unique visible selector on the main page before the first frame. Pick a control that appears once the app can accept input. The recorder advances the controlled clock in 100 ms increments while waiting. It stops after 10 seconds of real or virtual time. With `"clock": false`, only real time applies. Without `ready`, the recorder keeps its 600 ms startup delay. Both paths wait for fonts.
+
+For optional visual checks, run `"$SKILL_DIR/scripts/record" --rehearse plan.json --screenshots NEW_DIRECTORY`. Use a fresh directory name under an existing trusted parent. The recorder creates a private directory and saves viewport PNGs (`001.png`, `002.png`, …) after each step passes its checks. A failed step leaves earlier images in place. Rehearsal skips video encoding in both modes.
+
+Screenshots may expose user data, including typed text and preferences visible on the page. Use disposable data, keep the images private and delete them after review.
+
 ## Interactive scenes
 
 Use string maps for public UI settings. The recorder seeds `preferences` in localStorage and `sessionStorage` in sessionStorage before page scripts run. It seeds only top-level documents on the plan URL's origin, including reloads. Same-origin frames can read shared storage. Keep secrets, authentication data, private profiles and executable code out of plans.
