@@ -11,8 +11,9 @@ For proof of work, tests, QA, before/after evidence or PR recordings, leave this
 
 1. **Choose the story.** Use the supplied URL and one audience benefit. Inspect the live site in an isolated Chromium context at 1600×880. Identify the opening, 2–4 moments and final result. Confirm unique visible selectors, destination URLs and scroll positions. Keep private profiles, credentials and unrelated tabs out of the take. Use safe demo data and reversible interactions.
 2. **Plan motion.** Write a JSON plan outside the repository using the format below. Default to 15–25 seconds, silent. Hold the loaded opening for 1–2 seconds. Allow 2–4 seconds per viewport of scroll, 0.8–1.5 seconds for each zoom, and 2–3 seconds to read the result. Keep the headline and controls in frame. Return wide before changing sections. End on the product benefit.
-3. **Render.** Resolve this skill's directory as SKILL_DIR. Run `"$SKILL_DIR/scripts/record" plan.json output.mp4` with a fresh output path. On Marcos's Omarchy PC, use `~/Videos/demo/<slug>-<timestamp>.mp4` for manual and queued recordings. Save the matching plan under `~/Videos/demo/plans/`. Create both directories if missing. Honor an explicit output path. Elsewhere, default to the user's video folder. The bundled compositor uses a warm neutral background, restrained shadow, minimal window with hostname, eased scrolling, cursor and click feedback. Preserve this look unless asked to change it.
-4. **Review.** Require a successful frame count check. Extract and inspect the opening, each focus, scroll midpoint, click destination and ending with FFmpeg. Check movement in consecutive frames. Fix clipped text, loading states, misplaced cursors, unintended jumps or blank frames and render again. Deliver the local MP4 link, duration, resolution, actual frame rate and any limitations. Keep the plan for reuse.
+3. **Rehearse.** Resolve this skill's directory as SKILL_DIR. Run `"$SKILL_DIR/scripts/record" --rehearse plan.json`. Check the step and frame totals. This runs the same browser actions and clock without screenshots, rendering or encoding. It makes real changes. Reset demo data before recording.
+4. **Render.** Run `"$SKILL_DIR/scripts/record" plan.json output.mp4` with a fresh output path. On Marcos's Omarchy PC, use `~/Videos/demo/<slug>-<timestamp>.mp4` for manual and queued recordings. Save the matching plan under `~/Videos/demo/plans/`. Create both directories if missing. Honor an explicit output path. Elsewhere, default to the user's video folder. The bundled compositor uses a warm neutral background, restrained shadow, minimal window with hostname, eased scrolling, cursor and click feedback. Preserve this look unless asked to change it.
+5. **Review.** Require a successful frame count check. Extract and inspect the opening, each focus, scroll midpoint, click destination and ending with FFmpeg. Check movement in consecutive frames. Fix clipped text, loading states, misplaced cursors, unintended jumps or blank frames and render again. Deliver the local MP4 link, duration, resolution, actual frame rate and any limitations. Keep the plan for reuse.
    - In chat, `MEDIA:<absolute mp4 path>` arrives as an inline playable video. When he asks for the video "pra download"/as a file, send it as a document via `hermes send` with `[[as_document]]` (see the hermes-agent skill's media-delivery reference).
 
 ## Plan format
@@ -42,3 +43,41 @@ Adapt selectors and timings to the inspected page. A step interpolates from the 
 - `target` is a unique Playwright selector. It moves the cursor to the element center. Optional `zoom` fits the element up to 1.7×. `wide` resets the camera. `click` acts at the end of the step. Use `expectURL` for same-tab navigation.
 - Default output is H.264 MP4, 1920×1080 at 60 fps. Capture steps the browser clock per frame, so rendering can take longer than playback. Native media and CSS animations may run at a different cadence. Use `"clock": false` for sites incompatible with controlled time. Review timing again. Use 30 fps if necessary and report why. Never duplicate a 30 fps recording to claim 60 fps.
 - Requires Node.js, npm, FFmpeg with libx264 and ffprobe. The launcher caches pinned dependencies outside the checkout. It uses CHROMIUM if set, system chromium if available, or downloads Playwright Chromium.
+
+## Interactive scenes
+
+Use string maps for public UI settings. The recorder seeds `preferences` in localStorage and `sessionStorage` in sessionStorage before page scripts run. It seeds only top-level documents on the plan URL's origin, including reloads. Same-origin frames can read shared storage. Keep secrets, authentication data, private profiles and executable code out of plans.
+
+For a comment flow, click the embedded control, focus the editor, then type and submit.
+
+```json
+{
+  "url": "https://example.org/review",
+  "preferences": {"theme": "blue"},
+  "sessionStorage": {"mode": "review"},
+  "steps": [
+    {"seconds": 1, "frame": "iframe", "target": "button", "click": true, "expect": "textarea"},
+    {"seconds": 0.8, "target": "textarea", "click": true},
+    {"seconds": 2, "type": "Ship it, José!", "press": "Control+Enter", "expect": "text=Comment posted"},
+    {"seconds": 1, "press": "Escape", "expect": {"selector": "textarea", "state": "hidden"}},
+    {"seconds": 2}
+  ]
+}
+```
+
+- `frame` selects one iframe in the main page. Clicks check the actual pointer position in both documents. Use unscaled, unrotated frames. A covered or moved target stops the take.
+- `type` inserts Unicode text into the focused editor over the step's frames. It preserves grapheme clusters. Use `press` for a Playwright key or shortcut at the end of the step. Text insertion fires input events without individual keydown events.
+- `expect` waits up to five seconds after a step. A string requires a visible selector on the main page, even after a frame click. Use `{"frame":"iframe","selector":".saved","state":"visible"}` to check inside a frame. States are `visible` (default), `hidden`, `attached` and `detached`. Use `expectURL` for the main page URL. Add a timed hold for delayed UI changes under the controlled clock.
+
+For a canvas, measure `[x,y]` in the main 1600×880 viewport's CSS pixels. Rehearse the route and check the result. Keep scrolling and selector clicks separate.
+
+```json
+[
+  {"seconds": 0.6, "point": [440,470]},
+  {"seconds": 0.8, "point": [800,580], "drag": true},
+  {"seconds": 0.8, "drag": {"from": [800,580], "to": [1160,470]}, "expect": "text=Route complete"},
+  {"seconds": 2}
+]
+```
+
+A point moves the cursor. `drag: true` holds the left button from the previous point to this one. Explicit `from` and `to` start immediately at `from`. Approach that point first for continuous motion. Both forms release at the destination. Clicks always require a selector.
