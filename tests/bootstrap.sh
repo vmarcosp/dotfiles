@@ -6,9 +6,7 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/bin" "$tmp/repo"
 cp -R install.sh lib config games "$tmp/repo/"
-. tests/scena-fixture.sh
 cd "$tmp/repo"
-prepare_scena_fixture "$tmp/scena"
 rm -f config/shared/agents/AGENTS.local.md
 printf '%s\n' '#!/bin/sh' 'echo "$TEST_OS"' >"$tmp/bin/uname"
 printf '%s\n' '#!/bin/sh' 'exit 99' >"$tmp/bin/omarchy"
@@ -39,9 +37,7 @@ for profile in macos pc; do
   grep -Fq "$HOME/.config/nvim" "$tmp/check"
   grep -Fq "$HOME/.local/share/dotfiles/agents/AGENTS.md" "$tmp/check"
   [ ! -e "$HOME/.codex" ]
-  [ ! -e "$HOME/.local/share/dotfiles/scena-skills" ]
   run --links
-  grep -qx first "$HOME/.agents/skills/scena-self-host/SKILL.md"
   codex="$HOME/.codex/config.toml"
   [ -f "$codex" ] && [ ! -L "$codex" ] || exit 1
   cmp config/shared/codex/defaults.toml "$codex"

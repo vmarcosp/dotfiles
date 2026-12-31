@@ -38,8 +38,7 @@ O instalador reúne as skills em `~/.agents/skills/`. O Claude Code usa a mesma 
 
 | Escopo | Diretório | Skills |
 | --- | --- | --- |
-| Todas | [shared](../config/shared/agents/skills) | context7-mcp, deliberate, demo, explain, forge, junji, yokai, review, pr-explainer, humanizer, my-voice, impeccable, scena, skill-manager, writing-great-skills, rex, todoist-cli |
-| Todas | [Scena](https://github.com/hypo-labs/scena/tree/main/.agents/skills/scena-self-host) | scena-self-host |
+| Todas | [shared](../config/shared/agents/skills) | context7-mcp, deliberate, demo, explain, forge, junji, yokai, review, pr-explainer, humanizer, my-voice, impeccable, scena, scena-self-host, skill-manager, writing-great-skills, rex, todoist-cli |
 | macOS | [macos](../config/macos/agents/skills) | brain, feature-flow, orchestrate, handoff com o Brain |
 | PC com Omarchy | [omarchy](../config/omarchy/agents/skills) | handoff com o arquivo `handoff.md` na raiz do projeto |
 | Privadas | `~/.local/share/dotfiles/private-skills/` | Locais, fora do Git |
@@ -53,21 +52,3 @@ O instalador inclui `terminal-browser` quando encontra a skill em `~/.local/shar
 Ao criar uma skill, o `/skill-manager` pergunta onde ela deve funcionar e usa `writing-great-skills` para escrever as instruções. Duas versões podem compartilhar o nome quando rodam em sistemas diferentes, como o `/handoff`. Se duas versões se aplicarem à mesma máquina, o instalador avisa e interrompe a montagem.
 
 Rode `./install.sh --skills` para atualizar os links dos agentes e `./install.sh --check` para conferir todos os links. Abra uma nova sessão do agente para carregar a lista atualizada.
-
-### Atualizar `scena-self-host`
-
-O Scena mantém a skill em `.agents/skills/scena-self-host`. O caminho `skills/scena-self-host` aponta para a mesma pasta. Faça as alterações no Scena, inclusive as do verbo `theme`.
-
-O Dotfiles fixa o commit e o hash da pasta em [`.skill-lock.json`](../config/shared/agents/.skill-lock.json). Na primeira instalação de cada revisão, `./install.sh --skills` usa Git para baixar a skill em `~/.local/share/dotfiles/scena-skills/<commit>/`. O bootstrap completo e `--links` fazem o mesmo. As próximas execuções verificam o cache local. Se a busca falhar, o instalador preserva o link anterior.
-
-Depois do merge no Scena, confira se a revisão publicada em `main` contém a mudança. Na raiz do Dotfiles, fixe essa revisão e confira o diff antes de atualizar os links.
-
-```sh
-SCENA_COMMIT=$(git ls-remote https://github.com/hypo-labs/scena.git refs/heads/main | cut -f1)
-python3 lib/scena_skill.py --pin "$SCENA_COMMIT"
-git diff -- config/shared/agents/.skill-lock.json
-./install.sh --skills
-./install.sh --check
-```
-
-Confira o conteúdo em `~/.agents/skills/scena-self-host/` e faça o commit da mudança do lock no Dotfiles. Para voltar à revisão anterior, repita o processo com o SHA anterior. A skill `scena` tem uma entrada separada.
