@@ -2,7 +2,15 @@ import { chromium } from 'playwright'
 import { spawn, execFileSync } from 'node:child_process'
 import { once } from 'node:events'
 import { readFileSync, existsSync } from 'node:fs'
-import { validate, seed, checkHit, typer } from './interactions.mjs'
+import {
+  validate,
+  seed,
+  checkHit,
+  checkDragHit,
+  installDragGuard,
+  setDragging,
+  typer,
+} from './interactions.mjs'
 
 const [, , first, second] = process.argv
 const rehearse = first === '--rehearse'
@@ -86,6 +94,7 @@ try {
   }
   if (Object.keys(preferences).length || Object.keys(sessionStorage).length)
     await seed(page, url, settings)
+  if (steps.some((step) => step.drag)) await installDragGuard(page)
   await page.goto(url)
   await settle()
   let pose = { x: 800, y: 440, cx: 800, cy: 440, z: 1 }
@@ -106,7 +115,8 @@ try {
     if (step.wide) Object.assign(next, { cx: 800, cy: 440, z: 1 })
     if (target) {
       const box = await target.boundingBox({ timeout: 5000 })
-      if (!box) throw Error('Hidden target: ' + step.target)
+      if (!box || !(await target.isVisible()))
+        throw Error('Hidden target: ' + step.target)
       const x = box.x + box.width / 2,
         y = box.y + box.height / 2 + start - end
       if (x < 0 || x >= 1600 || y < 0 || y >= 880)
@@ -128,11 +138,16 @@ try {
     }
     if (step.drag?.from) {
       ;[pose.x, pose.y] = step.drag.from
-      await page.mouse.move(pose.x, pose.y)
     }
     const point = step.point ?? step.drag?.to
     if (point) [next.x, next.y] = point
-    if (step.drag) await page.mouse.down()
+    if (step.drag) {
+      await page.mouse.move(pose.x, pose.y)
+      await checkDragHit(page, pose)
+      await checkDragHit(page, next)
+      await setDragging(page, true)
+      await page.mouse.down()
+    }
     for (let i = 1; i <= frames; i++) {
       const t = i / frames,
         s = t ** 3 * (10 + t * (-15 + 6 * t))
@@ -166,15 +181,19 @@ try {
       if (!ff.stdin.write(pixels)) await once(ff.stdin, 'drain')
     }
     pose = next
-    if (step.drag) await page.mouse.up()
+    if (step.drag) {
+      await checkDragHit(page, pose)
+      await page.mouse.up()
+      await setDragging(page, false)
+    }
     if (step.press) await page.keyboard.press(step.press)
     if (step.click) {
       await checkHit(page, step, target, pose)
       await page.mouse.click(pose.x, pose.y)
     }
-    if (step.drag || step.press || step.click) await settle()
     if (step.expectURL)
       await page.waitForURL(step.expectURL, { timeout: 10000 })
+    if (step.drag || step.press || step.click) await settle()
     if (step.expect) {
       const { selector, state = 'visible', frame } = typeof step.expect === 'string'
         ? { selector: step.expect } : step.expect

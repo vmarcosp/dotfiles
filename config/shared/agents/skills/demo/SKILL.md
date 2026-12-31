@@ -80,4 +80,4 @@ For a canvas, measure `[x,y]` in the main 1600×880 viewport's CSS pixels. Rehea
 ]
 ```
 
-A point moves the cursor. `drag: true` holds the left button from the previous point to this one. Explicit `from` and `to` start immediately at `from`. Approach that point first for continuous motion. Both forms release at the destination. Clicks always require a selector.
+A point moves the cursor. `drag: true` holds the left button from the previous point to this one. Explicit `from` and `to` start immediately at `from`. Approach that point first for continuous motion. Both forms release at the destination. Keep endpoints at least one CSS pixel apart on visible, non-interactive surfaces in the main document. The recorder checks the actual hit at both endpoints and suppresses native click events from a drag. Use selector clicks for controls. Clicks always require a selector.

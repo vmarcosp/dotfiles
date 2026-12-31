@@ -25,7 +25,7 @@ export function validate(steps, fps, settings) {
     )
       throw Error(store + ' requires non-sensitive string preferences')
   }
-  let positioned = false
+  let previousPoint
   for (const [i, step] of steps.entries()) {
     function fail(message) {
       throw Error('Step ' + (i + 1) + ': ' + message)
@@ -66,10 +66,14 @@ export function validate(steps, fps, settings) {
       if (step.target || 'scroll' in step || step.press || 'type' in step)
         fail('Use a separate drag step')
       if (step.drag === true) {
-        if (!positioned || !step.point)
+        if (!previousPoint || !step.point)
           fail('Drag needs a previous point and destination')
       } else if (step.point || !point(step.drag.from) || !point(step.drag.to))
         fail('Drag requires viewport points from and to')
+      const from = step.drag.from ?? previousPoint
+      const to = step.drag.to ?? step.point
+      if (Math.hypot(to[0] - from[0], to[1] - from[1]) < 1)
+        fail('Drag needs distinct points at least one CSS pixel apart')
     }
     if (
       'type' in step &&
@@ -92,8 +96,8 @@ export function validate(steps, fps, settings) {
       )
         fail('Invalid expect selector or state')
     }
-    if (step.point || step.drag) positioned = true
-    else if (step.target) positioned = false
+    if (step.point || step.drag) previousPoint = step.point ?? step.drag.to
+    else if (step.target) previousPoint = undefined
   }
 }
 
@@ -150,6 +154,71 @@ export async function checkHit(page, step, target, pose) {
     ))
   )
     throw Error('Click target moved or is covered')
+}
+
+// A drag has coordinate endpoints, so inspect the actual hit instead of a locator.
+export async function checkDragHit(page, pose) {
+  const safe = await page.evaluate(({ x, y }) => {
+    const interactive = [
+      'a[href], area[href], button, input, select, textarea, label, summary',
+      'iframe, frame, object, embed, audio[controls], video[controls]',
+      ...[
+        'button', 'link', 'checkbox', 'radio', 'switch', 'menuitem',
+        'menuitemcheckbox', 'menuitemradio', 'option', 'tab', 'combobox',
+        'textbox', 'searchbox', 'slider', 'spinbutton',
+      ].map((role) => `[role~="${role}"]`),
+    ].join(', ')
+    let hit = document.elementFromPoint(x, y)
+    if (!hit) return false
+    while (hit.shadowRoot) {
+      const inner = hit.shadowRoot.elementFromPoint(x, y)
+      if (!inner || inner === hit) break
+      hit = inner
+    }
+    for (
+      let node = hit;
+      node;
+      node = node.parentElement ?? node.getRootNode().host
+    ) {
+      const style = getComputedStyle(node)
+      if (
+        node.matches(interactive) ||
+        node.isContentEditable ||
+        style.visibility !== 'visible' ||
+        Number(style.opacity) === 0
+      )
+        return false
+    }
+    return true
+  }, pose)
+  if (!safe)
+    throw Error('Drag endpoint hits an interactive, hidden or transparent element')
+}
+
+// Even a long drag on one element can emit a native click. Suppress that event
+// before page handlers see it, while preserving native pointer and mouse events.
+export async function installDragGuard(page) {
+  await page.addInitScript(() => {
+    let dragging = false
+    window.addEventListener('demo-recorder-drag', (event) => {
+      dragging = event.detail
+    })
+    window.addEventListener(
+      'click',
+      (event) => {
+        if (!dragging || !event.isTrusted) return
+        event.preventDefault()
+        event.stopImmediatePropagation()
+      },
+      true,
+    )
+  })
+}
+
+export async function setDragging(page, dragging) {
+  await page.evaluate((dragging) => {
+    window.dispatchEvent(new CustomEvent('demo-recorder-drag', { detail: dragging }))
+  }, dragging)
 }
 
 export function typer(page, value) {

@@ -36,6 +36,25 @@ const style = `<meta charset=utf-8><style>
 </style>`
 
 function fixture(path) {
+  if (path === '/slow-link')
+    return `<a href="/slow" onclick="event.preventDefault();fetch('/network').then(()=>location.href='/slow')">Go slow</a>`
+  if (path === '/slow')
+    return '<h1 hidden>Loaded</h1><script>setTimeout(()=>document.querySelector("h1").hidden=false,250)</script>'
+  if (path === '/hidden')
+    return '<h1 style="visibility:hidden">Hidden</h1>'
+  if (path.startsWith('/drag-hit'))
+    return `<style>div, button { position:absolute; left:50px; top:50px; width:200px; height:200px; margin:0 }</style>
+      <button onclick="document.body.id='clicked'">Unsafe</button>
+      ${path === '/drag-hit-overlay' ? '<div style="opacity:0"></div>' : ''}`
+  if (path === '/generic-drag')
+    return `<style>main { position:absolute; inset:50px; background:silver }</style>
+      <main tabindex="0"></main><button>Click</button>
+      <script>
+        window.addEventListener('click', () => document.body.id='clicked', true)
+        const surface = document.querySelector('main')
+        surface.onpointerup = e => { if (e.isTrusted) surface.id='dragged' }
+        document.querySelector('button').onclick = () => document.body.id='clicked'
+      </script>`
   if (path === '/canvas')
     return `${style}
     <main><h1>Sketch a route</h1>Drag between the stops to connect them.
@@ -111,7 +130,8 @@ function fixture(path) {
 async function listen() {
   const server = createServer((req, res) => {
     res.setHeader('Content-Type', 'text/html; charset=utf-8')
-    res.end(fixture(req.url))
+    if (req.url === '/network') setTimeout(() => res.end('ok'), 250)
+    else res.end(fixture(req.url))
   })
   server.listen(0, '127.0.0.1')
   await once(server, 'listening')
@@ -227,6 +247,40 @@ try {
         scroll: 'bottom',
         expect: { selector: 'textarea', state: 'hidden' },
       },
+    ],
+  })
+  await run({
+    url: url + '/slow-link',
+    steps: [{ seconds: 0.3, target: 'a', click: true, expectURL: '**/slow', expect: 'h1' }],
+  })
+  await assert.rejects(
+    run({ url: url + '/hidden', steps: [{ seconds: 0.1, target: 'h1', zoom: 1.2 }] }),
+    /Hidden target/,
+  )
+  for (const path of ['/drag-hit', '/drag-hit-overlay']) {
+    for (const [from, to] of [
+      [[100, 100], [210, 210]],
+      [[300, 300], [100, 100]],
+      [[100, 100], [300, 300]],
+      [[100, 100], [100, 100]],
+    ]) {
+      for (const steps of [
+        [{ seconds: 0.1, drag: { from, to } }],
+        [{ seconds: 0.1, point: from }, { seconds: 0.1, point: to, drag: true }],
+      ]) {
+        await assert.rejects(
+          run({ url: url + path, steps }),
+          /Drag endpoint|Drag needs distinct points/,
+        )
+      }
+    }
+  }
+  await run({
+    url: url + '/generic-drag',
+    steps: [
+      { seconds: 0.1, drag: { from: [100, 100], to: [210, 210] }, expect: '#dragged' },
+      { seconds: 0.1, expect: { selector: '#clicked', state: 'hidden' } },
+      { seconds: 0.1, target: 'button', click: true, expect: '#clicked' },
     ],
   })
   for (const [path, error] of [
