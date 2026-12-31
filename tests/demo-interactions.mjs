@@ -7,6 +7,7 @@ import {
   readdirSync,
   readFileSync,
   statSync,
+  symlinkSync,
   mkdirSync,
   writeFileSync,
   existsSync,
@@ -136,7 +137,8 @@ function fixture(path) {
 async function listen() {
   const server = createServer((req, res) => {
     res.setHeader('Content-Type', 'text/html; charset=utf-8')
-    if (req.url === '/network') setTimeout(() => res.end('ok'), 250)
+    if (req.url.startsWith('/fail?')) req.socket.destroy()
+    else if (req.url === '/network') setTimeout(() => res.end('ok'), 250)
     else res.end(fixture(req.url))
   })
   server.listen(0, '127.0.0.1')
@@ -210,6 +212,26 @@ try {
       join(temp, bin),
       '#!/bin/sh\ntouch "' + temp + '/encoded"\nexit 1\n',
       { mode: 0o755 },
+    )
+  }
+  const hold = { url, steps: [{ seconds: 0.1 }] }
+  mkdirSync(join(temp, 'real', 'sub'), { recursive: true })
+  mkdirSync(join(temp, 'shots'))
+  symlinkSync(join(temp, 'real', 'sub'), join(temp, 'link'))
+  await run(hold, null, '--screenshots', temp + '/link/../shots')
+  const realShots = join(temp, 'real', 'shots')
+  assert.deepEqual(readdirSync(join(temp, 'shots')), [])
+  assert.deepEqual(readdirSync(realShots), ['001.png'])
+  assert.equal(statSync(realShots).mode & 0o777, 0o700)
+  assert.equal(statSync(join(realShots, '001.png')).mode & 0o777, 0o600)
+  for (const [badURL, message] of [
+    ['invalid-url?record=private-sample', /Expected HTTP\(S\) URL/],
+    [url + '/fail?record=private-sample', /Failed to navigate to the initial URL/],
+  ]) {
+    await assert.rejects(
+      run({ ...hold, url: badURL }),
+      error => message.test(error.stderr) &&
+        !(error.stdout + error.stderr).includes('private-sample'),
     )
   }
   const startup = {

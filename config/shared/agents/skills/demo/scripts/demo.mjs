@@ -1,7 +1,6 @@
 import { chromium } from 'playwright'
 import { spawn, execFileSync } from 'node:child_process'
 import { once } from 'node:events'
-import { join } from 'node:path'
 import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import {
   validate,
@@ -43,8 +42,14 @@ const {
   preferences = {},
   sessionStorage = {},
 } = readPlan()
+let protocol
+try {
+  protocol = new URL(url).protocol
+} catch {
+  throw Error('Expected HTTP(S) URL')
+}
 if (
-  !/^https?:$/.test(new URL(url).protocol) ||
+  !/^https?:$/.test(protocol) ||
   ![30, 60].includes(fps) ||
   !Array.isArray(steps) || !steps.length
 )
@@ -114,7 +119,11 @@ try {
   if (Object.keys(preferences).length || Object.keys(sessionStorage).length)
     await seed(page, url, settings)
   if (steps.some((step) => step.drag)) await installDragGuard(page)
-  await page.goto(url)
+  try {
+    await page.goto(url)
+  } catch {
+    throw Error('Failed to navigate to the initial URL')
+  }
   if (ready) {
     const target = page.locator(ready)
     const deadline = performance.now() + 10000
@@ -236,7 +245,8 @@ try {
       await root.locator(selector).waitFor({ state, timeout: 5000 })
     }
     if (screenshots) {
-      const path = join(screenshots, String(index).padStart(3, '0') + '.png')
+      // Preserve filesystem resolution of symlinks followed by '..'.
+      const path = screenshots + '/' + String(index).padStart(3, '0') + '.png'
       writeFileSync(path, await page.screenshot(), { mode: 0o600, flag: 'wx' })
     }
   }
