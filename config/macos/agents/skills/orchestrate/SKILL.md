@@ -11,7 +11,7 @@ before accepting any phase.
 ## Setup
 
 Install only this skill with
-`npx skills add https://github.com/vmarcosp/dotfiles/tree/main/config/macos/agents/skills/orchestrate`.
+`npx skills add https://github.com/vmarcosp/dotfiles/tree/main/config/macos/agents/skills/orchestrate --skill orchestrate`.
 Resolve `SKILL_DIR` to the absolute directory containing this SKILL.md.
 Use Bash on macOS or Linux, Git, standard shell utilities, a trusted worktree and a private log directory.
 Use a harness with independent agents and background execution or polling. Install Koi separately
@@ -20,8 +20,8 @@ Rex is optional. For GitHub checks in the traps guide use authenticated `gh` or 
 
 Choose the project's workflow before preparing a run. Keep it across restarts.
 
-- **Brain workflow** for Marcos's configured work projects. Use the `brain` skill and read
-  `~/projects/brain/Agent/Method/Working modes.md` and `Working with Marcos.md`.
+- **Brain workflow** for Marcos's configured work projects. Use the `brain` skill to resolve
+  the configured vault. Read `Working modes.md` and `Working with Marcos.md` under its `Agent/Method/` directory.
   Require the approved RFC and Jira story. Use `/feature-flow` first if either is missing.
   Create the epic folder and run log if missing at
   `Agent/<Project>/<EPIC> <name>/Runs/<STORY> <run> — decisions.md`.
@@ -87,6 +87,8 @@ the handoff names the start command.
    Never type into the pane. Closing it kills the run.
    Outside Rex the launcher uses `nohup`. Both modes write the same log.
    To stop the run and keep any pane open, use `bash "$SKILL_DIR/scripts/run-yokai.sh" stop "$log"`.
+   If status reports `UNVERIFIED`, check the live process manually. Legacy logs lack a wrapper identity.
+   Use a fresh log only after confirming that no run remains active.
 2. Start the watchdog in the background with the same exported `YOKAI_ARGS`.
    Use `bash "$SKILL_DIR/scripts/watchdog.sh" "$worktree" "$log"`.
    An optional third argument is a trusted shell precheck that runs every tick.

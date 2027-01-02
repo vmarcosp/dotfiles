@@ -5,11 +5,11 @@
 # orchestrator read it from any shell, across /compact.
 #
 #   run-yokai.sh start <worktree> <log-file>   start a run (refuses if one is alive)
-#   run-yokai.sh status <log-file>             prints: RUNNING <pid> | EXITED <code> | STOPPED | NONE
+#   run-yokai.sh status <log-file>             prints: RUNNING <pid> | UNVERIFIED | EXITED <code> | STOPPED | NONE
 #   run-yokai.sh stop <log-file>               stop the run; status becomes STOPPED
 #
 # Files beside the log: <log>.pid (the wrapper's pid), <log>.exit (exit code, or "stopped"),
-# <log>.block (the Rex pane's block id, Rex mode only).
+# <log>.identity (wrapper start time and command), <log>.block (the Rex pane's block id, Rex mode only).
 # Env: YOKAI_ARGS (default "--headless --max-iters 2"). Never pass --allow-gated.
 #      YOKAI_CMD (default "yokai"), for smoke tests only.
 #      RUN_YOKAI_PANE=0 forces the nohup path even inside Rex.
@@ -17,13 +17,26 @@ set -u
 cmd=${1:?start|status|stop}
 SELF="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
 
+# A stale pid can belong to an unrelated process. Match the wrapper recorded at launch.
+identity() {
+  LC_ALL=C ps -ww -p "$1" -o lstart= -o command= 2>/dev/null
+}
+
+verified() {
+  local log=$1 pid=$2 current
+  [ -s "$log.identity" ] || return 1
+  current=$(identity "$pid") || return 1
+  [[ $current == *"run-yokai.sh _run "* && $current == "$(cat "$log.identity")" ]]
+}
+
 status() {
-  local log=$1
-  if [ -f "$log.pid" ] && kill -0 "$(cat "$log.pid")" 2>/dev/null; then
-    echo "RUNNING $(cat "$log.pid")"
-  elif [ -f "$log.exit" ]; then
+  local log=$1 pid=''
+  if [ -f "$log.pid" ]; then pid=$(cat "$log.pid"); fi
+  if [ -f "$log.exit" ]; then
     local code; code=$(cat "$log.exit")
     if [ "$code" = stopped ]; then echo STOPPED; else echo "EXITED $code"; fi
+  elif [[ $pid =~ ^[1-9][0-9]*$ ]] && kill -0 "$pid" 2>/dev/null; then
+    if verified "$log" "$pid"; then echo "RUNNING $pid"; else echo UNVERIFIED; fi
   elif [ -f "$log.pid" ]; then
     echo "EXITED unknown"   # died without writing its code (killed from outside, or its pane closed)
   else
@@ -36,7 +49,7 @@ case "$cmd" in
     # Internal: the wrapper. Records its own pid and yokai's exit code; a TERM from `stop` records
     # "stopped" instead. In a pane, output goes to the pane and to the log; otherwise to the log only.
     W=$2; LOG=$3; ARGS=$4; YCMD=$5; MODE=$6
-    echo $$ > "$LOG.pid"
+    identity "$$" > "$LOG.identity" || { echo "cannot record wrapper identity" >&2; exit 1; }
     trap 'echo stopped > "$LOG.exit"; kill $child 2>/dev/null; exit 143' TERM INT
     cd "$W" || { echo 1 > "$LOG.exit"; exit 1; }
     if [ "$MODE" = pane ]; then
@@ -47,7 +60,9 @@ case "$cmd" in
       "$YCMD" $ARGS < /dev/null >> "$LOG" 2>&1 &
     fi
     child=$!
+    echo $$ > "$LOG.pid"
     wait $child; code=$?
+    trap - TERM INT
     [ -f "$LOG.exit" ] || echo $code > "$LOG.exit"
     echo "--- run-yokai exit $code $(date '+%F %T') ---" | tee -a "$LOG"
     exit $code
@@ -58,9 +73,8 @@ case "$cmd" in
     YOKAI_ARGS=${YOKAI_ARGS:-"--headless --max-iters 2"}
     YOKAI_CMD=${YOKAI_CMD:-yokai}
     case "$YOKAI_ARGS" in *--allow-gated*) echo "refusing --allow-gated" >&2; exit 2;; esac
-    if status "$LOG" | grep -q '^RUNNING'; then
-      echo "already $(status "$LOG")" >&2; exit 1
-    fi
+    state=$(status "$LOG")
+    case "$state" in RUNNING*|UNVERIFIED) echo "cannot start: $state" >&2; exit 1;; esac
     W=$(cd "$W" && pwd) || exit 1
     command -v "$YOKAI_CMD" >/dev/null || { echo "missing Yokai command: $YOKAI_CMD" >&2; exit 1; }
     touch "$LOG" || exit 1
@@ -87,10 +101,19 @@ case "$cmd" in
     ;;
   stop)
     LOG=${2:?log file}
-    if [ -f "$LOG.pid" ] && kill -0 "$(cat "$LOG.pid")" 2>/dev/null; then
-      kill -TERM "$(cat "$LOG.pid")"
-      for _ in 1 2 3 4 5 6 7 8 9 10; do kill -0 "$(cat "$LOG.pid")" 2>/dev/null || break; sleep 1; done
-    fi
+    state=$(status "$LOG")
+    case "$state" in
+      UNVERIFIED) echo "UNVERIFIED: refusing to signal process" >&2; exit 1 ;;
+      RUNNING*)
+        pid=${state#RUNNING }
+        verified "$LOG" "$pid" || { echo "wrapper identity changed" >&2; exit 1; }
+        kill -TERM "$pid" || exit 1
+        for _ in 1 2 3 4 5 6 7 8 9 10; do
+          [ "$(status "$LOG")" = "$state" ] || break
+          sleep 1
+        done
+        ;;
+    esac
     status "$LOG"
     ;;
   *) echo "usage: run-yokai.sh start|status|stop" >&2; exit 2;;

@@ -56,6 +56,10 @@ while true; do
     continue
   fi
 
+  if [ "$st" = UNVERIFIED ]; then
+    echo "HALTED unverified wrapper identity ($st)"
+    exit 0
+  fi
   if [ "$st" = STOPPED ]; then
     echo "STOPPED by run-yokai.sh stop"
     exit 0
