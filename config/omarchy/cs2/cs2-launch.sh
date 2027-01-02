@@ -54,6 +54,13 @@ if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]] && command -v uvx >/dev/null; then
   watcher=$!
 fi
 
+# Keep Docker changes outside Steam's process tree so cleanup survives a forced exit.
+if [[ ${CS2_COMPETITIVE:-1} == 1 && -S /var/run/docker.sock ]] && command -v docker >/dev/null; then
+  systemd-run --user --collect --unit=cs2-competitive \
+    --property="ExecStopPost=\"$dir/competitive.sh\" restore" \
+    "$dir/competitive.sh" "$$" || echo "CS2: competitive mode unavailable" >&2
+fi
+
 export DISABLE_LAYER_MESA_DEVICE_SELECT=1
 export VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/nvidia_icd.json
 export VK_DRIVER_FILES="$VK_ICD_FILENAMES"
