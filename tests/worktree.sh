@@ -5,6 +5,7 @@ worktree="$PWD/config/shared/bin/worktree"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 export HOME="$tmp/home with spaces"
+export XDG_CONFIG_HOME="$tmp/config" GIT_CONFIG_GLOBAL="$tmp/gitconfig"
 unset REX_BLOCK
 mkdir -p "$HOME"
 git config --global user.name "Worktree test"
@@ -44,6 +45,12 @@ git -C "$tmp/seed" push origin dependency >/dev/null 2>&1
 third="$HOME/.worktrees/canonical checkout-wt-feat-dependent"
 [ "$(git -C "$third" rev-parse HEAD)" = "$(git -C "$tmp/seed" rev-parse HEAD)" ]
 
+# Both worktrees must be clean so only the explicit branch guards can prevent removal.
+unlink "$first/.env.test"
+unlink "$second/.env.test"
+[ -z "$(git -C "$first" status --porcelain)" ]
+[ -z "$(git -C "$second" status --porcelain)" ]
+
 # A slash and a hyphen can produce the same path. Refuse to remove a different branch.
 if "$worktree" remove feat-default </dev/null; then exit 1; fi
 [ -d "$first" ]
@@ -53,7 +60,6 @@ if "$worktree" remove feat/explicit </dev/null; then exit 1; fi
 git -C "$second" switch feat/explicit >/dev/null 2>&1
 
 # Removal from a sibling worktree addresses the same canonical path.
-unlink "$second/.env.test"
 (cd "$first" && "$worktree" remove feat/explicit)
 [ ! -e "$second" ]
 [ -d "$first" ]
