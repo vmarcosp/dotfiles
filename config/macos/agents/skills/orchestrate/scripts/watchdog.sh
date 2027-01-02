@@ -21,14 +21,17 @@ set -u
 W=${1:?worktree}; LOG=${2:?log file}; PRECHECK=${3:-}
 INTERVAL=${INTERVAL:-1800}; STALE=${STALE:-3600}; MAX_RESTARTS=${MAX_RESTARTS:-2}
 YOKAI_ARGS=${YOKAI_ARGS:-"--headless --max-iters 2"}
-RUN="$(dirname "$0")/run-yokai.sh"
+RUN="$(cd "$(dirname "$0")" && pwd)/run-yokai.sh"
+[ -r "$RUN" ] || { echo "missing launcher: $RUN" >&2; exit 1; }
+case "$LOG" in /*) ;; *) LOG="$PWD/$LOG";; esac
 export YOKAI_ARGS
 restarts=0
 cd "$W" || exit 1
-touch "$LOG"
-head0=$(git rev-parse HEAD)
+W=$PWD
+[ -f "$LOG" ] || { echo "missing run log: $LOG" >&2; exit 1; }
+head0=$(git rev-parse --verify HEAD) || exit 1
 
-mtime() { stat -f %m "$1" 2>/dev/null || stat -c %Y "$1"; }
+mtime() { stat -c %Y "$1" 2>/dev/null || stat -f %m "$1"; }
 
 while true; do
   sleep "$INTERVAL"
@@ -44,7 +47,7 @@ while true; do
     exit 0
   fi
 
-  st=$("$RUN" status "$LOG")
+  st=$(bash "$RUN" status "$LOG") || exit 1
   if [ "${st%% *}" = RUNNING ]; then
     if [ "$age" -gt "$STALE" ]; then
       echo "STALLED yokai alive, log silent for $((age / 60)) min"
@@ -53,6 +56,10 @@ while true; do
     continue
   fi
 
+  if [ "$st" = UNVERIFIED ]; then
+    echo "HALTED unverified wrapper identity ($st)"
+    exit 0
+  fi
   if [ "$st" = STOPPED ]; then
     echo "STOPPED by run-yokai.sh stop"
     exit 0
@@ -72,5 +79,5 @@ while true; do
   fi
   restarts=$(( restarts + 1 ))
   echo "--- watchdog restart $restarts $(date '+%F %T') ---" >> "$LOG"
-  "$RUN" start "$W" "$LOG" >/dev/null
+  bash "$RUN" start "$W" "$LOG" >/dev/null || { echo "DEAD restart failed ($st)"; exit 1; }
 done
