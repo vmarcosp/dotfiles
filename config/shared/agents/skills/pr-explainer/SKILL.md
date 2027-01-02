@@ -171,14 +171,14 @@ If they explicitly ask how the code is structured, then you may go deeper on sym
 
 ## Round N — Session C: Quiz (user-ready only)
 
-2-5 questions **about this round**. One `AskQuestion` call. Each tests what a person can do, cannot do, or will see — or a trade-off that changes that. Not function names, file names, line counts, or commit hashes. Use their terms from the prompt and the overview.
+2-5 questions **about this round**. Use one `AskQuestion` call when available and permitted. Otherwise ask one numbered multiple-choice question per chat message. Each tests what a person can do, cannot do, or will see — or a trade-off that changes that. Not function names, file names, line counts, or commit hashes. Use their terms from the prompt and the overview.
 
 Options are serious. Exactly one is correct. Wrong options are plausible misreadings of the **experience**: the old behavior, a nearby flow, a trade-off inverted. No joke options.
 
 After answers:
 
 - Right: one line. Next question, or done.
-- Wrong: explain what actually happens for them, briefly, same voice, grounded in the diff. Prefer a tiny before/after if that is the miss. Then **ask that concept again** in a new `AskQuestion`: different wording, different distractors. Do not reuse the same stem. Repeat until they get it or they want to stop.
+- Wrong: explain what actually happens for them, briefly, same voice, grounded in the diff. Prefer a tiny before/after if that is the miss. Then **ask that concept again** in the same format: different wording, different distractors. Do not reuse the same stem. Repeat until they get it or they want to stop.
 
 When this round's questions are settled, short score: which user-facing ideas landed, which needed a second pass.
 
