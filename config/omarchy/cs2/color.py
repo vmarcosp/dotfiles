@@ -6,6 +6,7 @@ import signal
 import socket
 import subprocess
 import sys
+from contextlib import ExitStack
 
 # NVIDIA vibrance, color temperature (K), Hyprsunset gain (%).
 PROFILES = {
@@ -28,22 +29,61 @@ def stop(*_):
     raise SystemExit
 
 
+def sunset(setting, *values):
+    reply = subprocess.check_output(
+        ["hyprctl", "hyprsunset", setting, *values], text=True, timeout=3
+    ).strip()
+    if values and values != ("get",) and reply != "ok":
+        raise RuntimeError(f"Hyprsunset rejected {setting}: {reply}")
+    return reply
+
+
+def stop_tint(process):
+    process.terminate()
+    try:
+        process.wait(timeout=3)
+    except subprocess.TimeoutExpired:
+        process.kill()
+        process.wait()
+
+
+def apply_tint(cleanup, kelvin, gain):
+    # Omarchy's night light may already own the compositor color matrix.
+    try:
+        temperature = sunset("temperature")
+    except subprocess.CalledProcessError:
+        if subprocess.run(["pgrep", "-x", "hyprsunset"], stdout=subprocess.DEVNULL).returncode == 0:
+            raise RuntimeError("Hyprsunset is running but its socket is unavailable")
+        process = subprocess.Popen(["hyprsunset", "-t", str(kelvin), "-g", str(gain)])
+        cleanup.callback(stop_tint, process)
+        return
+
+    gamma = sunset("gamma")
+    identity = sunset("identity", "get")
+    if identity not in ("true", "false"):
+        raise RuntimeError("Cannot determine Hyprsunset identity mode")
+    # Setting a temperature clears identity mode. Restore identity last.
+    cleanup.callback(sunset, "identity", identity)
+    cleanup.callback(sunset, "temperature", temperature)
+    sunset("temperature", str(kelvin))
+    cleanup.callback(sunset, "gamma", gamma)
+    sunset("gamma", str(gain))
+
+
 def watch(parent, events, profile):
     level, kelvin, gain = profile
     active = False
-    tint = None
-    try:
+    with ExitStack() as cleanup:
         while True:
-            window = json.loads(subprocess.check_output(["hyprctl", "activewindow", "-j"]))
+            window = json.loads(subprocess.check_output(["hyprctl", "activewindow", "-j"], timeout=3))
             focused = window.get("class") in ("cs2", "steam_app_730")
             if focused and not active:
-                active = True
+                apply_tint(cleanup, kelvin, gain)
+                cleanup.callback(vibrance, 0)
                 vibrance(level)
-                tint = subprocess.Popen(["hyprsunset", "-t", str(kelvin), "-g", str(gain)])
+                active = True
             elif active and not focused:
-                tint.terminate()
-                tint.wait()
-                vibrance(0)
+                cleanup.close()
                 active = False
             while True:
                 ready, _, _ = select.select([parent, events], [], [])
@@ -54,19 +94,13 @@ def watch(parent, events, profile):
                     return
                 if b"activewindow" in data or b"workspace>>" in data:
                     break
-    finally:
-        if tint is not None and tint.poll() is None:
-            tint.terminate()
-            tint.wait()
-        if active:
-            vibrance(0)
 
 
 if __name__ == "__main__":
     signal.signal(signal.SIGTERM, stop)
     runtime = os.environ["XDG_RUNTIME_DIR"]
     instance = os.environ["HYPRLAND_INSTANCE_SIGNATURE"]
-    profile = PROFILES.get(os.getenv("CS2_COLOR_PROFILE", "1"))
+    profile = PROFILES.get(os.getenv("CS2_COLOR_PROFILE", "3"))
     if profile:
         with socket.socket(socket.AF_UNIX) as events:
             events.connect(f"{runtime}/hypr/{instance}/.socket2.sock")
