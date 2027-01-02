@@ -3,7 +3,11 @@ name: skill-manager
 description: Manage Marcos's dotfiles skills. Use when creating, editing, moving, listing, auditing or removing skills by OS or private scope.
 ---
 
-Resolve the checkout from the real path of this file. Work on source directories. The installer builds the view in `~/.agents/skills`.
+Use the Dotfiles worktree selected for this task. Otherwise check the current Git root,
+then the Git root containing the resolved path of this file. Verify `install.sh`, `lib/skills.sh`
+and `config/shared/agents/skills/skill-manager/SKILL.md` in the intended checkout.
+If the target is missing or ambiguous, ask for its path before making changes.
+Edit source directories only. The installer builds the view in `~/.agents/skills`.
 
 ## Choose scope
 
@@ -20,7 +24,7 @@ Recommend the broadest scope where all dependencies exist. Keep private material
 
 ## Actions
 
-- **Create or edit** — Invoke `writing-great-skills` first. If the runtime cannot invoke it, read `../writing-great-skills/SKILL.md` and apply its guidance. Set a specific trigger and checkable completion criteria. Exercise a representative request and check relative references.
+- **Create or edit** — Invoke `writing-great-skills` first. If the runtime cannot invoke it, read `config/shared/agents/skills/writing-great-skills/SKILL.md` in that checkout and apply its guidance. Set a specific trigger and checkable completion criteria. Exercise a representative request and check relative references.
 - **List or audit** — Group sources by scope. Compare them with the active links and report missing SKILL.md files, broken links, collisions and unexpected entries. Leave the filesystem unchanged.
 - **Move** — Move the whole skill, including resources. Check sibling links and references in rules and documentation.
 - **Remove** — Check callers and package ownership. Remove only the requested skill and its obsolete references. Keep external sources intact. Koi manages junji and yokai together.

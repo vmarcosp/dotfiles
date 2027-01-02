@@ -3,12 +3,14 @@ name: handoff
 description: Save and resume session context using the work Brain. Use before /compact or at the end of a session ("/handoff", "/handoff write"), right after /compact or in a fresh session ("/handoff read", "resume", "where were we"), and when a task ends ("/handoff close").
 ---
 
-If the vault is missing, report the missing path.
+Load the `brain` skill first. This variant requires its configured private vault, access rules
+and note schema. Resolve `VAULT` through those rules. Stop and report missing prerequisites
+before listing notes. Use Jira only for authorized follow-ups.
 
 ## Brain mode
 
 The handoff is one note per epic or task in the Brain, overwritten each time:
-`~/projects/brain/Agent/<Project>/<EPIC> <name>/handoff.md`. It holds "where I am now"; the epic's
+`$VAULT/Agent/<Project>/<EPIC> <name>/handoff.md`. It holds "where I am now"; the epic's
 `State.md` holds the longer state and `Runs/* — decisions.md` the run logs. The Brain's rules are in
 the `brain` skill.
 
@@ -18,7 +20,7 @@ as "to restart".
 
 ### Find the note
 
-1. List `~/projects/brain/Agent/*/*/handoff.md`. Pick the epic from the argument, from the folder this
+1. List `"$VAULT"/Agent/*/*/handoff.md`. Pick the epic from the argument, from the folder this
    session already used, or by matching a Jira key: a story key (e.g. PROJ-123) maps to its epic
    through the `State.md` phase table.
 2. More than one candidate, or none: ask Marcos with numbered options. A new epic folder is created
@@ -36,8 +38,8 @@ Done when one path is chosen.
    - **Waiting on Marcos:** each item as a concrete action.
    - **Next steps:** in order, naming the first one exactly (for example "State › Before phase 4, item 1").
    - **Do not reopen:** decisions already taken.
-   - **Local state:** env lines, forged versions, local services and their ports, sign-ins the work
-     needs, spare worktrees, uncommitted work, with the repo or path each lives in.
+   - **Local state:** environment variable names without values, forged versions, local services
+     and their ports, sign-ins the work needs, spare worktrees, uncommitted work, with the repo or path each lives in.
 2. Overwrite `handoff.md` with the frontmatter (`date`, `type: notes`) and the sections `Running`,
    `PRs`, `Waiting on Marcos`, `Next steps`, `Do not reopen`, `Local state`, in en-US. Link `[[State]]`
    and the active run log. Keep it under ~60 lines: detail belongs in `State.md` or the run log.
@@ -50,7 +52,7 @@ Done when the file is written and every running item names its agent or process,
 ### /handoff read
 
 1. Read `handoff.md`, `State.md`, the tail (last ~80 lines) of the active run log and
-   `~/projects/brain/Agent/Method/Working with Marcos.md`. After a `/compact` or in a new
+   `$VAULT/Agent/Method/Working with Marcos.md`. After a `/compact` or in a new
    session, always read all four.
 2. Check reality against the note, read-only:
    - each worktree: `git -C <wt> fetch -q` then `git -C <wt> status -sb` and `git -C <wt> log --oneline -3`;

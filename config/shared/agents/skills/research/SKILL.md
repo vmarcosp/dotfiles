@@ -15,10 +15,12 @@ Choose the requested depth or state your choice based on the decision.
 
 1. State the question, target version, constraints and what result would change the decision.
    For deep or large investigations, assign separate questions or competing hypotheses to independent
-   subagents under `~/.agents/rules/models.md`. Give them the question and constraints before sharing
-   conclusions. If unavailable, disclose the missing independent check.
+   subagents. Follow `~/.agents/rules/models.md` when present, otherwise use the host's delegation rules.
+   Give agents the question and constraints before sharing conclusions. If delegation is unavailable,
+   disclose the missing independent check.
 2. Inspect original specifications, maintainers' docs, releases, source or measured behavior.
-   For SDK/API references follow `~/.agents/rules/context7.md`. Open the underlying source and verify
+   For SDK/API references follow `~/.agents/rules/context7.md` when present. Otherwise start with
+   the official documentation. Open the underlying source and verify
    the exact passage and version. Use search summaries only to locate originals.
 3. Apply the relevant methods below. Recheck conflicting claims against the target environment.
 4. Give the answer first. Attach a direct link and section, or repository revision and file/lines,
