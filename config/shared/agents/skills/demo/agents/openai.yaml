@@ -1,6 +1,6 @@
 interface:
-  display_name: "Demo comercial"
-  short_description: "Grava vídeos comerciais de sites e produtos no navegador."
+  display_name: "Demo e evidência de QA"
+  short_description: "Grava demos comerciais ou evidências de QA no navegador."
   default_prompt: "Use $demo para gravar uma demonstração comercial do site com fundo neutro e rolagem suave."
 policy:
   allow_implicit_invocation: false
