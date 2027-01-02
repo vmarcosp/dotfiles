@@ -1,5 +1,6 @@
 import { chromium } from 'playwright'
-import { spawn, execFileSync } from 'node:child_process'
+import { spawn } from 'node:child_process'
+import { h264, probe } from './media.mjs'
 import { once } from 'node:events'
 import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import {
@@ -80,17 +81,7 @@ const ff = !rehearse && spawn(
     String(fps),
     '-i',
     '-',
-    '-an',
-    '-c:v',
-    'libx264',
-    '-preset',
-    'veryfast',
-    '-crf',
-    '16',
-    '-pix_fmt',
-    'yuv420p',
-    '-movflags',
-    '+faststart',
+    ...h264,
     output,
   ],
   { stdio: ['pipe', 'ignore', 'inherit'] },
@@ -266,20 +257,7 @@ if (rehearse) {
   process.exit(0)
 }
 if ((await finished)[0] !== 0) throw Error('Encoding failed')
-const result = JSON.parse(
-  execFileSync('ffprobe', [
-    '-v',
-    'error',
-    '-count_frames',
-    '-select_streams',
-    'v:0',
-    '-show_entries',
-    'stream=width,height,codec_name,avg_frame_rate,nb_read_frames',
-    '-of',
-    'json',
-    output,
-  ]),
-).streams[0]
+const result = probe(output)
 if (
   result.width !== 1920 ||
   result.height !== 1080 ||

@@ -1,20 +1,24 @@
 ---
 name: demo
-description: Record commercial product demos, launch videos and promotional website tours in a real browser. Exclude proof of work, PR evidence, bug reproduction and QA.
+description: Record commercial browser demos or capture unedited QA evidence from a Playwright flow.
 disable-model-invocation: true
 ---
 
-# Commercial browser demo
+# Browser recording
 
-Run only on explicit invocation. Make a short video for prospective customers or a public audience.
-For proof of work, tests, QA, before/after evidence or PR recordings, leave this skill and follow the project's evidence workflow. In Forge, follow its proof-of-work step. Never use this edited presentation as verification.
+Run `/demo` on explicit invocation. QA can call the evidence recorder directly. Resolve this skill's directory as `SKILL_DIR`.
+
+- For QA, PR evidence or bug reproduction, follow [Evidence](EVIDENCE.md) and stop there.
+- For a product story or launch video, follow the commercial workflow below. An edited demo cannot verify a result.
+
+## Commercial demo
 
 1. **Choose the story.** Use the supplied URL and one audience benefit. Inspect the live site in an isolated Chromium context at 1600×880. Identify the opening, 2–4 moments and final result. Confirm unique visible selectors, destination URLs and scroll positions. Keep private profiles, credentials and unrelated tabs out of the take. Use safe demo data and reversible interactions.
 2. **Plan motion.** Write a JSON plan outside the repository using the format below. Default to 15–25 seconds, silent. Hold the loaded opening for 1–2 seconds. Allow 2–4 seconds per viewport of scroll, 0.8–1.5 seconds for each zoom, and 2–3 seconds to read the result. Keep the headline and controls in frame. Return wide before changing sections. End on the product benefit.
 3. **Rehearse.** Resolve this skill's directory as SKILL_DIR. Run `"$SKILL_DIR/scripts/record" --rehearse plan.json`. Check the step and frame totals. This runs the same browser actions and clock without screenshots, rendering or encoding. It makes real changes. Reset demo data before recording.
-4. **Render.** Run `"$SKILL_DIR/scripts/record" plan.json output.mp4` with a fresh output path. On Marcos's Omarchy PC, use `~/Videos/demo/<slug>-<timestamp>.mp4` for manual and queued recordings. Save the matching plan under `~/Videos/demo/plans/`. Create both directories if missing. Honor an explicit output path. Elsewhere, default to the user's video folder. The bundled compositor uses a warm neutral background, restrained shadow, minimal window with hostname, eased scrolling, cursor and click feedback. Preserve this look unless asked to change it.
+4. **Render.** Run `"$SKILL_DIR/scripts/record" plan.json output.mp4` with a fresh output path. Honor an explicit output path. Otherwise use the user's video folder, with a unique name such as `demo/<slug>-<timestamp>.mp4`. Save the matching plan in `demo/plans/`. Create both directories if missing. The bundled compositor uses a warm neutral background, restrained shadow, minimal window with hostname, eased scrolling, cursor and click feedback. Preserve this look unless asked to change it.
 5. **Review.** Require a successful frame count check. Extract and inspect the opening, each focus, scroll midpoint, click destination and ending with FFmpeg. Check movement in consecutive frames. Fix clipped text, loading states, misplaced cursors, unintended jumps or blank frames and render again. Deliver the local MP4 link, duration, resolution, actual frame rate and any limitations. Keep the plan for reuse.
-   - In chat, `MEDIA:<absolute mp4 path>` arrives as an inline playable video. When he asks for the video "pra download"/as a file, send it as a document via `hermes send` with `[[as_document]]` (see the hermes-agent skill's media-delivery reference).
+   - If encoding stops partway, a playable MP4 can still be incomplete. Compare its decoded frame count with the sum of each step’s rounded frame count; rerender to a fresh output path if needed.
 
 ## Plan format
 
@@ -22,7 +26,7 @@ Adapt selectors and timings to the inspected page. A step interpolates from the 
 
 ```json
 {
-  "url": "https://marcos.id/",
+  "url": "https://example.org/",
   "fps": 60,
   "steps": [
     {"seconds": 1.5},
@@ -33,7 +37,7 @@ Adapt selectors and timings to the inspected page. A step interpolates from the 
     {"seconds": 1.8},
     {"seconds": 1.3, "target": "main a[href='/projects/']", "click": true, "expectURL": "**/projects/"},
     {"seconds": 1.5},
-    {"seconds": 1.2, "target": "main a:has-text('Scena')", "zoom": 1.45},
+    {"seconds": 1.2, "target": "main a:has-text('Product')", "zoom": 1.45},
     {"seconds": 2.5}
   ]
 }
@@ -89,3 +93,8 @@ For a canvas, measure `[x,y]` in the main 1600×880 viewport's CSS pixels. Rehea
 ```
 
 A point moves the cursor. `drag: true` holds the left button from the previous point to this one. Explicit `from` and `to` start immediately at `from`. Approach that point first for continuous motion. Both forms release at the destination. Keep endpoints at least one CSS pixel apart on visible, non-interactive surfaces in the main document. The recorder checks the actual hit at both endpoints and suppresses native click events from a drag. Use selector clicks for controls. Clicks always require a selector.
+
+
+## Two-up comparison
+
+For the same flow recorded twice, compose the two clips into one 1920×1080 video. See [the two-up comparison recipe](references/two-up-comparison.md).

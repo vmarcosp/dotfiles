@@ -7,7 +7,7 @@ for tool in "${tools[@]}"; do
   command -v "$tool" >/dev/null || { echo "Missing $tool" >&2; exit 1; }
 done
 cache="${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles/demo"
-key=$(cksum < "$src/package-lock.json" | cut -d' ' -f1)
+key=$(cat "$src"/package*.json "$src"/*.mjs | cksum | cut -d' ' -f1)
 runtime="$cache/$key"
 mkdir -p "$runtime"
 if [[ ! -f "$runtime/.ready" ]]; then
@@ -22,5 +22,10 @@ if [[ -z ${CHROMIUM:-} ]]; then
   else
     "$runtime/node_modules/.bin/playwright" install chromium
   fi
+fi
+if [[ ${1:-} == evidence ]]; then
+  shift
+  "$runtime/node_modules/.bin/playwright" install ffmpeg
+  exec node "$runtime/evidence.mjs" "$@"
 fi
 exec node "$runtime/demo.mjs" "$@"
