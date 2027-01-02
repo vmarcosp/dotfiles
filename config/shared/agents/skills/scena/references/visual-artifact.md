@@ -48,16 +48,32 @@ Pitfalls:
 
 ## Publish to the hosted server
 
-Use HOME=/home/marcos. Publish as a new review in the owner's private single-owner org; the
-organization id is `ORG` in `~/.hermes/scripts/armin_paper.py`.
+For all new standalone Scena artifacts, use the private authenticated
+`Artifacts` organization on `https://artifacts.marcos.id` by default,
+independent of host or reader device. Use the current user's Scena profile.
+Check the authenticated account. From the organization list, use the ID
+of the owner's personal `Artifacts` organization for `<ORG>`. Stop if
+the match is missing or ambiguous.
 
 ```sh
-scena inspect <file>.html --json --agent            # -> revision digest
+scena auth status --remote https://artifacts.marcos.id
+scena org list --remote https://artifacts.marcos.id
+scena inspect <file>.html --json --agent
 scena publish <file>.html --remote https://artifacts.marcos.id \
-  --organization <ORG> --expect-revision <digest> --agent
+  --organization <ORG> \
+  --expect-revision <digest> --agent
 ```
 
-`scena publish --json` prints `browser_url` and `id`. Verify it landed before reporting:
-`scena list --remote https://artifacts.marcos.id | grep <id>` and a curl HEAD returning 200.
-Return only the link plus one line describing the visual in pt-BR. Do not hand over the
-local HTML path; the phone reads the hosted artifact.
+Use the revision digest from inspect. For an existing review, keep its server
+and ID, using `--review <id>` instead of creating a new review.
+Keep the organization's authenticated visibility and existing access grants.
+If authentication or access fails, recover it through the intended account
+or report the limitation. Never publish to another organization or a public
+destination as a fallback.
+
+Publish returns `browser_url` and `id`. Verify the review appears in
+`scena list --remote https://artifacts.marcos.id` for the authenticated owner.
+Check the exact returned browser link with the intended account when possible.
+An HTTP response or login page alone does not establish authenticated access.
+Return the private link plus one line describing the visual in pt-BR.
+For a requested local app or file, read `~/.agents/rules/remote-dev.md`.

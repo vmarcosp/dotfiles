@@ -31,7 +31,8 @@ Never use `/my-voice` for skills, agent instructions (including `AGENTS.md` and 
 
 ## Artifacts
 
-- When I ask for an artifact, use the Scena skill to create it, with `--taste paper` by default.
+- When I ask for an artifact, use the Scena skill and invoke `taste-lume` by default. Follow its freeform HTML workflow unless I request another visual style.
+- Publish new Scena artifacts to the authenticated personal organization on https://artifacts.marcos.id by default, on every device. Return the verified private browser link. Use a different destination only when I request it or the artifact already belongs there.
 - Prefer visual artifacts with diagrams, illustrations, charts, and interactive elements where they help explain the content. Keep text concise.
 
 ## Working with me
@@ -46,7 +47,7 @@ Never use `/my-voice` for skills, agent instructions (including `AGENTS.md` and 
 Read the relevant file before starting the corresponding task.
 
 - Library, framework, SDK, API, CLI or cloud service questions — `~/.agents/rules/context7.md`.
-- Remote development or an SSH session — `~/.agents/rules/remote-dev.md`.
+- Remote development, SSH, or delivery of any localhost app, preview, or local file — read `~/.agents/rules/remote-dev.md` immediately before delivery. In Rex, check the current client each time, including in already-running conversations.
 - Model selection for delegated work — `~/.agents/rules/models.md`.
 
 Use Todoist for personal reminders. Keep lasting technical decisions in the repository.

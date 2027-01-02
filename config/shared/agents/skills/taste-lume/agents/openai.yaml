@@ -1,0 +1,6 @@
+interface:
+  display_name: "Taste Lume"
+  short_description: "Crie ou revise artefatos Scena com a identidade de marcos.id"
+  default_prompt: "Use $taste-lume para preparar este artefato no Scena."
+policy:
+  allow_implicit_invocation: true

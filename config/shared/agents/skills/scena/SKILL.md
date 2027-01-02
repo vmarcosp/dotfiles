@@ -13,8 +13,15 @@ set up a server, follow [Open the first Scena review](references/first-review.md
 Run the setup on the intended machine and return the review link.
 
 For any request to create, preview, revise or open an artifact or canvas, finish
-with a usable Scena browser link. Choose by the reader's device and intended
-access before opening anything. For an intentionally local review or board,
+with a usable Scena browser link.
+
+For Marcos's new standalone artifacts, publish by default to the authenticated
+personal organization `Artifacts` on `https://artifacts.marcos.id`, regardless
+of the reader's device. Follow [Private hosted publishing](references/visual-artifact.md#publish-to-the-hosted-server).
+Use a private authenticated review and verify the returned browser link.
+Keep revisions on their existing review and server. For explicitly requested
+local or alternate destinations, use the appropriate reader and access path
+below. For an intentionally local review or board,
 clear `SCENA_REMOTE` and `SCENA_BOARD_LINK` in each command's shell before
 opening, creating or adding HTML. Keep the selected `SCENA_PROFILE`.
 
@@ -182,6 +189,9 @@ Test the copyable fallback from the standalone file. See the
 and [field limits](https://scena.hypolabs.co/docs/delivery/#submission-api).
 
 ## Choose how to open the review
+
+For new artifacts use the private hosted default above. The local and guest
+options below apply to explicitly requested destinations or existing reviews.
 
 - **Same desktop:** Run `scena start <path> --local --headless --no-browser --json`.
   Open the private `browser_url` (`launcher_url` on older builds) in the author's browser on that machine.
