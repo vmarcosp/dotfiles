@@ -1,8 +1,10 @@
 # Distribuição de skills
 
-Use Node.js e npm para executar os comandos em um projeto limpo. Para instalação global, acrescente `-g`. Cada URL seleciona uma pasta com seu próprio `SKILL.md` e arquivos auxiliares. A descoberta pela raiz do repositório pode omitir as skills em `config/`.
+Use Node.js e npm para executar os comandos em um projeto limpo. Para instalação global, acrescente `-g`. Cada URL seleciona uma pasta com seu próprio `SKILL.md` e arquivos auxiliares. A listagem da raiz sem selecionar uma skill pode omitir os diretórios em `config/`.
 
 ## Catálogo atual
+
+Os seis itens também aceitam o comando curto `npx skills add vmarcosp/dotfiles --skill <slug>`. Use o slug específico da tabela.
 
 | Slug | Instalação | Requisitos de execução |
 | --- | --- | --- |
@@ -42,4 +44,4 @@ Instale somente uma variante de `handoff` por projeto. Ambas têm o mesmo nome d
 
 ## Verificação
 
-Rode `python3 tests/skills-distribution.py` no checkout a publicar. O teste instala cada pacote autoral em um projeto limpo, compara seus arquivos e verifica a preservação de permissões executáveis. Depois de publicar em main, rode `python3 tests/skills-distribution.py --remote` para verificar as URLs públicas contra a mesma revisão local.
+Rode `python3 tests/skills-distribution.py` no checkout a publicar. O teste instala cada pacote autoral em um projeto limpo, compara seus arquivos e verifica a preservação de permissões executáveis. Depois de publicar em main, rode `python3 tests/skills-distribution.py --remote` para verificar as URLs públicas contra a mesma revisão local. Use `--catalog-root` para testar os seis comandos curtos a partir da raiz, com ou sem `--remote`.

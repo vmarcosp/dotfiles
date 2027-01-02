@@ -9,6 +9,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC = "https://github.com/vmarcosp/dotfiles/tree/main"
+CATALOG = {"deliberate", "demo", "forge", "notification", "orchestrate", "pr-explainer"}
 SHARED = "config/shared/agents/skills"
 MACOS = "config/macos/agents/skills"
 OMARCHY = "config/omarchy/agents/skills"
@@ -38,7 +39,7 @@ def manifest(directory):
     return result
 
 
-def check_package(name, folder, temporary, remote):
+def check_package(name, folder, temporary, remote, catalog_root):
     source = ROOT / folder
     project = temporary / "project"
     home = temporary / "home"
@@ -54,7 +55,10 @@ def check_package(name, folder, temporary, remote):
         "NPM_CONFIG_CACHE": str(temporary.parent / "npm-cache"),
     }
     subprocess.run(["git", "init", "-q"], cwd=project, env=env, check=True)
-    url = f"{PUBLIC}/{folder}" if remote else str(source)
+    if catalog_root:
+        url = "vmarcosp/dotfiles" if remote else str(ROOT)
+    else:
+        url = f"{PUBLIC}/{folder}" if remote else str(source)
     command = [
         "npx", "--yes", "skills", "add", url, "--skill", name, "--agent", "codex",
         "--copy", "--project", "--yes", "--no-telemetry", "--no-config",
@@ -81,11 +85,15 @@ def check_package(name, folder, temporary, remote):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--remote", action="store_true", help="Install the public main versions")
+    parser.add_argument("--catalog-root", action="store_true",
+                        help="Test the six short catalog commands from the repository root")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="dotfiles-skills-test-") as temp:
         root = Path(temp)
         for index, (name, folder) in enumerate(PACKAGES):
-            check_package(name, folder, root / str(index), args.remote)
+            if args.catalog_root and name not in CATALOG:
+                continue
+            check_package(name, folder, root / str(index), args.remote, args.catalog_root)
 
 
 if __name__ == "__main__":
