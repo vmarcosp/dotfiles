@@ -3,9 +3,11 @@ name: brain
 description: How coding agents use Marcos's private notes vault (the "Brain") — where it lives, what may be read, the one folder agents write (Agent/), how agent notes are laid out and kept, and how to look up people, projects and terms. Use when reading or writing anything in the Brain, resolving a person, project or term, or deciding where an agent note goes.
 ---
 
-The vault's location, what must never be read and how to look things up are machine-local: read
-`~/.agents/AGENTS.local.md` first. The vault documents itself: its root `AGENTS.md` (folders,
-boundaries, frontmatter) and `Agent/README.md` (the agent folder). Read both before writing.
+This workflow requires a configured private Brain vault. Read `~/.agents/AGENTS.local.md`
+first for the vault path, access limits and lookup method. If configuration or access is
+missing, stop before searching and report the blocker. Read the vault's root `AGENTS.md` for its
+boundaries and frontmatter schema. Before writing, also read `Agent/README.md`.
+Stop if required instructions are missing.
 
 ## Rules
 

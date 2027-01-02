@@ -3,7 +3,13 @@ name: feature-flow
 description: Drive a large Jira story from the story to an approved, merged RFC (Mode B, steps 1–2 of Marcos's method) and hand it to /orchestrate. Checks the story, gathers context from pinned sources, has a named high-tier agent write the RFC with the repo's rfc skill, gets an independent high-tier review, presents the reviewed RFC to Marcos and resolves the open questions one at a time. Use when Marcos starts a new phase or large story ("start phase N", "write the RFC", "feature-flow PROJ-123"), or asks for "the full flow" before a run.
 ---
 
-Method and reasons: `~/projects/brain/Agent/Method/` (`Working modes.md`, `Working with
+This personal workflow requires Jira access, the `brain` skill with its configured private vault
+and schema, the Brain variant of `handoff`, model tiers and independent agents. Verify these
+before starting. Check the project's `rfc` and `open-pr` skills before their stages. If a
+dependency is missing, stop at that step and report it. Confirm the next workflow is available before
+handing off to it.
+
+Use the vault resolved by `brain`. Read its method notes in `Agent/Method/` (`Working modes.md`, `Working with
 Marcos.md`). State goes to the Brain epic folder (skill `brain`); context across `/compact` through
 `/handoff`. The orchestrator delegates the writing; it decides by rule what a rule settles and brings
 Marcos only scope, deadlines, other people's dependencies and what is outside the mandate.

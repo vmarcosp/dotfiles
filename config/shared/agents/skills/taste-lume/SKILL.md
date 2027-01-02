@@ -6,8 +6,10 @@ description: Use when Marcos requests Lume or the marcos.id identity for a new o
 # Taste Lume
 
 Use by default for Marcos's Scena artifacts unless he requests another visual style.
-Load the installed [Scena skill](../scena/SKILL.md) for its artifact, access, inspection
-and publication workflow. Use Scena's freeform HTML path without a
+Resolve `SKILL_DIR` to the directory containing this file.
+Load the installed `scena` skill for artifact, access, inspection and publication instructions.
+Local rendering needs only Python 3. If the skill or CLI is missing, limit work to local drafts
+and offline checks. Report any blocked inspection, revision or publication. Use Scena's freeform HTML path without a
 `--taste` argument. Keep the upstream skill and its taste registry unchanged.
 
 1. Identify the reader, task and destination. For a new artifact, start with the appropriate
@@ -26,9 +28,7 @@ and publication workflow. Use Scena's freeform HTML path without a
    unusual HTML, especially inline templates containing head or body tags.
 
    ```sh
-   taste="$HOME/.agents/skills/taste-lume"
-   python3 "$taste/scripts/render.py" source.html editorial.css ready.html
-   scena inspect ready.html --json
+   python3 "$SKILL_DIR/scripts/render.py" source.html editorial.css ready.html
    ```
 
 4. Open the result offline in a fresh browser at 390 and 1280 CSS pixels in light and dark.
@@ -36,8 +36,8 @@ and publication workflow. Use Scena's freeform HTML path without a
    controls and charts. Confirm the fonts load, no new requests occur and the file fits 5 MiB.
    For a revision compare text, scripts, targets and interactions. Keep any APIs subject to Scena's
    per-revision approval. Fix regressions before publishing.
-5. Follow Scena for the authorized destination. For an existing hosted review, recheck its remote
-   version and digest immediately before publishing. Use `scena publish ready.html --remote "$server"
+5. Run `scena inspect ready.html --json` before publishing. Follow Scena for the authorized destination.
+   For an existing hosted review, recheck its remote version and digest immediately before publishing. Use `scena publish ready.html --remote "$server"
    --review "$id" --expect-revision "$digest" --json` with the **new file's** inspected digest.
    This flag checks the upload, not the remote head. Verify the resulting ID, exported digest,
    comments, permissions and canvas placements. Leave public snapshots pinned. Return the existing
