@@ -4,7 +4,7 @@ Use when one flow is recorded twice (default vs themed instance, before vs after
 
 ## 1. Record both takes
 
-- The two plans differ only in `url`; keep steps, fps and timings identical so the takes stay in sync.
+- Use 60 fps for both takes. The two plans differ only in `url`; keep steps and timings identical so the takes stay in sync.
 - The compositor makes 1920×1080 clips; the browser window inside each clip is the crop `1640:946:140:66`.
 - Check each take's frame count against its plan before composing (expected `sum(round(step.seconds × fps))`).
 
