@@ -53,8 +53,15 @@ for profile in macos pc; do
     [ "$instructions" -ef "$dst" ]
   done
   [ ! -e "$HOME/.agents/AGENTS.local.md" ]
-  [ -f "$HOME/.claude/commands/commit-sync.md" ]
-  [ -f "$HOME/.codex/skills/commit-sync/SKILL.md" ]
+  [ "$HOME/.claude/commands" -ef config/shared/agents/commands ]
+  mkdir -p "$HOME/.codex/skills" "$HOME/.config/opencode/commands"
+  ln -s "$PWD/config/shared/codex/skills/obsolete" "$HOME/.codex/skills/obsolete"
+  ln -s "$PWD/config/shared/agents/commands/obsolete.md" "$HOME/.config/opencode/commands/obsolete.md"
+  ln -s missing "$HOME/.codex/skills/external"
+  run --skills
+  [ ! -L "$HOME/.codex/skills/obsolete" ]
+  [ ! -L "$HOME/.config/opencode/commands/obsolete.md" ]
+  [ -L "$HOME/.codex/skills/external" ]
   [ -d "$HOME/.claude/agents" ]
   [ ! -L "$HOME/.claude/rules" ]
   [ -f "$HOME/.agents/rules/context7.md" ]
@@ -70,6 +77,10 @@ for profile in macos pc; do
   [ "$skills" -ef "$HOME/.claude/skills" ]
   [ "$skills/my-private" -ef "$private/my-private" ]
   [ -f "$skills/skill-manager/SKILL.md" ]
+  [ "$HOME/.agents/rules/lead.md" -ef config/shared/agents/rules/lead.md ]
+  for name in qa research review forge demo; do
+    [ "$skills/$name/SKILL.md" -ef "config/shared/agents/skills/$name/SKILL.md" ]
+  done
   [ "$skills/explain" -ef config/shared/agents/skills/explain ]
   [ -x "$skills/explain/scripts/new" ]
   [ -x "$skills/explain/scripts/render" ]

@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 #
 # worktree - Create or remove git worktrees with automatic .env copy and dependency installation
-# Usage: worktree [--detached] <branch-name> | worktree remove <branch-name>
+# Usage: worktree [--detached] [--base <ref>] <branch-name> | worktree remove <branch-name>
 #
 
 set -e
 
 DETACHED=false
+BASE=""
 
 # Colors for output
 RED='\033[0;31m'
@@ -14,15 +15,14 @@ GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
 NC='\033[0m' # No Color
 
-# Get repo info
-get_repo_info() {
-    local repo_root repo_name
-    repo_root=$(git rev-parse --show-toplevel 2>/dev/null) || {
-        echo -e "${RED}Error: Not in a git repository${NC}" >&2
-        exit 1
-    }
-    repo_name=$(basename "$repo_root")
-    echo "$repo_root $repo_name"
+# Git lists the canonical checkout first. Preserve spaces in its path.
+canonical_root() {
+    local first
+    if ! IFS= read -r -d '' first < <(git worktree list --porcelain -z); then
+        echo "Error: Not in a git repository" >&2
+        return 1
+    fi
+    printf '%s\n' "${first#worktree }"
 }
 
 # Get worktree path
@@ -30,7 +30,7 @@ get_worktree_path() {
     local repo_name="$1"
     local branch_name="$2"
     local sanitized_branch
-    sanitized_branch=$(echo "$branch_name" | tr '/' '-')
+    sanitized_branch=${branch_name//\//-}
     echo "$HOME/.worktrees/${repo_name}-wt-${sanitized_branch}"
 }
 
@@ -87,9 +87,10 @@ install_dependencies() {
 create_worktree() {
     local branch_name="$1"
     local detached="${2:-false}"
-    local repo_info worktree_base worktree_path
+    local repo_root repo_name worktree_base worktree_path
 
-    read -r repo_root repo_name <<< "$(get_repo_info)"
+    repo_root=$(canonical_root) || exit 1
+    repo_name=${repo_root##*/}
     worktree_base="$HOME/.worktrees"
     worktree_path=$(get_worktree_path "$repo_name" "$branch_name")
 
@@ -97,28 +98,38 @@ create_worktree() {
     mkdir -p "$worktree_base"
 
     # Check if worktree already exists
-    if [ -d "$worktree_path" ]; then
+    if [ -e "$worktree_path" ] || [ -L "$worktree_path" ]; then
         echo -e "${YELLOW}Worktree already exists at $worktree_path${NC}"
         exit 1
     fi
 
-    # Determine if branch exists
-    local git_ref
-    if git show-ref --verify --quiet "refs/heads/$branch_name" || \
-       git show-ref --verify --quiet "refs/remotes/origin/$branch_name"; then
-        git_ref="$branch_name"
-    else
-        git_ref="-b $branch_name"
-    fi
-
-    # Create worktree
+    git check-ref-format --branch "$branch_name" >/dev/null
+    local base="$BASE" start remote_head
     echo -e "${GREEN}Creating worktree at $worktree_path...${NC}"
-    if ! git worktree add "$worktree_path" $git_ref 2>/dev/null; then
-        # Try with -b flag if it failed
-        if ! git worktree add -b "$branch_name" "$worktree_path"; then
-            echo -e "${RED}Failed to create worktree${NC}" >&2
+    if git show-ref --verify --quiet "refs/heads/$branch_name" ||
+       git show-ref --verify --quiet "refs/remotes/origin/$branch_name"; then
+        if [ -n "$base" ]; then
+            echo "--base requires a new branch" >&2
             exit 1
         fi
+        git worktree add "$worktree_path" "$branch_name"
+    else
+        if [ -z "$base" ]; then
+            remote_head=$(git ls-remote --symref origin HEAD)
+            start=$(printf '%s\n' "$remote_head" | awk '$1 == "ref:" && $3 == "HEAD" {print $2}')
+            if [[ "$start" != refs/heads/* ]]; then
+                echo "Cannot determine origin's default branch. Specify --base." >&2
+                exit 1
+            fi
+            base="origin/${start#refs/heads/}"
+        fi
+        if [[ "$base" == origin/* ]]; then
+            git check-ref-format "refs/heads/${base#origin/}"
+            git fetch origin "refs/heads/${base#origin/}"
+            base=FETCH_HEAD
+        fi
+        start=$(git rev-parse --verify --end-of-options "$base^{commit}")
+        git worktree add --no-track -b "$branch_name" "$worktree_path" "$start"
     fi
 
     # Copy .env files
@@ -140,9 +151,11 @@ create_worktree() {
 # Remove worktree
 remove_worktree() {
     local branch_name="$1"
-    local repo_info worktree_path
+    local repo_root repo_name worktree_path
 
-    read -r repo_root repo_name <<< "$(get_repo_info)"
+    git check-ref-format --branch "$branch_name" >/dev/null
+    repo_root=$(canonical_root) || exit 1
+    repo_name=${repo_root##*/}
     worktree_path=$(get_worktree_path "$repo_name" "$branch_name")
 
     if [ ! -d "$worktree_path" ]; then
@@ -169,27 +182,40 @@ remove_worktree() {
 }
 
 # Main
-# Parse --detached flag (position-independent, before the branch/subcommand)
 ARGS=()
-for arg in "$@"; do
-    case "$arg" in
+while [ "$#" -gt 0 ]; do
+    case "$1" in
         --detached) DETACHED=true ;;
-        *) ARGS+=("$arg") ;;
+        --base)
+            if [[ -n "$BASE" || -z "${2:-}" || "$2" == -* ]]; then
+                echo "Expected one --base <ref>" >&2
+                exit 1
+            fi
+            BASE="$2"
+            shift
+            ;;
+        *) ARGS+=("$1") ;;
     esac
+    shift
 done
 set -- "${ARGS[@]+"${ARGS[@]}"}"
 
 case "${1:-}" in
     --help|-h)
-        echo "Usage: worktree [--detached] <branch-name>  Create a new worktree"
+        echo "Usage: worktree [--detached] [--base <ref>] <branch-name>  Create a new worktree"
         echo "       worktree remove <branch-name>        Remove a worktree"
         echo ""
+        echo "  --base REF  Start a new branch at REF (default: freshly fetched origin HEAD)"
         echo "  --detached  Create Rex tab in background (no focus switch)"
         exit 0
         ;;
     remove)
-        if [ -z "${2:-}" ]; then
-            echo -e "${RED}Error: branch name required${NC}" >&2
+        if [ -n "$BASE" ]; then
+            echo "--base is for creation only" >&2
+            exit 1
+        fi
+        if [ "$#" -ne 2 ]; then
+            echo -e "${RED}Error: one branch name required${NC}" >&2
             echo "Usage: worktree remove <branch-name>" >&2
             exit 1
         fi
@@ -197,10 +223,14 @@ case "${1:-}" in
         ;;
     "")
         echo -e "${RED}Error: branch name required${NC}" >&2
-        echo "Usage: worktree [--detached] <branch-name> | worktree remove <branch-name>" >&2
+        echo "Usage: worktree [--detached] [--base <ref>] <branch-name> | worktree remove <branch-name>" >&2
         exit 1
         ;;
     *)
+        if [ "$#" -ne 1 ]; then
+            echo "Expected a single branch name" >&2
+            exit 1
+        fi
         create_worktree "$1" "$DETACHED"
         ;;
 esac

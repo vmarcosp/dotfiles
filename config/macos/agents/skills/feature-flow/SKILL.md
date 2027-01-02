@@ -61,8 +61,8 @@ Done when Marcos says the RFC is approved.
 
 ## 6. Merge and hand off
 
-The writer sets the status to Approved; open the docs-only PR with the repo's `open-pr` skill (pass the
-description through `/my-voice`). Marcos merges. Update `State.md`, then recommend a run or no run with
+The writer sets the status to Approved; open the docs-only PR with the repo's `open-pr` skill.
+Marcos merges. Update `State.md`, then recommend a run or no run with
 the reason. On a run, continue with `/orchestrate` (Prepare); otherwise `/forge`.
 
 Done when the RFC is merged as Approved and the next step is decided.

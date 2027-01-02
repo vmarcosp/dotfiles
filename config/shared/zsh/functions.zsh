@@ -28,18 +28,6 @@ kill-ports() {
   done
 }
 
-commit-sync() {
-  git add .
-  git commit -m "*"
-
-  if ! git pull --rebase; then
-    print -u2 "commit-sync: pull stopped with conflicts. Resolve them before pushing."
-    return 1
-  fi
-
-  git push
-}
-
 commit-changelog() {
   local prefix
   prefix=$([ -n "$1" ] && echo "docs($1):" || echo "docs:")

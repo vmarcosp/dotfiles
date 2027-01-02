@@ -1,6 +1,6 @@
 ---
 name: handoff
-description: Save and resume session context using the project's handoff.md. Use before /compact or at the end of a session ("/handoff", "/handoff write"), right after /compact or in a fresh session ("/handoff read", "resume", "where were we"), and when a task ends ("/handoff close").
+description: Save project state in handoff.md when resumption needs it, restore it on return, or close a handoff. Use for /handoff write, read or close.
 ---
 
 ## Local mode
