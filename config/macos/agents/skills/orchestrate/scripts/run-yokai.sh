@@ -32,11 +32,13 @@ verified() {
 status() {
   local log=$1 pid=''
   if [ -f "$log.pid" ]; then pid=$(cat "$log.pid"); fi
+  if [[ $pid =~ ^[1-9][0-9]*$ ]] && kill -0 "$pid" 2>/dev/null; then
+    if verified "$log" "$pid"; then echo "RUNNING $pid"; return; fi
+    if [ ! -f "$log.exit" ]; then echo UNVERIFIED; return; fi
+  fi
   if [ -f "$log.exit" ]; then
     local code; code=$(cat "$log.exit")
     if [ "$code" = stopped ]; then echo STOPPED; else echo "EXITED $code"; fi
-  elif [[ $pid =~ ^[1-9][0-9]*$ ]] && kill -0 "$pid" 2>/dev/null; then
-    if verified "$log" "$pid"; then echo "RUNNING $pid"; else echo UNVERIFIED; fi
   elif [ -f "$log.pid" ]; then
     echo "EXITED unknown"   # died without writing its code (killed from outside, or its pane closed)
   else
@@ -107,7 +109,7 @@ case "$cmd" in
       RUNNING*)
         pid=${state#RUNNING }
         verified "$LOG" "$pid" || { echo "wrapper identity changed" >&2; exit 1; }
-        kill -TERM "$pid" || exit 1
+        if [ ! -f "$LOG.exit" ]; then kill -TERM "$pid" || exit 1; fi
         for _ in 1 2 3 4 5 6 7 8 9 10; do
           [ "$(status "$LOG")" = "$state" ] || break
           sleep 1
