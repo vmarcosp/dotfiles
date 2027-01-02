@@ -104,7 +104,7 @@ create_worktree() {
     fi
 
     git check-ref-format --branch "$branch_name" >/dev/null
-    local base="$BASE" start remote_head
+    local base="$BASE" start remote_head remote_ref remote_tracking expected fetched
     echo -e "${GREEN}Creating worktree at $worktree_path...${NC}"
     if git show-ref --verify --quiet "refs/heads/$branch_name" ||
        git show-ref --verify --quiet "refs/remotes/origin/$branch_name"; then
@@ -124,9 +124,21 @@ create_worktree() {
             base="origin/${start#refs/heads/}"
         fi
         if [[ "$base" == origin/* ]]; then
-            git check-ref-format "refs/heads/${base#origin/}"
-            git fetch origin "refs/heads/${base#origin/}"
-            base=FETCH_HEAD
+            remote_ref="refs/heads/${base#origin/}"
+            remote_tracking="refs/remotes/$base"
+            git check-ref-format "$remote_ref"
+            expected=$(git ls-remote --exit-code origin "$remote_ref" | awk -v ref="$remote_ref" '$2 == ref {print $1}')
+            if [[ ! "$expected" =~ ^[0-9a-f]{40}([0-9a-f]{24})?$ ]]; then
+                echo "Cannot determine the remote base SHA" >&2
+                exit 1
+            fi
+            git fetch --no-write-fetch-head origin "$remote_ref:$remote_tracking"
+            fetched=$(git rev-parse --verify "$remote_tracking^{commit}")
+            if [ "$fetched" != "$expected" ]; then
+                echo "Remote base changed while fetching. Retry with the new base." >&2
+                exit 1
+            fi
+            base="$expected"
         fi
         start=$(git rev-parse --verify --end-of-options "$base^{commit}")
         git worktree add --no-track -b "$branch_name" "$worktree_path" "$start"
@@ -160,6 +172,16 @@ remove_worktree() {
 
     if [ ! -d "$worktree_path" ]; then
         echo -e "${RED}Worktree not found at $worktree_path${NC}" >&2
+        exit 1
+    fi
+
+    local registered_branch
+    registered_branch=$(git -C "$worktree_path" symbolic-ref --quiet HEAD) || {
+        echo "Worktree is detached or unavailable: $worktree_path" >&2
+        exit 1
+    }
+    if [ "$registered_branch" != "refs/heads/$branch_name" ]; then
+        echo "Worktree branch does not match $branch_name: $registered_branch" >&2
         exit 1
     fi
 

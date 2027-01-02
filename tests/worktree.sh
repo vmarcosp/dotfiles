@@ -44,6 +44,14 @@ git -C "$tmp/seed" push origin dependency >/dev/null 2>&1
 third="$HOME/.worktrees/canonical checkout-wt-feat-dependent"
 [ "$(git -C "$third" rev-parse HEAD)" = "$(git -C "$tmp/seed" rev-parse HEAD)" ]
 
+# A slash and a hyphen can produce the same path. Refuse to remove a different branch.
+if "$worktree" remove feat-default </dev/null; then exit 1; fi
+[ -d "$first" ]
+git -C "$second" switch --detach >/dev/null 2>&1
+if "$worktree" remove feat/explicit </dev/null; then exit 1; fi
+[ -d "$second" ]
+git -C "$second" switch feat/explicit >/dev/null 2>&1
+
 # Removal from a sibling worktree addresses the same canonical path.
 unlink "$second/.env.test"
 (cd "$first" && "$worktree" remove feat/explicit)
