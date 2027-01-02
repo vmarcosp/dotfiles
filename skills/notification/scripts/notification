@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  echo 'Usage: notification <title> [message] [--tone info|alert] [--subtitle <text>] [--group <id>] [--remove]'
+  echo 'Use -- to end options. --group is ignored. --remove exits without sending.'
+}
+
+fail() {
+  printf 'Error: %s\n' "$1" >&2
+  usage >&2
+  exit 1
+}
+
+tone=info
+subtitle=''
+remove=false
+args=()
+while (($#)); do
+  case $1 in
+    --tone|--subtitle|--group)
+      (($# >= 2)) || fail "$1 requires a value"
+      case $1 in
+        --tone) tone=$2 ;;
+        --subtitle) subtitle=$2 ;;
+      esac
+      shift 2 ;;
+    --remove) remove=true; shift ;;
+    --help|-h) usage; exit 0 ;;
+    --) shift; args+=("$@"); break ;;
+    -*) fail "unknown option $1" ;;
+    *) args+=("$1"); shift ;;
+  esac
+done
+
+if [[ $remove == true ]]; then exit 0; fi
+title=${args[0]-}
+body=${args[1]-}
+[[ -n $title ]] || fail 'title is required'
+((${#args[@]} <= 2)) || fail 'too many arguments'
+case $tone in
+  info) sound=Glass; urgency=low ;;
+  alert) sound=Basso; urgency=critical ;;
+  *) fail 'tone must be info or alert' ;;
+esac
+
+platform=$(uname -s)
+if [[ $platform == Darwin ]] && command -v osascript >/dev/null; then
+  if [[ $tone == alert && -z $subtitle ]]; then subtitle='Atenção necessária'; fi
+  exec osascript - "$title" "$body" "$subtitle" "$sound" <<'APPLESCRIPT'
+on run argv
+    display notification (item 2 of argv) with title (item 1 of argv) subtitle (item 3 of argv) sound name (item 4 of argv)
+end run
+APPLESCRIPT
+fi
+
+if [[ -n $subtitle ]]; then body="${subtitle}${body:+ — $body}"; fi
+if [[ $platform == Linux ]]; then
+  if command -v omarchy-notification-send >/dev/null; then
+    # Omarchy parses flags in either text position and has no -- delimiter.
+    if [[ $title == -* ]]; then title=" $title"; fi
+    if [[ $body == -* ]]; then body=" $body"; fi
+    exec omarchy-notification-send -u "$urgency" "$title" "${body:- }"
+  elif command -v notify-send >/dev/null; then
+    exec notify-send -u "$urgency" -- "$title" "$body"
+  fi
+fi
+printf '🔔 %s%s\n' "$title" "${body:+: $body}"
