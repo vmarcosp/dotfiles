@@ -1,6 +1,6 @@
 ---
 name: deliberate
-description: Get an unanchored outside opinion before a decision that is not obvious — a halt in a run, a red gate, a scope or design call, a fix with several valid paths — at one of three levels (quick, standard, council). The brief carries the situation, the evidence and the options, never the orchestrator's conclusion; the orchestrator decides and records both views. Use when the orchestrate skill or Marcos's mandate asks for a second opinion, or when Marcos says "deliberate", "/deliberate quick|standard|council", "get a second opinion", "ask another model".
+description: Get an independent second opinion before an unclear decision. Use for /deliberate quick, standard or council, when a workflow requires another opinion, or when the user asks to consult another model.
 ---
 
 `/deliberate [quick|standard|council] [model=<model>]`. An opinion is worth something only if the
@@ -21,23 +21,24 @@ use for     reversible, cheap,        not obvious, medium impact     irreversibl
             a sanity check            (a halt, a red gate, a fix)    scope or design, costly to undo
 ```
 
-**Who picks.** Marcos, by naming the level (and `model=` to change the consultant at any level). Else
-the agent, by the rule in the table, saying in one line before consulting: "deliberate: standard,
-because …". Resolve tiers through `~/.agents/rules/models.md`. Prefer distinct models for council; report when both opinions use the same model. An explicit `model=` overrides the tier; include effort as `model=<name>:<effort>`.
+Use the user's level or choose from the table. State the level and reason before consulting.
+An explicit `model=<name>:<effort>` wins. Resolve tiers through `~/.agents/rules/models.md`
+when present. Otherwise choose a general reasoning model at medium effort for medium and
+the strongest available reasoning model at high effort for high. Report model, effort and
+any limitations. Prefer distinct models for council. Report when both use the same model.
 
 ## 1. Brief
 
-Use the current harness's independent subagent capability when it can start a consultant with
-only the brief below and the resolved model and effort. Otherwise, use a fresh headless agent
-session for each consultant. Discover available backends and identifiers with `yokai turn --list`
-and `yokai turn --list <backend>`. Prefer the current backend when available; otherwise select a
-backend using the delegation rules in models.md. Resolve the tier for that backend through
-`~/.agents/rules/models.md`, honoring any explicit model override.
+Use independent subagents that receive only the brief and support the selected model and effort.
+Otherwise start a fresh session per consultant with an authorized headless agent CLI.
+If Yokai is installed, discover backends with `yokai turn --list` and identifiers with
+`yokai turn --list <backend>`. Prefer the current backend when it meets the delegation rules.
+If independent sessions are unavailable, return the brief and report the missing opinions.
 
-For a text-only opinion, run each consultant in a separate scratch repository:
+For a text-only opinion, initialize a separate Git scratch repository per headless session
+and supply only the brief. With Yokai, run
 `yokai turn <backend> --repo <scratch-repo> --model <id> --effort <effort> - < brief.md`.
-Initialize the scratch repository with Git and supply only the brief. Instruct each consultant
-to report its opinion and leave files unchanged. For code inspection, use
+Ask each consultant to report its opinion and leave files unchanged. For code inspection, use
 a read-only harness session or provide the relevant source excerpts in the brief. Keep the
 consultants independent and verify their claims against the evidence. Ask for a line limit in
 the Question so the answer stays short.
@@ -47,7 +48,7 @@ Situation   what is happening, in facts: phase, state, what failed or what is be
 Evidence    paths, SHAs, log excerpts, command output, links. Enough to check, not a summary of it.
 Options     2–4 options, each with what it does and what it costs or risks. Include "do nothing / wait"
             when it is real. Same level of detail for every option.
-Constraints the mandate (what needs Marcos), deadlines, what cannot change (approved RFC, gates).
+Constraints the mandate (what needs user approval), deadlines, what cannot change (approved RFC, gates).
 Question    "Which option, and why? What would change your answer? What did I miss?"
 ```
 
@@ -60,9 +61,9 @@ Done when the brief has the parts its level needs and no trace of your conclusio
 ## 2. Decide and record
 
 Read the answer(s), then decide. You may disagree; say why. In a council, when the two disagree and the
-decision falls under the mandate, bring Marcos the options with both views, one question at a time.
+decision falls under the mandate, bring the user the options with both views, one question at a time.
 
-Record in the run log (or the session's Brain note when there is no run): the level, the question, the
+Use the run log, session Brain note or chat, in that order. Record the level, the question, the
 options, each view in one or two lines, the decision, the reason and how to undo it. A decision that
 outlives the task also goes where it lasts: the RFC or ADR, or a comment on the issue.
 

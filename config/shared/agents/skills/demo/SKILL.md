@@ -8,6 +8,10 @@ disable-model-invocation: true
 
 Run `/demo` on explicit invocation. QA can call the evidence recorder directly. Resolve this skill's directory as `SKILL_DIR`.
 
+Both workflows use Bash, Node.js 20+ and npm. Recording also needs FFmpeg with libx264 and ffprobe.
+The launcher caches locked dependencies outside the checkout. It uses `CHROMIUM` if set, then system
+`chromium`, or downloads Playwright Chromium. Allow network access for initial downloads.
+
 - For QA, PR evidence or bug reproduction, follow [Evidence](EVIDENCE.md) and stop there.
 - For a product story or launch video, follow the commercial workflow below. An edited demo cannot verify a result.
 
@@ -15,7 +19,7 @@ Run `/demo` on explicit invocation. QA can call the evidence recorder directly. 
 
 1. **Choose the story.** Use the supplied URL and one audience benefit. Inspect the live site in an isolated Chromium context at 1600×880. Identify the opening, 2–4 moments and final result. Confirm unique visible selectors, destination URLs and scroll positions. Keep private profiles, credentials and unrelated tabs out of the take. Use safe demo data and reversible interactions.
 2. **Plan motion.** Write a JSON plan outside the repository using the format below. Default to 15–25 seconds, silent. Hold the loaded opening for 1–2 seconds. Allow 2–4 seconds per viewport of scroll, 0.8–1.5 seconds for each zoom, and 2–3 seconds to read the result. Keep the headline and controls in frame. Return wide before changing sections. End on the product benefit.
-3. **Rehearse.** Resolve this skill's directory as SKILL_DIR. Run `"$SKILL_DIR/scripts/record" --rehearse plan.json`. Check the step and frame totals. This runs the same browser actions and clock without screenshots, rendering or encoding. It makes real changes. Reset demo data before recording.
+3. **Rehearse.** Run `"$SKILL_DIR/scripts/record" --rehearse plan.json`. Check the step and frame totals. This runs the same browser actions and clock without screenshots, rendering or encoding. It makes real changes. Reset demo data before recording.
 4. **Render.** Run `"$SKILL_DIR/scripts/record" plan.json output.mp4` with a fresh output path. Honor an explicit output path. Otherwise use the user's video folder, with a unique name such as `demo/<slug>-<timestamp>.mp4`. Save the matching plan in `demo/plans/`. Create both directories if missing. The bundled compositor uses a warm neutral background, restrained shadow, minimal window with hostname, eased scrolling, cursor and click feedback. Preserve this look unless asked to change it.
 5. **Review.** Require a successful frame count check. Extract and inspect the opening, each focus, scroll midpoint, click destination and ending with FFmpeg. Check movement in consecutive frames. Fix clipped text, loading states, misplaced cursors, unintended jumps or blank frames and render again. Deliver the local MP4 link, duration, resolution, actual frame rate and any limitations. Keep the plan for reuse.
    - If encoding stops partway, a playable MP4 can still be incomplete. Compare its decoded frame count with the sum of each step’s rounded frame count; rerender to a fresh output path if needed.
@@ -46,7 +50,6 @@ Adapt selectors and timings to the inspected page. A step interpolates from the 
 - `scroll` is an absolute document Y in CSS pixels or `"bottom"`. Use separate scroll and focus steps. The recorder scrolls the document, not nested panes.
 - `target` is a unique Playwright selector. It moves the cursor to the element center. Optional `zoom` fits the element up to 1.7×. `wide` resets the camera. `click` acts at the end of the step. Use `expectURL` for same-tab navigation.
 - Default output is H.264 MP4, 1920×1080 at 60 fps. Capture steps the browser clock per frame, so rendering can take longer than playback. Native media and CSS animations may run at a different cadence. Use `"clock": false` for sites incompatible with controlled time. Review timing again. Use 30 fps if necessary and report why. Never duplicate a 30 fps recording to claim 60 fps.
-- Requires Node.js, npm, FFmpeg with libx264 and ffprobe. The launcher caches pinned dependencies outside the checkout. It uses CHROMIUM if set, system chromium if available, or downloads Playwright Chromium.
 
 ## Startup and rehearsal
 
