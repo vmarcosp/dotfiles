@@ -1,8 +1,8 @@
 # Visual HTML artifact for reading on a phone
 
 Trigger: "algo mais visual", "monta um artefato pra eu ler no iphone", a research digest or
-infographic the user will open on his phone. The text-first Scena Paper taste is not enough for
-this; build a standalone visual HTML page and publish it to his hosted server.
+infographic the user will open on his phone. Build a standalone visual HTML page and follow
+the intended publication destination.
 
 ## Shape
 
@@ -10,12 +10,10 @@ One HTML file, mobile-first, offline, under 5 MiB:
 
 - viewport: `width=device-width, initial-scale=1, viewport-fit=cover`;
   `font-size: clamp(...)`; single column under ~620px, two-column card grid on desktop.
-- inline all CSS/JS; no external requests. Embed display/body fonts as base64 from
-  `skills/scena/assets/taste/` (`fraunces.woff2`, `instrument-sans.woff2`, etc.) with
-  `@font-face` and `font-display: swap`.
-- editorial system that works well with this user: warm paper ground (`#f4efe6`), ink
-  (`#17150f`), one accent (orange `#ff5b2e`) plus 2 secondary accents, heavy serif display
-  figures (Fraunces) and a clean sans (Instrument Sans).
+- Inline all CSS and JS. Keep the page offline.
+- Use [Taste Lume](../../taste-lume/SKILL.md) for the default typography, palette and
+  offline assets. When the user requests another style, embed its fonts and apply its
+  editorial system.
 - structure for a curated digest: hero (eyebrow, big headline, short deck, source pills),
   stat band (3-4 big numbers), one inverted dark feature card with a real mini-chart
   (stacked bar, funnel, timeline, clock), then a numbered card grid where every card ends
@@ -48,16 +46,33 @@ Pitfalls:
 
 ## Publish to the hosted server
 
-Use HOME=/home/marcos. Publish as a new review in the owner's private single-owner org; the
-organization id is `ORG` in `~/.hermes/scripts/armin_paper.py`.
+For all new standalone Scena artifacts, use the private authenticated
+`Artifacts` organization on `https://artifacts.marcos.id` by default,
+independent of host or reader device. Use the current user's Scena profile.
+Check the authenticated account. From the organization list, use the ID
+of the owner's personal `Artifacts` organization for `<ORG>`. Stop if
+the match is missing or ambiguous.
 
 ```sh
-scena inspect <file>.html --json --agent            # -> revision digest
+scena auth status --remote https://artifacts.marcos.id
+scena org list --remote https://artifacts.marcos.id
+scena inspect <file>.html --json --agent
 scena publish <file>.html --remote https://artifacts.marcos.id \
-  --organization <ORG> --expect-revision <digest> --agent
+  --organization <ORG> \
+  --expect-revision <digest> --agent
 ```
 
-`scena publish --json` prints `browser_url` and `id`. Verify it landed before reporting:
-`scena list --remote https://artifacts.marcos.id | grep <id>` and a curl HEAD returning 200.
-Return only the link plus one line describing the visual in pt-BR. Do not hand over the
-local HTML path; the phone reads the hosted artifact.
+Use the revision digest from inspect. For an existing review, keep its server
+and ID, using `--review <id>` instead of creating a new review.
+Keep the organization's authenticated visibility and existing access grants.
+If authentication or access fails, recover it through the intended account
+or report the limitation. Never publish to another organization or a public
+destination as a fallback.
+
+Publish returns `browser_url` and `id`. Verify the review appears in
+`scena list --remote <server>` for the authenticated owner, using the selected server
+(`https://artifacts.marcos.id` for new default reviews).
+Check the exact returned browser link with the intended account when possible.
+An HTTP response or login page alone does not establish authenticated access.
+Return the private link plus one line describing the visual in pt-BR.
+For a requested local app or file, read `~/.agents/rules/remote-dev.md`.

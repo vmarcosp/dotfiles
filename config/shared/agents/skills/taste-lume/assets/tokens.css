@@ -1,0 +1,20 @@
+@font-face{font-family:"Marcos Instrument Serif";src:url(instrument-regular.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Marcos Instrument Serif";font-style:italic;src:url(instrument-italic.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Marcos DM Sans";src:url(dm-sans.woff2) format("woff2");font-display:swap}
+:root {
+  --tm-serif:"Marcos Instrument Serif",Georgia,serif;
+  --tm-sans:"Marcos DM Sans",Arial,sans-serif;
+  --tm-ink:#20241f; --tm-paper:#f1eddf; --tm-rule:#c9c5b8;
+  --tm-muted:#58584d; --tm-engraving:#575746; --tm-emphasis:#69674e;
+  --tm-accent:#994220; --tm-liked:#a12e22; --tm-code-bg:#e8e4d6; --tm-leader:#938d7e;
+  --tm-wash:color-mix(in srgb,var(--tm-paper) 92%,transparent);
+  --tm-grain:url(grain.png); --tm-mark:url(mark.svg);
+}
+@media (prefers-color-scheme:dark) {
+  :root {
+    --tm-ink:#f1eddf; --tm-paper:#20241f; --tm-rule:#525648;
+    --tm-muted:#c4c2ae; --tm-engraving:#d5cdb1; --tm-emphasis:#dcce9e;
+    --tm-accent:#f4ad81; --tm-liked:#ff9989; --tm-code-bg:#30362e; --tm-leader:#969682;
+  }
+}
+:focus-visible {outline:2px solid currentColor;outline-offset:4px}

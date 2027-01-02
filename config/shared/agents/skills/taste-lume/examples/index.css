@@ -1,0 +1,45 @@
+body {
+  margin: 0;
+  color: var(--tm-ink);
+  background: linear-gradient(var(--tm-wash),var(--tm-wash)), var(--tm-grain) repeat var(--tm-paper);
+  font: 16px/1.52 var(--tm-sans);
+}
+.notebook {
+  display: grid;
+  max-width: 896px;
+  grid-template-columns: minmax(0,3fr) minmax(0,5fr);
+  gap: 40px;
+  margin: auto;
+  padding: 64px 32px;
+}
+.signature {
+  display: block;
+  width: 48px;
+  height: 26px;
+  mask: var(--tm-mark) center / contain no-repeat;
+  background: currentColor;
+}
+.notebook h1 {font: 400 44px/1 var(--tm-serif); letter-spacing: -.035em; margin: 22px 0 0}
+.notebook p {color: var(--tm-muted); margin: 12px 0; max-width: 62ch}
+.notebook svg {color: var(--tm-engraving)}
+.notebook section {border-top: 1px solid var(--tm-rule)}
+.notebook details {border-bottom: 1px solid var(--tm-rule); padding-block: 6px}
+.notebook summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  cursor: pointer;
+  font: 400 26px/1.1 var(--tm-serif);
+}
+.notebook summary i {flex: 1; height: 2px; background: radial-gradient(circle,var(--tm-leader) 1px,transparent 1.2px) left/7px 2px repeat-x}
+.notebook time {font: italic 19px var(--tm-serif)}
+.notebook summary::after {content: "+"}
+.notebook details[open] summary::after {content: "−"}
+.notebook summary:is(:hover,:focus-visible) {color: var(--tm-accent)}
+@media(max-width:767px) {
+  .notebook {display: block; padding: 28px 23px}
+  .notebook header {display: grid; grid-template-columns: 1fr 80px; margin-bottom: 24px}
+  .notebook h1 {grid-column: 1/-1; font-size: 36px}
+  .notebook svg {width: 100%; height: auto; align-self: center}
+}
