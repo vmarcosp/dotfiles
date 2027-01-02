@@ -16,10 +16,13 @@ class InsertionPoint(HTMLParser):
 
     def __init__(self, html):
         super().__init__()
+        self.html = html
         self.lines = [0] + [m.end() for m in re.finditer('\n', html)]
-        self.pos = self.layer = None
+        self.pos = self.layer = self.layer_end = None
         self.feed(html)
         self.close()
+        if self.layer is not None and self.layer_end is None:
+            raise ValueError('Unclosed Lume layer')
 
     def source_index(self):
         line, col = self.getpos()
@@ -34,6 +37,8 @@ class InsertionPoint(HTMLParser):
             self.layer = self.source_index()
 
     def handle_endtag(self, tag):
+        if tag == 'style' and self.layer is not None and self.layer_end is None:
+            self.layer_end = self.html.index('>', self.source_index()) + 1
         if tag == 'head' and self.pos is None:
             self.pos = self.source_index()
 
@@ -54,7 +59,7 @@ def render(html, rules):
     point = InsertionPoint(html)
     if point.layer is not None:
         i = point.layer
-        j = html.index(END, i) + len(END)
+        j = point.layer_end
     elif point.pos is not None:
         i = j = point.pos
     else:
