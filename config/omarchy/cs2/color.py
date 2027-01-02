@@ -30,9 +30,12 @@ def stop(*_):
 
 
 def sunset(setting, *values):
-    return subprocess.check_output(
+    reply = subprocess.check_output(
         ["hyprctl", "hyprsunset", setting, *values], text=True, timeout=3
     ).strip()
+    if values and values != ("get",) and reply != "ok":
+        raise RuntimeError(f"Hyprsunset rejected {setting}: {reply}")
+    return reply
 
 
 def stop_tint(process):

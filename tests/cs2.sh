@@ -58,7 +58,7 @@ case $1 in
   update)
     [[ $2 == --cpu-shares ]]
     if [[ $3 == 512 ]]; then exit 1; fi
-    [[ ! -e "$HOME/offline" ]]
+    [[ ! -e "$HOME/offline" && ! -e "$HOME/offline-$4" ]]
     echo "$3" > "$HOME/$4" ;;
   *) exit 1 ;;
 esac
@@ -71,6 +71,13 @@ echo 256 > "$HOME/$first"
 echo 700 > "$HOME/$second"
 printf '%s 256\n%s 512\n' "$first" "$second" > "$state"
 touch "$HOME/offline"
+# A failed atomic replacement must leave the original journal intact.
+cp "$state" "$tmp/original-state"
+ln -s /usr/bin/false "$tmp/bin/mv"
+if config/omarchy/cs2/competitive.sh restore; then exit 1; fi
+cmp "$state" "$tmp/original-state"
+if compgen -G "$state.*" >/dev/null; then exit 1; fi
+unlink "$tmp/bin/mv"
 if config/omarchy/cs2/competitive.sh restore; then exit 1; fi
 test -s "$state"
 unlink "$HOME/offline"
@@ -82,6 +89,21 @@ config/omarchy/cs2/competitive.sh restore
 test ! -e "$state"
 grep -qx 1024 "$HOME/$first"
 grep -qx 700 "$HOME/$second"
+
+# A retry must preserve a manual change on an already restored container.
+echo 256 > "$HOME/$first"
+echo 512 > "$HOME/$second"
+printf '%s 256\n%s 512\n' "$first" "$second" > "$state"
+touch "$HOME/offline-$second"
+if config/omarchy/cs2/competitive.sh restore; then exit 1; fi
+test "$(cat "$state")" = "$second 512"
+grep -qx 1024 "$HOME/$first"
+echo 256 > "$HOME/$first"
+unlink "$HOME/offline-$second"
+config/omarchy/cs2/competitive.sh restore
+grep -qx 256 "$HOME/$first"
+grep -qx 1024 "$HOME/$second"
+test ! -e "$state"
 
 # Simulate a failure on the second update, then run the service's stop hook.
 sed 's|/sys/fs/cgroup/system.slice|$HOME|' config/omarchy/cs2/competitive.sh > "$tmp/competitive.sh"
@@ -114,6 +136,21 @@ for interrupted in (False, True):
         assert sunset.call_args_list[-3:] == [
             call("gamma", "100"), call("temperature", "6000"), call("identity", "true")
         ]
+
+# hyprctl can exit successfully while the daemon rejects a setter.
+error = "Invalid gamma value (should be in range 0-90%)"
+replies = ["6000", "85", "true", "ok", error, "ok", "ok", "ok"]
+with patch.object(color.subprocess, "check_output", side_effect=replies) as hyprctl:
+    try:
+        with ExitStack() as cleanup:
+            color.apply_tint(cleanup, 5300, 98)
+    except RuntimeError as exc:
+        assert error in str(exc)
+    else:
+        raise AssertionError("invalid gamma accepted")
+    assert [c.args[0][2:] for c in hyprctl.call_args_list[-3:]] == [
+        ["gamma", "85"], ["temperature", "6000"], ["identity", "true"]
+    ]
 
 events = Mock()
 events.recv.return_value = b"activewindow>>"
