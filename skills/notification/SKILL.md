@@ -10,10 +10,11 @@ disable-model-invocation: true
 Run only when the user requests a desktop alert. If they specify a milestone, wait for that event.
 Use a short title and a plain-text summary safe for a lock screen. Keep secrets and private logs out.
 
-Run the bundled Bash script relative to this skill's directory. Pass each value as a separate argument.
+Resolve `SKILL_DIR` to the directory containing this file. Run the bundled Bash script.
+Pass each value as a separate argument.
 
 ```bash
-bash scripts/notification "Review ready" "All checks passed" --subtitle "Build" --tone info
+bash "$SKILL_DIR/scripts/notification" "Review ready" "All checks passed" --subtitle "Build" --tone info
 ```
 
 - Use `info` by default and `alert` for blockers. macOS uses Glass or Basso. Linux uses low or critical urgency.

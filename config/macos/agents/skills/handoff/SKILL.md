@@ -38,6 +38,7 @@ Done when one path is chosen.
    - **Waiting on Marcos:** each item as a concrete action.
    - **Next steps:** in order, naming the first one exactly (for example "State › Before phase 4, item 1").
    - **Do not reopen:** decisions already taken.
+   - Redact secrets and private argument values from any process commands or logs saved in the note.
    - **Local state:** environment variable names without values, forged versions, local services
      and their ports, sign-ins the work needs, spare worktrees, uncommitted work, with the repo or path each lives in.
 2. Overwrite `handoff.md` with the frontmatter (`date`, `type: notes`) and the sections `Running`,
