@@ -89,6 +89,8 @@ Os agentes consultam as [regras](../config/shared/agents/rules) de Context7, ace
 
 ## Skills
 
+Para instalar só uma skill fora dos dotfiles, veja os [comandos e requisitos de distribuição pública](skills-distribution.md).
+
 O instalador reúne as skills em `~/.agents/skills/`. O Claude Code usa a mesma pasta por `~/.claude/skills`. Os links ficam em `~/.local/share/dotfiles/agents/`. Edite as fontes abaixo ou use `/skill-manager`.
 
 | Escopo | Diretório | Skills |
