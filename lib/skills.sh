@@ -35,8 +35,14 @@ link_local_skills() {
   for path in "$HOME/AGENTS.md" "$HOME/.codex/AGENTS.md" "$HOME/.claude/CLAUDE.md" "$HOME/.config/opencode/AGENTS.md"; do
     backup_then_link "$view/AGENTS.md" "$path" generated
   done
-  backup_then_link "$DOTFILES/config/shared/codex/skills/commit-sync" "$HOME/.codex/skills/commit-sync"
-  backup_then_link "$shared/commands/commit-sync.md" "$HOME/.config/opencode/commands/commit-sync.md"
+  # Remove obsolete per-client links only when this checkout owns the missing target.
+  for path in "$HOME/.codex/skills"/* "$HOME/.config/opencode/commands"/*.md; do
+    [ -L "$path" ] && [ ! -e "$path" ] || continue
+    old="$(readlink "$path")"
+    case "$old" in
+      "$DOTFILES/config/shared/codex/skills/${path##*/}"|"$shared/commands/${path##*/}") retire_skill "$path" ;;
+    esac
+  done
   for src in "${sources[@]}"; do
     path="$view/skills/${src##*/}"
     if [ -L "$path" ] && [ "$(readlink "$path")" != "$src" ]; then
@@ -57,6 +63,7 @@ retire_skill() {
   local path="$1" old
   old="$(readlink "$path")"
   case "$old" in
+    "$DOTFILES"/config/shared/codex/skills/*|"$DOTFILES"/config/shared/agents/commands/*) ;;
     "$DOTFILES"/config/*/agents/skills/*|"$HOME"/.local/share/dotfiles/private-skills/*|"$HOME"/.local/share/terminal-browser/app/skills/default/terminal-browser) ;;
     *) warn "Preserved unmanaged link: $path" >&2; return 1 ;;
   esac

@@ -20,7 +20,7 @@ current session; `none` skips the role. A model override is `model:<name>:<effor
 | `review` | `none` · `low` · `medium` · `high` · model override | Independent reviewer |
 | `rounds` | `1` · `2` | Review rounds; the second runs only if a fix changed the design or touched unreviewed code |
 | `fix` | `session` · `low` · `medium` · `high` · model override | Fixer |
-| `qa` | `none` · `low` · `medium` · `high` · model override | Agent with the repo's QA skill, preflight first |
+| `qa` | `none` · `low` · `medium` · `high` · model override | Agent running shared QA plus project checks |
 | `bots` | `1` · `<n>` | Rounds of review-bot findings to fix; after them, blockers only, or close (Marcos decides) |
 
 ## Presets
@@ -47,32 +47,26 @@ branch and whether a PR exists. Work in a worktree from the base, never in Marco
    force push, no `--no-verify`, nothing outside the scope). It commits, runs the gates, pushes with a
    plain push and opens the PR with the repo's PR skill when none exists. Check its gate claims against
    the commands' output, not its summary.
-3. **Review** (when `review` is not `none`): the reviewer reads the diff against the base and the source
-   of truth (RFC, story, findings) and returns ranked findings (blocker, should-fix, nit), each with
-   file, line and a concrete failure. It does not fix. Prefer `/code-review <PR>` using the resolved model and effort
-   when the repo has no review skill of its own. Classify each finding: fix now, follow-up, rejected
-   with a reason. Brief it with the code, not your conclusion.
+3. **Review** (when `review` is not `none`). Use the repo's review skill when available,
+   otherwise [review](../review/SKILL.md). Give the independent reviewer the base, head and
+   requirements without your conclusions. Ask for a verdict, ranked findings and check results.
+   Classify each finding as fix now, follow-up or rejected with a reason.
 4. **Fix.** The fixer applies, in one round: fix-now findings, review-bot comments per the PR policy
    (fix or answer each), and every red CI check; it answers each thread it addressed. Repeat 3–4 only
    within `rounds`.
-5. **Proof of work.** Attach evidence to the PR itself. Use video whenever possible. For UI changes,
-   record a before/after video or demonstrate the change against the input. Record at different
-   resolutions (e.g. desktop and mobile). Use the repo's video skill if it has one. When video is not
-   possible, attach command output, build/e2e transcripts or screenshots, plus the tested SHA.
-   Whenever the proof includes video, deliver one responsive HTML page with every final clip,
-   including clips recorded during QA. Label each workflow, viewport and tested SHA. Use inline
-   players with controls, seeking and `playsinline`. Verify each clip on the served page.
-   Lead the proof section of the final reply with the page URL. Keep individual files optional.
-   For Marcos on iPad or another Tailnet device, use the Scena skill to serve a read-only page
-   and return its MagicDNS URL and Tailscale IP fallback. Verify both from a fresh browser.
-   If the embedded videos exceed Scena's limit, use a private page with adjacent MP4s served
-   over the Tailnet with byte-range support. Keep private URLs and credentials out of public PRs.
-   Keep the PR evidence accessible to reviewers independently of Marcos's private page.
-   For each fix-now finding, include `file:line` and the command that proves the fix. As
-   orchestrator, check the evidence against the worker's claims before accepting the step.
-6. **QA** (when `qa` is not `none`): an agent with the repo's QA skill against the requirements, after a
-   preflight (sign-ins, model budget, services reachable). It posts the QA report as a Markdown PR
-   comment or in the PR body (not a chat-only summary); findings go back to step 4.
+5. **QA** (when `qa` is not `none`). Have the QA agent run [qa](../qa/SKILL.md) with any
+   project extensions against the current head. Send failures back to step 4 and retest.
+   Include the report and unresolved blockers in the authorized PR body or comment.
+6. **Proof of work** (all presets). Reuse QA evidence for the tested SHA. Fill only missing
+   coverage. For UI, show before and after or demonstrate the change against the input at
+   relevant resolutions, including desktop and mobile where supported. Follow the evidence
+   step in [QA](../qa/SKILL.md) for missing recordings. If video is unavailable, give
+   screenshots or transcripts and the reason. For each fix-now finding,
+   include `file:line` and the command that proves the fix. Check results against worker claims.
+   - Attach evidence accessible to PR reviewers with the tested SHA. Keep credentials and
+     private links out of the PR. Report any access or publication blocker.
+   - For video, reuse or complete the [QA review page](../qa/SKILL.md#review-page).
+     Lead the final evidence section for Marcos with its verified link.
 7. **Verify and report.** `gh pr checks <n>`; `gh pr view <n> --json mergeable,headRefOid`; no
    unanswered threads. Tell Marcos in a few lines: PR, head SHA, checks, what is left for him (approval,
    manual checks, merge) and the follow-ups filed.

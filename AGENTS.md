@@ -64,7 +64,7 @@ Omarchy still writes theme state under `~/.config/omarchy/themes`, `themed/`, `p
 - Neovim: `config/shared/nvim/init.lua`. See `docs/neovim.md`.
 - Use `/skill-manager` for skills. See `docs/agents.md` for the source directories. Run `./install.sh --skills` to rebuild the links in `~/.agents/skills`. Keep shared rules in `config/shared/agents/rules/`.
 - Edit the shared instructions in `config/shared/agents/AGENTS.md` and the OS layer in `config/<host>/agents/AGENTS.md`. Private overrides belong in `~/.agents/AGENTS.local.md`. Run `./install.sh --skills` to rebuild the local file. Keep its contents out of Git.
-- Keep command instructions in `config/shared/agents/commands/`. The Codex entry for commit-sync lives in `config/shared/codex/skills/commit-sync/`.
+- Keep command instructions in `config/shared/agents/commands/`.
 - Codex CLI: edit `config/shared/codex/defaults.toml` for fresh installs and shared MCP definitions. Keep `~/.codex/config.toml` private. Never link it to Git.
 - Omarchy desktop: `config/omarchy/hypr/`, `config/omarchy/config/shell.json`, then `hyprctl reload` / `hyprctl configerrors`
 - New symlink: `lib/links.sh`, then run `./install.sh --links`

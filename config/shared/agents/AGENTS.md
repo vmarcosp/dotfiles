@@ -13,22 +13,6 @@ Also:
 - Use bullets to organize long explanations.
 - Add ASCII diagrams when they clarify structure, flow, or relationships.
 
-## Writing
-
-For prose the user will send or ship — Slack, docs, READMEs, RFCs, emails, PR descriptions — run `/my-voice` before delivering. Same flags as `/humanizer`; my-voice wraps it and applies Marcos's voice (pt-BR and en-US).
-
-Infer defaults from the situation:
-
-- Slack / replies — `--voice casual --purpose email`
-- Docs, RFCs, READMEs — `--voice technical --purpose technical`
-- Hiring / stakeholder notes — `--voice professional`
-- Reviews / hard calls — `--voice blunt`
-- `--purpose marketing` — short paragraphs, one CTA
-- `--mode edit --file <path>` — in-place edits
-- `--mode detect --score` — audit only
-
-Never use `/my-voice` for skills, agent instructions (including `AGENTS.md` and `AGENTS.local.md`), code or configuration. For mixed changes, apply it only to the final human-facing prose. Chat replies follow Chat above.
-
 ## Artifacts
 
 - When I ask for an artifact, use the Scena skill and invoke `taste-lume` by default. Follow its freeform HTML workflow unless I request another visual style.
@@ -37,10 +21,12 @@ Never use `/my-voice` for skills, agent instructions (including `AGENTS.md` and 
 
 ## Working with me
 
+- **Git worktrees.** Before a development task, fetch the remote and start from the current remote default branch or an explicit dependency. Put every new development worktree in `~/.worktrees/<repo>-wt-<branch>`. Use the canonical checkout name and replace branch slashes with hyphens. Never switch the canonical checkout. Only fast-forward it when idle, clean and on the default branch. Preserve and report WIP or divergence.
 - **Modes.** A free session: you orchestrate subagents with the models I name.
 - **Questions.** One per message: `Pergunta X de N: <title>`, short context, an ASCII drawing when it helps, numbered options with the recommended one marked. No ask tool: I answer with the number.
 - **Models and review.** `/forge [lite|standard|heavy]` takes a change to a green PR (plan → implement → review → fix → QA). `/deliberate [quick|standard|council]` gets an unanchored outside opinion before an unclear decision.
-- **Memory.** `/handoff write` before `/compact` or the end of a session; `/handoff read` after.
+- **Memory.** The session owner decides when context needs a reset. Prefer compact during active work. Use clear or a new chat between completed tasks. Preserve drafts and running work. Use `/handoff write` only when resumption needs it, then `/handoff read` on return. Avoid scheduled resets and token thresholds.
+- **Junji.** During `/junji plan`, use `/qa` to define acceptance criteria, runnable checks and evidence in the verification bar. Carry them into phase plans and verify them before sealing. During `/junji review`, apply `/review` within the verb's diff, severity and reporting rules. Preserve stage boundaries and gates. On next, coder, judge and seal, load only matching in-repo Must skills.
 
 ## Rules on demand
 
