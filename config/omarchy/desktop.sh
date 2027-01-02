@@ -54,7 +54,7 @@ sync_fcitx5_profile() {
     command -v omarchy-restart-xcompose >/dev/null && omarchy-restart-xcompose || true
     return 0
   fi
-  log "Writing fcitx5 profile (keyboard-us-intl)"
+  log "Writing fcitx5 profile (keyboard-br)"
   systemctl --user stop omarchy-fcitx5.service 2>/dev/null || true
   pkill -x fcitx5 2>/dev/null || true
   mkdir -p "$(dirname "$dest")"

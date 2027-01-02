@@ -36,7 +36,7 @@ dotfiles/
 
 ## Omarchy PC
 
-The PC uses HDMI-A-1 at 1080p, 240 Hz and scale 1. Hyprland uses `us` + `intl` with dead keys, `~/.XCompose` and the fcitx5 profile `keyboard-us-intl`. The TTY uses `br-abnt2`.
+The PC uses HDMI-A-1 at 1080p, 240 Hz and scale 1. Hyprland uses the Brazilian ABNT2 keyboard layout with dead keys and the fcitx5 profile `keyboard-br`. The TTY uses `br-abnt2`.
 
 Login starts qBittorrent and opens Chrome on workspace 1, Rex Rune on 2, Hermes on 3, Discord on 4 and Todoist on 5. Spotify, Steam and CS2 open on workspace 6 when launched manually. CS2 uses tearing and direct scanout.
 

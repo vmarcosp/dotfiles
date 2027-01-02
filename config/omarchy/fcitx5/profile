@@ -2,13 +2,13 @@
 # Group Name
 Name=Default
 # Layout
-Default Layout=us-intl
+Default Layout=br
 # Default Input Method
-DefaultIM=keyboard-us-intl
+DefaultIM=keyboard-br
 
 [Groups/0/Items/0]
 # Name
-Name=keyboard-us-intl
+Name=keyboard-br
 # Layout
 # Layout=
 
