@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Start `yokai --headless` for an unattended run. Inside Rex (REX_SESSION and REX_BLOCK set), the run
-# opens in a pane to the right of the orchestrator's pane, so Marcos watches it live; elsewhere it runs
+# opens in a pane to the right of the orchestrator's pane, for live monitoring; elsewhere it runs
 # detached with nohup. Either way state lives in files next to the log, so the watchdog and the
 # orchestrator read it from any shell, across /compact.
 #
@@ -41,10 +41,10 @@ case "$cmd" in
     cd "$W" || { echo 1 > "$LOG.exit"; exit 1; }
     if [ "$MODE" = pane ]; then
       # shellcheck disable=SC2086
-      $YCMD $ARGS < /dev/null > >(tee -a "$LOG") 2>&1 &
+      "$YCMD" $ARGS < /dev/null > >(tee -a "$LOG") 2>&1 &
     else
       # shellcheck disable=SC2086
-      $YCMD $ARGS < /dev/null >> "$LOG" 2>&1 &
+      "$YCMD" $ARGS < /dev/null >> "$LOG" 2>&1 &
     fi
     child=$!
     wait $child; code=$?
@@ -61,7 +61,10 @@ case "$cmd" in
     if status "$LOG" | grep -q '^RUNNING'; then
       echo "already $(status "$LOG")" >&2; exit 1
     fi
-    touch "$LOG"; rm -f "$LOG.exit" "$LOG.pid" "$LOG.block"
+    W=$(cd "$W" && pwd) || exit 1
+    command -v "$YOKAI_CMD" >/dev/null || { echo "missing Yokai command: $YOKAI_CMD" >&2; exit 1; }
+    touch "$LOG" || exit 1
+    rm -f "$LOG.exit" "$LOG.pid" "$LOG.block"
     echo "--- run-yokai start $(date '+%F %T') $YOKAI_CMD $YOKAI_ARGS ---" >> "$LOG"
     if [ "${RUN_YOKAI_PANE:-1}" != 0 ] && [ -n "${REX_SESSION:-}" ] && [ -n "${REX_BLOCK:-}" ] \
        && command -v rex > /dev/null; then
@@ -75,7 +78,8 @@ case "$cmd" in
     else
       nohup bash "$SELF" _run "$W" "$LOG" "$YOKAI_ARGS" "$YOKAI_CMD" detached > /dev/null 2>&1 &
       for _ in 1 2 3 4 5; do [ -f "$LOG.pid" ] && break; sleep 1; done
-      echo "RUNNING $(cat "$LOG.pid" 2>/dev/null || echo "$!")"
+      [ -f "$LOG.pid" ] || { echo "detached wrapper did not start" >&2; exit 1; }
+      echo "RUNNING $(cat "$LOG.pid")"
     fi
     ;;
   status)
